@@ -109,7 +109,137 @@ export const DOCS_BUILTIN_LANGUAGE_ALIASES = {
     java: "java",
     php: "php",
 };
+/**
+ * Spellings that belong together, each group listing the ids, aliases or
+ * labels a site may give that language, closest first. With declared
+ * languages, a tab written in one of these spellings goes to the first
+ * declared language in its group: `ts` to a declared `typescript` before a
+ * declared `node`, `ex` to a declared `elixir` with no alias needed.
+ */
+const DOCS_LANGUAGE_FAMILY_GROUPS = [
+    {
+        spellings: ["ts", "typescript", "tsx", "mts", "cts"],
+        candidates: [
+            "typescript",
+            "ts",
+            "tsx",
+            "mts",
+            "cts",
+            "node",
+            "nodejs",
+            "node.js",
+            "javascript",
+            "js",
+            "deno",
+            "bun",
+        ],
+    },
+    {
+        spellings: ["js", "javascript", "jsx", "mjs", "cjs"],
+        candidates: [
+            "javascript",
+            "js",
+            "jsx",
+            "mjs",
+            "cjs",
+            "node",
+            "nodejs",
+            "node.js",
+            "typescript",
+            "ts",
+            "deno",
+            "bun",
+        ],
+    },
+    {
+        spellings: ["node", "node.js", "nodejs"],
+        candidates: [
+            "node",
+            "nodejs",
+            "node.js",
+            "javascript",
+            "js",
+            "typescript",
+            "ts",
+        ],
+    },
+    { spellings: ["go", "golang"], candidates: ["go", "golang"] },
+    {
+        spellings: ["py", "python", "py3", "python3"],
+        candidates: ["python", "py", "python3"],
+    },
+    { spellings: ["rs", "rust"], candidates: ["rust", "rs"] },
+    { spellings: ["rb", "ruby"], candidates: ["ruby", "rb"] },
+    { spellings: ["kt", "kts", "kotlin"], candidates: ["kotlin", "kt"] },
+    {
+        spellings: ["cs", "csharp", "c#"],
+        candidates: ["csharp", "cs", "c#", "dotnet"],
+    },
+    {
+        spellings: ["fs", "fsharp", "f#"],
+        candidates: ["fsharp", "fs", "f#"],
+    },
+    { spellings: ["java"], candidates: ["java"] },
+    { spellings: ["php"], candidates: ["php"] },
+    { spellings: ["ex", "exs", "elixir"], candidates: ["elixir", "ex"] },
+    { spellings: ["swift"], candidates: ["swift"] },
+    { spellings: ["zig"], candidates: ["zig"] },
+    {
+        spellings: ["cpp", "c++", "cc", "cxx", "hpp"],
+        candidates: ["cpp", "c++"],
+    },
+    { spellings: ["c"], candidates: ["c"] },
+    {
+        spellings: ["objc", "objective-c", "objectivec"],
+        candidates: ["objective-c", "objc"],
+    },
+    { spellings: ["scala", "sc"], candidates: ["scala"] },
+    { spellings: ["dart"], candidates: ["dart"] },
+    { spellings: ["hs", "haskell"], candidates: ["haskell", "hs"] },
+    { spellings: ["erl", "erlang"], candidates: ["erlang", "erl"] },
+    {
+        spellings: ["clj", "cljs", "clojure"],
+        candidates: ["clojure", "clj"],
+    },
+    { spellings: ["lua"], candidates: ["lua"] },
+    { spellings: ["pl", "perl"], candidates: ["perl", "pl"] },
+    { spellings: ["r"], candidates: ["r"] },
+    { spellings: ["jl", "julia"], candidates: ["julia", "jl"] },
+    { spellings: ["ml", "ocaml"], candidates: ["ocaml", "ml"] },
+    { spellings: ["cr", "crystal"], candidates: ["crystal", "cr"] },
+    { spellings: ["nim"], candidates: ["nim"] },
+    { spellings: ["gleam"], candidates: ["gleam"] },
+    { spellings: ["elm"], candidates: ["elm"] },
+    { spellings: ["groovy"], candidates: ["groovy"] },
+];
+/** A group's candidates with every spelling of its own language in them:
+ *  its own spellings first (in candidate order, then the rest), then any
+ *  related language. A language may be declared under any spelling. */
+function familyCandidates(spellings, candidates) {
+    const own = new Set(spellings);
+    return Object.freeze([
+        ...new Set([
+            ...candidates.filter((candidate) => own.has(candidate)),
+            ...spellings,
+            ...candidates.filter((candidate) => !own.has(candidate)),
+        ]),
+    ]);
+}
+/** Each spelling's candidate languages, closest first (see the groups above).
+ *  Built without side effects, so a bundle that never reads it drops it. */
+export const DOCS_LANGUAGE_FAMILIES = /* @__PURE__ */ Object.freeze(
+/* @__PURE__ */ Object.fromEntries(
+/* @__PURE__ */ DOCS_LANGUAGE_FAMILY_GROUPS.flatMap(({ spellings, candidates }) => {
+    const family = familyCandidates(spellings, candidates);
+    return spellings.map((spelling) => [spelling, family]);
+})));
 const NON_LANGUAGE = new Set(DOCS_NON_LANGUAGE_TABS);
+/** A spelling's candidate languages, read as an OWN property only. */
+function languageFamily(key) {
+    return Object.prototype.hasOwnProperty.call(DOCS_LANGUAGE_FAMILIES, key)
+        ? DOCS_LANGUAGE_FAMILIES[key]
+        : undefined;
+}
 /** The built-in alias target for a tab key, read as an OWN property only: a
  *  key such as `constructor` or `__proto__` (user text from a fence) must
  *  never resolve to something inherited from `Object.prototype`. */
@@ -124,6 +254,8 @@ function tabKey(labelOrLang) {
     return labelOrLang.trim().replace(/\s+/g, " ").toLowerCase();
 }
 function declaredLanguageFor(key, languages) {
+    // Ids and aliases first, across every language, then labels: a label must
+    // never take a spelling another language declares outright.
     for (const language of languages) {
         if (tabKey(language.id) === key)
             return language.id;
@@ -131,16 +263,22 @@ function declaredLanguageFor(key, languages) {
             return language.id;
         }
     }
+    for (const language of languages) {
+        if (tabKey(language.label) === key)
+            return language.id;
+    }
     return undefined;
 }
 /**
  * The language id a code tab belongs to, or `null` for a non-language tab
  * (terminal, HTTP, response…). Matching ignores case and spacing.
  *
- * With declared `languages`: a declared id or alias wins (even over the
- * non-language list, e.g. a site that declares `curl`); then non-language
- * tabs are `null`; then a built-in alias, but only when it names a declared
- * language; otherwise the normalized label. Without declared languages the
+ * With declared `languages`: a declared id, alias or label wins (even over
+ * the non-language list, e.g. a site that declares `curl`); then
+ * non-language tabs are `null`; then the first declared language in the
+ * tab's family (`ts` → a declared TypeScript, else a declared Node.js); then
+ * a built-in alias, but only when it names a declared language; otherwise the
+ * normalized label. Without declared languages the
  * non-language list and the built-in aliases (js→node, py→python, golang→go)
  * apply.
  *
@@ -166,6 +304,11 @@ export function classifyTabLanguage(labelOrProp, languages) {
             return declared;
         if (NON_LANGUAGE.has(key))
             return null;
+        for (const candidate of languageFamily(key) ?? []) {
+            const relative = declaredLanguageFor(candidate, languages);
+            if (relative !== undefined)
+                return relative;
+        }
         const builtin = builtinLanguageAlias(key);
         if (builtin && languages.some((language) => language.id === builtin)) {
             return builtin;

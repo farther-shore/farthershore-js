@@ -329,10 +329,26 @@ function codeSamples(operation, languages) {
         const label = nonEmpty(sample.label) ?? sample.lang;
         return {
             label,
-            lang: classifyTabLanguage(sample.lang, languages),
+            lang: sampleLanguage(sample.lang, label, languages),
+            // The code is in the language its sample names, even when the tab is
+            // selected under another (an `fsharp` sample under a declared .NET).
+            syntax: sample.lang,
             code: sample.source,
         };
     });
+}
+/** A sample's language: its `lang`, or, when that names none of the declared
+ *  languages, its label's (`lang: "dotnet-cli", label: "F#"` → the language
+ *  labelled F#). */
+function sampleLanguage(lang, label, languages) {
+    const fromLang = classifyTabLanguage(lang, languages);
+    if (!languages || languages.length === 0)
+        return fromLang;
+    const isDeclared = (id) => id !== null && languages.some((language) => language.id === id);
+    if (isDeclared(fromLang))
+        return fromLang;
+    const fromLabel = classifyTabLanguage(label, languages);
+    return isDeclared(fromLabel) ? fromLabel : fromLang;
 }
 /**
  * The {@link DocsEndpoint} for one OpenAPI operation (any of the eight

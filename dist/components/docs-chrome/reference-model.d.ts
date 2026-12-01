@@ -74,6 +74,12 @@ export type DocsAccess = {
  *  every tab stays visible. */
 export type DocsCodeTab = DocsLanguageTab & {
     code: string;
+    /**
+     * The language the code is highlighted as, when its label and language do
+     * not name it: an OpenAPI `x-codeSamples` entry's `lang`. Optional; display
+     * only, never used to select the tab.
+     */
+    syntax?: string;
 };
 /** One endpoint, as a reference page or a sidebar row draws it. */
 export type DocsEndpoint = {

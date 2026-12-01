@@ -2,6 +2,8 @@
 import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 import { cx } from "../_internal.js";
 import { isOpenApiReference, openApiParameters, openApiRefName, openApiSchemaDescription, openApiSchemaLabel, resolveOpenApiRequestBody, resolveOpenApiSchema, } from "../docs-chrome/openapi-endpoint.js";
+import { mediaTypeLanguageWord } from "../docs-chrome/code-language.js";
+import { DocsHighlightedCode } from "../docs-chrome/highlighted-code.js";
 import { SafeDocsMarkdown } from "./markdown.js";
 const HTTP_METHODS = [
     "get",
@@ -210,7 +212,7 @@ function SchemaProperties({ document, schema, }) {
 function ContentSchemas({ document, title, content, required, }) {
     if (content.length === 0)
         return null;
-    return (_jsxs("section", { className: "fs-docs-api-section", children: [_jsxs("h4", { children: [title, required !== undefined ? (_jsx("span", { className: "fs-docs-api-required", children: required ? "required" : "optional" })) : null] }), _jsx("div", { className: "fs-docs-api-content-list", children: content.map((entry) => (_jsxs("div", { className: "fs-docs-api-content", children: [_jsxs("div", { className: "fs-docs-api-content-head", children: [_jsx("code", { children: entry.mediaType }), _jsx("span", { children: openApiSchemaLabel(document, entry.schema) })] }), _jsx(SchemaProperties, { document: document, schema: entry.schema }), entry.example !== undefined ? (_jsxs("div", { className: "fs-docs-api-example", children: [_jsx("span", { children: "Example" }), _jsx("pre", { children: _jsx("code", { children: formatContentExample(entry.mediaType, entry.example) }) })] })) : null] }, entry.mediaType))) })] }));
+    return (_jsxs("section", { className: "fs-docs-api-section", children: [_jsxs("h4", { children: [title, required !== undefined ? (_jsx("span", { className: "fs-docs-api-required", children: required ? "required" : "optional" })) : null] }), _jsx("div", { className: "fs-docs-api-content-list", children: content.map((entry) => (_jsxs("div", { className: "fs-docs-api-content", children: [_jsxs("div", { className: "fs-docs-api-content-head", children: [_jsx("code", { children: entry.mediaType }), _jsx("span", { children: openApiSchemaLabel(document, entry.schema) })] }), _jsx(SchemaProperties, { document: document, schema: entry.schema }), entry.example !== undefined ? (_jsxs("div", { className: "fs-docs-api-example", children: [_jsx("span", { children: "Example" }), _jsx("pre", { children: _jsx(DocsHighlightedCode, { code: formatContentExample(entry.mediaType, entry.example), language: mediaTypeLanguageWord(entry.mediaType) }) })] })) : null] }, entry.mediaType))) })] }));
 }
 /** `application/json` or a `+json` suffix type, ignoring parameters and case. */
 function isJsonMediaType(mediaType) {

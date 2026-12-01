@@ -5,6 +5,12 @@ This project adheres to Semantic Versioning (pre-1.0: minors may break).
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-01
+
+- Code in managed docs is now highlighted for every language the bundled highlighter knows (TypeScript, Python, Go, Rust, Kotlin, Swift, C#, Elixir, Zig and over two hundred more): fenced code blocks, code cards (`<CodeBlock>`, `<CodeGroup>`, request samples), response examples and API reference examples. A block's language is the first word of its fence (` ```ts `, ` ```c# `) or its tab's language; an unknown language, or one such as `text` or `output`, shows as plain text. Each token is a `<span>` with a class per kind that your stylesheet colours: `fs-docs-code-token-keyword`, `-string`, `-string-expression`, `-comment`, `-constant`, `-function`, `-parameter`, `-punctuation`, `-link`, `-inserted`, `-deleted` and `-changed`. The dev portal template colours each with the `--fs-docs-code-token-*` CSS variable of the same name (`color: var(--fs-docs-code-token-keyword)`); a token you do not colour keeps the block's text colour. The code shows at once and its colours arrive when the highlighter loads, without moving the layout. The highlighter loads only when a page shows code, each language on first use, and very large blocks (over 100 KB or 5,000 lines) stay plain. Copy buttons still copy the exact code. Grammars under a copyleft licence (Ada, AutoHotkey v2, gnuplot, nginx, Org and Racket) are not shipped, so those blocks show as plain text.
+- Docs in any programming language: a code tab or request sample whose language is not one of the docs' declared languages now selects the closest declared one in the same family (a `ts` tab under a declared `node` language, `kt` under `kotlin`, `c#` under `csharp`), and a builder's own API sample is matched to a declared language by its language or its label. Undeclared docs behave as before.
+- `DocsCodeTab` has an optional `syntax`: the language its code is highlighted as when the label and language do not name it. `openApiOperationToEndpoint` sets it to each `x-codeSamples` entry's `lang`, so a C# sample shown under a declared .NET language is still highlighted as C#.
+
 ## [0.51.1] - 2026-11-30
 
 - The package is MIT licensed and ships its `LICENSE` file. No code change.

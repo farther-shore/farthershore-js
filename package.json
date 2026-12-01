@@ -1,6 +1,6 @@
 {
   "name": "@farthershore/farthershore-js",
-  "version": "0.51.1",
+  "version": "0.52.0",
   "description": "Farther Shore Frontend SDK — the browser integration layer between static frontends and the Farther Shore platform (Core + Gateway).",
   "type": "module",
   "sideEffects": false,
@@ -61,8 +61,10 @@
   "license": "MIT",
   "dependencies": {
     "@clerk/clerk-react": "^5.61.9",
+    "@shikijs/langs": "4.6.0",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "shiki": "4.6.0"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",

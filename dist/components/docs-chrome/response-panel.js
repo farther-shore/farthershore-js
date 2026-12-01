@@ -9,6 +9,8 @@ import { useId, useRef, useState } from "react";
 import { cx } from "../_internal.js";
 import { focusCodeTab } from "./code-group.js";
 import { codeTabKeyTarget } from "./language.js";
+import { looksLikeJson } from "./code-language.js";
+import { DocsHighlightedCode } from "./highlighted-code.js";
 /**
  * `2xx` → ok, `4xx` → warn, `5xx` → error; anything else (`1xx`, `3xx`,
  * `default`, an unreadable status) → muted. Range statuses (`4XX`) follow
@@ -66,5 +68,5 @@ export function DocsResponsePanel({ responses, label = "Response", className, })
                                 event.preventDefault();
                                 focusCodeTab(tabRefs.current[target]);
                                 select(target);
-                            }, children: [_jsx("span", { className: "fs-docs-response-dot", "aria-hidden": "true" }), item.status] }, item.status))) })] }), response.example !== undefined ? (_jsx("pre", { id: panelId, className: "fs-docs-response-example", role: "tabpanel", "aria-labelledby": tabId(active), tabIndex: 0, children: _jsx("code", { children: response.example }) }, active)) : (_jsx("div", { id: panelId, className: "fs-docs-response-description", role: "tabpanel", "aria-labelledby": tabId(active), tabIndex: 0, children: _jsx("p", { children: response.description || "No description." }) }, active))] }));
+                            }, children: [_jsx("span", { className: "fs-docs-response-dot", "aria-hidden": "true" }), item.status] }, item.status))) })] }), response.example !== undefined ? (_jsx("pre", { id: panelId, className: "fs-docs-response-example", role: "tabpanel", "aria-labelledby": tabId(active), tabIndex: 0, children: _jsx(DocsHighlightedCode, { code: response.example, language: looksLikeJson(response.example) ? "json" : null }) }, active)) : (_jsx("div", { id: panelId, className: "fs-docs-response-description", role: "tabpanel", "aria-labelledby": tabId(active), tabIndex: 0, children: _jsx("p", { children: response.description || "No description." }) }, active))] }));
 }

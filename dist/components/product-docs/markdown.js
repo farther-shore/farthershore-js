@@ -12,8 +12,9 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 //     interactive code cards inline, right where the author placed them;
 //   - heading ids come from `slugifyHeading` (the same function the sidebar
 //     subtree uses, so anchors line up exactly — rehype-slug equivalent);
-//   - fenced ``` code renders as a monospace block with a copy button
-//     (rehype-highlight's token colors are not ported — see docs.css);
+//   - fenced ``` code renders as a monospace block with a copy button,
+//     highlighted for its info string's language (DocsHighlightedCode:
+//     plain text first, `fs-docs-code-token-*` token classes once loaded);
 //   - any other raw HTML/JSX in the source is dropped by react-markdown's
 //     safe default (graceful degrade), and a render throw is caught by
 //     MarkdownErrorBoundary which shows the SSR error-card copy.
@@ -36,6 +37,8 @@ import { useDocsNav } from "./navigation.js";
 import { codeRailSections, extractMdxSegments, slugifyHeading, stripMdxJsxComments, } from "./product-docs-mdx.js";
 import { BusinessDocsCodeCard, COPY_FAILED_LABEL, CopyFeedbackIcon, useCopyFeedback, } from "./product-docs-shell.js";
 import { isLangBlockVisible, useDocsLanguage } from "../docs-chrome/index.js";
+import { DocsHighlightedCode } from "../docs-chrome/highlighted-code.js";
+import { fenceLanguageWord } from "../docs-chrome/code-language.js";
 // react-markdown + remark-gfm are SDK dependencies, so every installed managed
 // legal/docs surface can resolve them without app-specific package repair. They
 // remain lazy so builders who never render markdown do not load that code.
@@ -132,11 +135,22 @@ function headingId(children) {
         .replace(/[#*_`]/g, "")
         .trim());
 }
-/** Fenced ``` code block — monospace card with a copy affordance. */
+/** The `<code>` react-markdown rendered inside a fenced block, when it is
+ *  the plain element (a builder's own `code` override is left alone). */
+function plainFenceCode(children) {
+    return isValidElement(children) && children.type === "code"
+        ? children
+        : null;
+}
+/** Fenced ``` code block — monospace card with a copy affordance, its code
+ *  highlighted for the language its info string names. */
 function FencedCodeBlock({ children }) {
     const { state, copy } = useCopyFeedback();
     const code = reactNodeToText(children).replace(/\n$/, "");
-    return (_jsxs("div", { className: "fs-docs-fence", children: [_jsx("button", { type: "button", className: "fs-docs-fence-copy", "data-copied": state === "copied" || undefined, "data-copy-failed": state === "failed" || undefined, "aria-label": state === "failed" ? COPY_FAILED_LABEL : "Copy code", title: state === "failed" ? COPY_FAILED_LABEL : undefined, onClick: () => void copy(code), children: _jsx(CopyFeedbackIcon, { state: state }) }), _jsx("pre", { children: children })] }));
+    const fenceCode = plainFenceCode(children);
+    return (_jsxs("div", { className: "fs-docs-fence", children: [_jsx("button", { type: "button", className: "fs-docs-fence-copy", "data-copied": state === "copied" || undefined, "data-copy-failed": state === "failed" || undefined, "aria-label": state === "failed" ? COPY_FAILED_LABEL : "Copy code", title: state === "failed" ? COPY_FAILED_LABEL : undefined, onClick: () => void copy(code), children: _jsx(CopyFeedbackIcon, { state: state }) }), _jsx("pre", { children: fenceCode ? (_jsx(DocsHighlightedCode, { code: reactNodeToText(fenceCode.props.children), language: fenceLanguageWord(fenceCode.props.className), ...(fenceCode.props.className
+                        ? { className: fenceCode.props.className }
+                        : {}) })) : (children) })] }));
 }
 /** react-markdown hands every component its AST `node`; strip it so the
  *  rest-props spread stays valid DOM attributes. */

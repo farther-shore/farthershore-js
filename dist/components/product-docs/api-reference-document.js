@@ -111,9 +111,12 @@ function readSample(value) {
     const label = text(value.label);
     if (!label || typeof value.code !== "string")
         return null;
+    const syntax = text(value.syntax);
     return {
         label,
         lang: typeof value.lang === "string" ? value.lang : null,
+        // The language the code is written in, for highlighting.
+        ...(syntax ? { syntax } : {}),
         code: value.code,
     };
 }

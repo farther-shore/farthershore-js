@@ -20,14 +20,19 @@ export declare const DOCS_NON_LANGUAGE_TABS: readonly string[];
 /** Common spellings mapped to a language id when the docs don't declare an
  *  alias for them (or declare no languages at all). */
 export declare const DOCS_BUILTIN_LANGUAGE_ALIASES: Readonly<Record<string, string>>;
+/** Each spelling's candidate languages, closest first (see the groups above).
+ *  Built without side effects, so a bundle that never reads it drops it. */
+export declare const DOCS_LANGUAGE_FAMILIES: Readonly<Record<string, readonly string[]>>;
 /**
  * The language id a code tab belongs to, or `null` for a non-language tab
  * (terminal, HTTP, response…). Matching ignores case and spacing.
  *
- * With declared `languages`: a declared id or alias wins (even over the
- * non-language list, e.g. a site that declares `curl`); then non-language
- * tabs are `null`; then a built-in alias, but only when it names a declared
- * language; otherwise the normalized label. Without declared languages the
+ * With declared `languages`: a declared id, alias or label wins (even over
+ * the non-language list, e.g. a site that declares `curl`); then
+ * non-language tabs are `null`; then the first declared language in the
+ * tab's family (`ts` → a declared TypeScript, else a declared Node.js); then
+ * a built-in alias, but only when it names a declared language; otherwise the
+ * normalized label. Without declared languages the
  * non-language list and the built-in aliases (js→node, py→python, golang→go)
  * apply.
  *
