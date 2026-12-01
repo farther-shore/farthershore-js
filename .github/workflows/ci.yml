@@ -1,0 +1,42 @@
+name: CI
+
+# This repository holds the published files of the package. These checks
+# install the packed package into an empty project, load every entry point and
+# compile its type declarations, using only this repository and the public
+# registry.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Weekly, so a dependency that stops installing or a new Node release is
+  # noticed between releases.
+  schedule:
+    - cron: "23 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Install and load (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Node the package supports, and the current one.
+        node: ["22.x", "24.x"]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Pack, install and load the package
+        run: node .github/scripts/verify-package.mjs

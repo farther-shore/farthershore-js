@@ -1,0 +1,24 @@
+export type DocsIconProps = {
+    className?: string;
+};
+export declare const BarChartIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const BookOpenIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const CheckIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const ChevronDownIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const ChevronLeftIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const ChevronRightIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const CopyIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const CreditCardIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const ExternalLinkIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const FileTextIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const GaugeIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const KeyIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const MenuIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const RouteIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const SearchIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const ShieldAlertIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const ShieldCheckIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const TerminalIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const WrenchIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const XIcon: (p: DocsIconProps) => import("react").JSX.Element;
+export declare const ZapIcon: (p: DocsIconProps) => import("react").JSX.Element;

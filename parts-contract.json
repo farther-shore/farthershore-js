@@ -1,0 +1,2587 @@
+{
+  "$comment": "Generated with this package version; do not edit. Each part always emits its data-slot and may emit the listed state attributes. `dependencies` lists what a customer frontend must provide: a node is provided by one of its parts, by one of its defaults written without children, or by an element marked data-fs-satisfies.",
+  "features": {
+    "access-control": {
+      "parts": {
+        "access-control-account-permissions": [],
+        "access-control-action-error": [
+          "data-code"
+        ],
+        "access-control-body": [],
+        "access-control-cancel-edit-button": [
+          "data-disabled"
+        ],
+        "access-control-default-role": [
+          "data-disabled"
+        ],
+        "access-control-delete-role-button": [
+          "data-confirm",
+          "data-destructive",
+          "data-disabled"
+        ],
+        "access-control-delete-role-cancel-button": [],
+        "access-control-delete-role-confirm": [],
+        "access-control-delete-role-confirm-button": [
+          "data-destructive"
+        ],
+        "access-control-description": [],
+        "access-control-edit-role-button": [
+          "data-disabled"
+        ],
+        "access-control-editor": [
+          "data-kind",
+          "data-mode"
+        ],
+        "access-control-editor-title": [],
+        "access-control-empty": [],
+        "access-control-enable-button": [
+          "data-disabled",
+          "data-enabled",
+          "data-pending"
+        ],
+        "access-control-full-access": [
+          "data-checked"
+        ],
+        "access-control-header": [],
+        "access-control-load-error": [
+          "data-code"
+        ],
+        "access-control-new-role-button": [
+          "data-disabled"
+        ],
+        "access-control-permission-group": [],
+        "access-control-role": [
+          "data-confirming",
+          "data-kind",
+          "data-pending"
+        ],
+        "access-control-role-actions": [],
+        "access-control-role-key-field": [],
+        "access-control-role-kind": [],
+        "access-control-role-list": [],
+        "access-control-role-name-field": [
+          "data-disabled"
+        ],
+        "access-control-role-owner-note": [],
+        "access-control-role-summary": [],
+        "access-control-roles-heading": [],
+        "access-control-root": [
+          "data-access",
+          "data-status"
+        ],
+        "access-control-save-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "access-control-title": []
+      },
+      "actions": {
+        "cancel": {},
+        "cancelEdit": {},
+        "confirm": {},
+        "deleteRole": {
+          "input": [
+            "roleKey"
+          ],
+          "destructive": true,
+          "confirm": true
+        },
+        "dismissError": {},
+        "editRole": {
+          "input": [
+            "roleKey"
+          ]
+        },
+        "newRole": {},
+        "saveRole": {},
+        "setDefaultRole": {
+          "input": [
+            "roleKey"
+          ]
+        },
+        "setEnabled": {
+          "input": [
+            "enabled"
+          ]
+        },
+        "toggleDraftPermission": {
+          "input": [
+            "permission"
+          ]
+        },
+        "updateDraft": {
+          "input": [
+            "fullAccess",
+            "name",
+            "roleKey"
+          ]
+        }
+      }
+    },
+    "access-requests": {
+      "parts": {
+        "access-requests-action-error": [
+          "data-code"
+        ],
+        "access-requests-approve-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "access-requests-deny-button": [
+          "data-destructive",
+          "data-disabled",
+          "data-pending"
+        ],
+        "access-requests-empty": [],
+        "access-requests-header": [],
+        "access-requests-list": [],
+        "access-requests-load-error": [
+          "data-code"
+        ],
+        "access-requests-request": [
+          "data-pending"
+        ],
+        "access-requests-request-actions": [],
+        "access-requests-request-summary": [],
+        "access-requests-root": [
+          "data-access",
+          "data-status"
+        ],
+        "access-requests-title": []
+      },
+      "actions": {
+        "approve": {
+          "input": [
+            "requestId"
+          ]
+        },
+        "deny": {
+          "input": [
+            "requestId"
+          ],
+          "destructive": true
+        },
+        "dismissError": {}
+      }
+    },
+    "account": {
+      "parts": {
+        "account-cancel-entry": []
+      },
+      "actions": {}
+    },
+    "api-keys": {
+      "parts": {
+        "api-keys-action-error": [
+          "data-code"
+        ],
+        "api-keys-approval": [
+          "data-operation",
+          "data-pending"
+        ],
+        "api-keys-approval-permissions": [],
+        "api-keys-approvals": [],
+        "api-keys-approvals-list": [],
+        "api-keys-approve-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "api-keys-create-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "api-keys-deny-button": [
+          "data-destructive",
+          "data-disabled",
+          "data-pending"
+        ],
+        "api-keys-empty": [],
+        "api-keys-error": [
+          "data-code"
+        ],
+        "api-keys-heading": [],
+        "api-keys-hint": [],
+        "api-keys-label": [],
+        "api-keys-list": [],
+        "api-keys-loading": [],
+        "api-keys-meta": [],
+        "api-keys-mint-for": [
+          "data-disabled"
+        ],
+        "api-keys-notice": [
+          "data-code"
+        ],
+        "api-keys-permission-picker": [
+          "data-disabled",
+          "data-selected"
+        ],
+        "api-keys-prefix": [],
+        "api-keys-reveal": [],
+        "api-keys-reveal-copy-button": [
+          "data-copied"
+        ],
+        "api-keys-reveal-dismiss-button": [],
+        "api-keys-reveal-value": [],
+        "api-keys-revoke-button": [
+          "data-confirm",
+          "data-destructive",
+          "data-disabled"
+        ],
+        "api-keys-revoke-cancel-button": [],
+        "api-keys-revoke-confirm": [],
+        "api-keys-revoke-confirm-button": [
+          "data-destructive"
+        ],
+        "api-keys-root": [
+          "data-access",
+          "data-status"
+        ],
+        "api-keys-rotate-button": [
+          "data-confirm",
+          "data-destructive",
+          "data-disabled",
+          "data-pending"
+        ],
+        "api-keys-rotate-cancel-button": [],
+        "api-keys-rotate-confirm": [],
+        "api-keys-rotate-confirm-button": [
+          "data-destructive"
+        ],
+        "api-keys-row": [
+          "data-confirming",
+          "data-kind",
+          "data-pending",
+          "data-status"
+        ],
+        "api-keys-section": [
+          "data-loading"
+        ],
+        "api-keys-service-account": [
+          "data-confirming",
+          "data-pending",
+          "data-state"
+        ],
+        "api-keys-service-account-actions": [],
+        "api-keys-service-account-create-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "api-keys-service-account-form": [],
+        "api-keys-service-account-name": [],
+        "api-keys-service-account-name-field": [
+          "data-disabled"
+        ],
+        "api-keys-service-account-pending": [],
+        "api-keys-service-account-permission-picker": [
+          "data-disabled",
+          "data-selected"
+        ],
+        "api-keys-service-account-permissions": [],
+        "api-keys-service-account-revoke-button": [
+          "data-confirm",
+          "data-destructive",
+          "data-disabled"
+        ],
+        "api-keys-service-account-revoke-cancel-button": [],
+        "api-keys-service-account-revoke-confirm": [],
+        "api-keys-service-account-revoke-confirm-button": [
+          "data-destructive"
+        ],
+        "api-keys-service-account-rotate-button": [
+          "data-destructive",
+          "data-disabled",
+          "data-pending"
+        ],
+        "api-keys-service-account-state": [
+          "data-state"
+        ],
+        "api-keys-service-accounts": [
+          "data-loading"
+        ],
+        "api-keys-service-accounts-empty": [],
+        "api-keys-service-accounts-error": [
+          "data-code"
+        ],
+        "api-keys-service-accounts-heading": [],
+        "api-keys-service-accounts-hint": [],
+        "api-keys-service-accounts-list": [],
+        "api-keys-service-accounts-loading": [],
+        "api-keys-service-accounts-note": [],
+        "api-keys-status": [
+          "data-status"
+        ]
+      },
+      "actions": {
+        "approve": {
+          "input": [
+            "approvalId"
+          ]
+        },
+        "cancel": {},
+        "confirm": {},
+        "create": {
+          "input": [
+            "label",
+            "memberId",
+            "restrictedPermissions"
+          ]
+        },
+        "createServiceAccount": {
+          "input": [
+            "name",
+            "requestedPermissions"
+          ]
+        },
+        "deny": {
+          "input": [
+            "approvalId"
+          ],
+          "destructive": true
+        },
+        "dismissError": {},
+        "dismissNotice": {},
+        "dismissReveal": {},
+        "revoke": {
+          "input": [
+            "keyId"
+          ],
+          "destructive": true,
+          "confirm": true
+        },
+        "revokeServiceAccount": {
+          "input": [
+            "serviceAccountId"
+          ],
+          "destructive": true,
+          "confirm": true
+        },
+        "rotate": {
+          "input": [
+            "keyId"
+          ],
+          "destructive": true
+        },
+        "rotateServiceAccount": {
+          "input": [
+            "serviceAccountId"
+          ],
+          "destructive": true
+        },
+        "rotateWithConfirm": {
+          "input": [
+            "keyId"
+          ],
+          "destructive": true,
+          "confirm": true
+        },
+        "updateCreateForm": {
+          "input": [
+            "memberId",
+            "restrictedPermissions"
+          ]
+        },
+        "updateServiceAccount": {
+          "input": [
+            "requestedPermissions",
+            "serviceAccountId"
+          ]
+        },
+        "updateServiceAccountForm": {
+          "input": [
+            "name",
+            "requestedPermissions"
+          ]
+        }
+      }
+    },
+    "audit-log": {
+      "parts": {
+        "audit-log-action-cell": [],
+        "audit-log-action-filter": [],
+        "audit-log-actor-cell": [],
+        "audit-log-actor-filter": [],
+        "audit-log-decision-cell": [],
+        "audit-log-decision-chip": [
+          "data-checked",
+          "data-decision"
+        ],
+        "audit-log-decision-filter": [
+          "data-decision"
+        ],
+        "audit-log-empty": [],
+        "audit-log-end": [],
+        "audit-log-error": [
+          "data-code"
+        ],
+        "audit-log-export-button": [
+          "data-disabled"
+        ],
+        "audit-log-filters": [],
+        "audit-log-load-more-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "audit-log-loading": [],
+        "audit-log-matched-role-cell": [],
+        "audit-log-more": [],
+        "audit-log-root": [
+          "data-access",
+          "data-status"
+        ],
+        "audit-log-row": [
+          "data-decision"
+        ],
+        "audit-log-table": [],
+        "audit-log-time-cell": [],
+        "audit-log-title": []
+      },
+      "actions": {
+        "exportCsv": {},
+        "loadMore": {},
+        "setFilter": {
+          "input": [
+            "action",
+            "actorUserId",
+            "decision"
+          ]
+        }
+      }
+    },
+    "balance": {
+      "parts": {
+        "balance-add-funds-link": [],
+        "balance-amount": [],
+        "balance-error": [
+          "data-code"
+        ],
+        "balance-head": [],
+        "balance-label": [],
+        "balance-list": [],
+        "balance-loading": [],
+        "balance-root": [
+          "data-disclosure",
+          "data-status"
+        ],
+        "balance-row": [
+          "data-exhausted",
+          "data-source",
+          "data-unit"
+        ],
+        "balance-share-bar": [
+          "data-tone"
+        ],
+        "balance-state-badge": [
+          "data-state"
+        ],
+        "balance-title": [],
+        "balance-unavailable-badge": [],
+        "balance-updating-note": [],
+        "balance-used": []
+      },
+      "actions": {
+        "refresh": {}
+      }
+    },
+    "bill-preview": {
+      "parts": {
+        "bill-preview-allowance": [
+          "data-kind",
+          "data-state"
+        ],
+        "bill-preview-allowances": [],
+        "bill-preview-debt": [],
+        "bill-preview-debt-note": [],
+        "bill-preview-disclosure-badge": [],
+        "bill-preview-error": [
+          "data-code"
+        ],
+        "bill-preview-head": [],
+        "bill-preview-invoice-note": [],
+        "bill-preview-loading": [],
+        "bill-preview-recurring-fee": [],
+        "bill-preview-root": [
+          "data-disclosure",
+          "data-status"
+        ],
+        "bill-preview-title": [],
+        "bill-preview-totals": [],
+        "bill-preview-unavailable-badge": [],
+        "bill-preview-unrated-note": [],
+        "bill-preview-usage-note": [],
+        "bill-preview-windows": []
+      },
+      "actions": {
+        "refresh": {}
+      }
+    },
+    "billing": {
+      "parts": {
+        "billing-action-error": [
+          "data-code"
+        ],
+        "billing-balance": [
+          "data-known"
+        ],
+        "billing-cancellation": [],
+        "billing-error": [
+          "data-code"
+        ],
+        "billing-keep-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "billing-loading": [],
+        "billing-manage-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "billing-plan": [],
+        "billing-root": [
+          "data-access",
+          "data-status"
+        ],
+        "billing-status-chip": [
+          "data-tone"
+        ],
+        "billing-title": [],
+        "billing-top-up-button": [
+          "data-disabled",
+          "data-pending"
+        ]
+      },
+      "actions": {
+        "buyTopUp": {
+          "input": [
+            "key"
+          ]
+        },
+        "dismissError": {},
+        "keepSubscription": {},
+        "manageBilling": {}
+      }
+    },
+    "cancel": {
+      "parts": {
+        "cancel-action-error": [
+          "data-code"
+        ],
+        "cancel-confirm-button": [
+          "data-destructive",
+          "data-disabled",
+          "data-pending"
+        ],
+        "cancel-consequence": [
+          "data-auto"
+        ],
+        "cancel-dialog": [
+          "data-status"
+        ],
+        "cancel-keep-button": [
+          "data-disabled"
+        ],
+        "cancel-overlay": [
+          "data-status"
+        ],
+        "cancel-result": [],
+        "cancel-title": [],
+        "cancel-trigger": [
+          "data-confirm",
+          "data-destructive",
+          "data-disabled"
+        ]
+      },
+      "actions": {
+        "cancel": {},
+        "cancelSubscription": {
+          "destructive": true,
+          "confirm": true,
+          "requires": [
+            "cancellation"
+          ]
+        },
+        "confirm": {
+          "requires": [
+            "cancellation"
+          ]
+        }
+      }
+    },
+    "component-access": {
+      "parts": {
+        "component-access-action-error": [
+          "data-code"
+        ],
+        "component-access-caption": [],
+        "component-access-columns": [],
+        "component-access-component-key": [],
+        "component-access-description": [],
+        "component-access-floor-note": [],
+        "component-access-gate-mode-label": [],
+        "component-access-gate-mode-select": [
+          "data-disabled",
+          "data-mode"
+        ],
+        "component-access-head": [],
+        "component-access-list": [],
+        "component-access-load-error": [
+          "data-code"
+        ],
+        "component-access-permission-label": [],
+        "component-access-permission-select": [
+          "data-disabled"
+        ],
+        "component-access-root": [
+          "data-access",
+          "data-status"
+        ],
+        "component-access-row": [
+          "data-kind",
+          "data-pending",
+          "data-saved"
+        ],
+        "component-access-save-button": [
+          "data-disabled",
+          "data-pending",
+          "data-saved"
+        ],
+        "component-access-table": [],
+        "component-access-title": []
+      },
+      "actions": {
+        "dismissError": {},
+        "save": {
+          "input": [
+            "componentKey"
+          ]
+        },
+        "updateDraft": {
+          "input": [
+            "componentKey",
+            "gateMode",
+            "permission"
+          ]
+        }
+      }
+    },
+    "data-erasure": {
+      "parts": {
+        "data-erasure-attention": [],
+        "data-erasure-cancel-button": [
+          "data-disabled"
+        ],
+        "data-erasure-confirm": [
+          "data-scope"
+        ],
+        "data-erasure-confirm-button": [
+          "data-destructive",
+          "data-disabled"
+        ],
+        "data-erasure-confirm-dialog": [],
+        "data-erasure-confirm-error": [
+          "data-code"
+        ],
+        "data-erasure-confirm-help": [],
+        "data-erasure-confirm-input": [
+          "data-invalid"
+        ],
+        "data-erasure-confirm-label": [],
+        "data-erasure-confirm-title": [],
+        "data-erasure-description": [],
+        "data-erasure-erase-button": [
+          "data-confirm",
+          "data-destructive",
+          "data-disabled",
+          "data-scope"
+        ],
+        "data-erasure-error": [
+          "data-code"
+        ],
+        "data-erasure-read-error": [
+          "data-code"
+        ],
+        "data-erasure-refusal": [
+          "data-code"
+        ],
+        "data-erasure-root": [
+          "data-status"
+        ],
+        "data-erasure-status": [
+          "data-status"
+        ],
+        "data-erasure-title": []
+      },
+      "actions": {
+        "cancel": {},
+        "confirm": {
+          "destructive": true
+        },
+        "erase": {
+          "input": [
+            "scope"
+          ],
+          "destructive": true,
+          "confirm": true
+        },
+        "updateConfirmation": {
+          "input": [
+            "value"
+          ]
+        }
+      }
+    },
+    "data-export": {
+      "parts": {
+        "data-export-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "data-export-error": [
+          "data-code"
+        ],
+        "data-export-root": [
+          "data-status"
+        ],
+        "data-export-status": []
+      },
+      "actions": {
+        "download": {}
+      }
+    },
+    "email-preferences": {
+      "parts": {
+        "email-preferences-categories": [],
+        "email-preferences-category": [
+          "data-category",
+          "data-enabled"
+        ],
+        "email-preferences-error": [
+          "data-code"
+        ],
+        "email-preferences-master": [
+          "data-enabled"
+        ],
+        "email-preferences-root": [
+          "data-access",
+          "data-status"
+        ],
+        "email-preferences-toggle": [
+          "data-category",
+          "data-checked",
+          "data-disabled"
+        ]
+      },
+      "actions": {
+        "dismissError": {},
+        "setAllEmail": {
+          "input": [
+            "enabled"
+          ]
+        },
+        "setCategory": {
+          "input": [
+            "category",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "legal": {
+      "parts": {
+        "legal-accessibility-link": [],
+        "legal-cookie-notice-link": [],
+        "legal-copyright": [],
+        "legal-docs-link": [],
+        "legal-docs-unavailable": [],
+        "legal-document": [
+          "data-kind",
+          "data-status"
+        ],
+        "legal-document-link": [
+          "data-kind"
+        ],
+        "legal-footer": [],
+        "legal-index": [],
+        "legal-index-empty": [],
+        "legal-index-item": [
+          "data-kind"
+        ],
+        "legal-powered-by": [],
+        "legal-report-link": [],
+        "legal-routes": [],
+        "legal-seller-details": []
+      },
+      "actions": {}
+    },
+    "legal-consent": {
+      "parts": {
+        "legal-consent-agree-control": [
+          "data-checked",
+          "data-disabled"
+        ],
+        "legal-consent-back-button": [
+          "data-disabled"
+        ],
+        "legal-consent-change-note": [],
+        "legal-consent-dialog": [],
+        "legal-consent-document": [
+          "data-kind"
+        ],
+        "legal-consent-documents": [
+          "data-direction"
+        ],
+        "legal-consent-error": [
+          "data-code"
+        ],
+        "legal-consent-form": [
+          "data-action",
+          "data-step",
+          "data-steps"
+        ],
+        "legal-consent-progress": [],
+        "legal-consent-root": [
+          "data-status"
+        ],
+        "legal-consent-submit-button": [
+          "data-action",
+          "data-disabled",
+          "data-pending"
+        ],
+        "legal-consent-title": []
+      },
+      "actions": {
+        "advance": {},
+        "back": {},
+        "setAgreed": {
+          "input": [
+            "kind",
+            "value"
+          ]
+        }
+      }
+    },
+    "member-roles": {
+      "parts": {
+        "member-roles-action-error": [
+          "data-code"
+        ],
+        "member-roles-empty": [],
+        "member-roles-error": [
+          "data-code"
+        ],
+        "member-roles-loading": [],
+        "member-roles-member": [
+          "data-confirming",
+          "data-pending",
+          "data-self"
+        ],
+        "member-roles-member-name": [],
+        "member-roles-product-roles": [
+          "data-disabled"
+        ],
+        "member-roles-product-roles-summary": [],
+        "member-roles-remove-button": [
+          "data-confirm",
+          "data-destructive",
+          "data-disabled",
+          "data-pending"
+        ],
+        "member-roles-remove-cancel-button": [],
+        "member-roles-remove-confirm": [],
+        "member-roles-remove-confirm-button": [
+          "data-destructive"
+        ],
+        "member-roles-root": [
+          "data-access",
+          "data-status"
+        ],
+        "member-roles-self-tag": [],
+        "member-roles-stale-notice": [],
+        "member-roles-stale-role": [],
+        "member-roles-table": [],
+        "member-roles-team-role-label": [],
+        "member-roles-team-role-locked": [],
+        "member-roles-team-role-select": [
+          "data-disabled"
+        ],
+        "member-roles-title": [],
+        "member-roles-unavailable": []
+      },
+      "actions": {
+        "cancel": {},
+        "changeTeamRole": {
+          "input": [
+            "memberId",
+            "teamRole"
+          ]
+        },
+        "confirm": {},
+        "dismissError": {},
+        "refresh": {},
+        "removeMember": {
+          "input": [
+            "memberId"
+          ],
+          "destructive": true,
+          "confirm": true
+        },
+        "toggleProductRole": {
+          "input": [
+            "memberId",
+            "roleKey"
+          ]
+        }
+      }
+    },
+    "plans": {
+      "parts": {
+        "plans-action-error": [
+          "data-code"
+        ],
+        "plans-badge": [],
+        "plans-billing": [],
+        "plans-card": [
+          "data-featured",
+          "data-pending",
+          "data-variant"
+        ],
+        "plans-change-button": [
+          "data-direction",
+          "data-disabled",
+          "data-pending"
+        ],
+        "plans-change-note": [],
+        "plans-checkout-button": [
+          "data-disabled",
+          "data-featured",
+          "data-pending"
+        ],
+        "plans-choose-button": [],
+        "plans-choose-link": [],
+        "plans-choose-message": [],
+        "plans-choose-prompt": [
+          "data-reason"
+        ],
+        "plans-choose-title": [],
+        "plans-description": [],
+        "plans-empty": [
+          "data-reason"
+        ],
+        "plans-error": [
+          "data-code"
+        ],
+        "plans-features": [],
+        "plans-grid": [
+          "data-count",
+          "data-status"
+        ],
+        "plans-limit-card": [
+          "data-status"
+        ],
+        "plans-limit-message": [],
+        "plans-loading": [],
+        "plans-name": [],
+        "plans-price": [
+          "data-auto"
+        ],
+        "plans-purchase-notice": [
+          "data-auto"
+        ],
+        "plans-start-button": [
+          "data-disabled",
+          "data-inert",
+          "data-pending"
+        ],
+        "plans-trial": []
+      },
+      "actions": {
+        "changePlan": {
+          "input": [
+            "planId"
+          ],
+          "requires": [
+            "purchase"
+          ]
+        },
+        "checkout": {
+          "input": [
+            "afterActivation",
+            "cancelUrl",
+            "planId",
+            "successUrl"
+          ],
+          "requires": [
+            "purchase"
+          ]
+        },
+        "dismissError": {},
+        "startOnboarding": {
+          "input": [
+            "cancelUrl",
+            "organizationId",
+            "planId",
+            "successUrl"
+          ],
+          "requires": [
+            "purchase"
+          ]
+        }
+      }
+    },
+    "request-access": {
+      "parts": {
+        "request-access-action-error": [
+          "data-code"
+        ],
+        "request-access-description": [],
+        "request-access-form": [],
+        "request-access-header": [],
+        "request-access-load-error": [
+          "data-code"
+        ],
+        "request-access-my-request": [
+          "data-status"
+        ],
+        "request-access-my-requests": [],
+        "request-access-note-field": [
+          "data-disabled"
+        ],
+        "request-access-permission-field": [
+          "data-disabled"
+        ],
+        "request-access-root": [
+          "data-access",
+          "data-status"
+        ],
+        "request-access-submit-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "request-access-title": []
+      },
+      "actions": {
+        "dismissError": {},
+        "submit": {
+          "input": [
+            "note",
+            "permission"
+          ]
+        },
+        "updateForm": {
+          "input": [
+            "note",
+            "permission"
+          ]
+        }
+      }
+    },
+    "team": {
+      "parts": {
+        "team-invitation": [
+          "data-status"
+        ],
+        "team-invitation-accept-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "team-invitation-accepted": [],
+        "team-invitation-error": [
+          "data-code"
+        ],
+        "team-invitation-hint": [],
+        "team-invitation-title": [],
+        "team-invite-actions": [],
+        "team-invite-email": [
+          "data-disabled",
+          "data-invalid"
+        ],
+        "team-invite-error": [
+          "data-code"
+        ],
+        "team-invite-form": [
+          "data-invalid",
+          "data-pending"
+        ],
+        "team-invite-hint": [],
+        "team-invite-identity": [],
+        "team-invite-link": [],
+        "team-invite-product-role-names": [],
+        "team-invite-product-roles": [
+          "data-disabled"
+        ],
+        "team-invite-revoke-button": [
+          "data-confirm",
+          "data-destructive"
+        ],
+        "team-invite-revoke-confirm": [
+          "data-pending"
+        ],
+        "team-invite-role": [
+          "data-disabled"
+        ],
+        "team-invite-role-label": [],
+        "team-invite-row": [
+          "data-confirming",
+          "data-pending"
+        ],
+        "team-invite-sent": [],
+        "team-invite-submit": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "team-invites": [
+          "data-access",
+          "data-status"
+        ],
+        "team-invites-description": [],
+        "team-invites-email-field": [
+          "data-disabled"
+        ],
+        "team-invites-error": [
+          "data-code"
+        ],
+        "team-invites-form": [],
+        "team-invites-pending": [
+          "data-pending"
+        ],
+        "team-invites-pending-list": [],
+        "team-invites-pending-summary": [],
+        "team-invites-product-roles": [
+          "data-disabled"
+        ],
+        "team-invites-revoke-button": [
+          "data-destructive",
+          "data-disabled"
+        ],
+        "team-invites-role-field": [
+          "data-disabled"
+        ],
+        "team-invites-send-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "team-invites-sent-notice": [],
+        "team-invites-title": [],
+        "team-member-actions": [],
+        "team-member-identity": [],
+        "team-member-joined": [],
+        "team-member-last-owner": [],
+        "team-member-product-roles": [
+          "data-disabled"
+        ],
+        "team-member-remove-button": [
+          "data-confirm",
+          "data-destructive",
+          "data-disabled"
+        ],
+        "team-member-remove-confirm": [
+          "data-pending"
+        ],
+        "team-member-role": [
+          "data-disabled",
+          "data-locked"
+        ],
+        "team-member-row": [
+          "data-confirming",
+          "data-pending",
+          "data-self"
+        ],
+        "team-members": [
+          "data-loading"
+        ],
+        "team-members-body": [],
+        "team-members-description": [],
+        "team-members-empty": [],
+        "team-members-error": [
+          "data-code"
+        ],
+        "team-members-load-error": [
+          "data-code"
+        ],
+        "team-members-loading": [],
+        "team-members-table": [
+          "data-loading"
+        ],
+        "team-members-title": [],
+        "team-members-toast": [],
+        "team-members-unavailable": [],
+        "team-page": [
+          "data-access",
+          "data-status"
+        ],
+        "team-product-default-role": [
+          "data-disabled"
+        ],
+        "team-product-role-create-button": [],
+        "team-product-role-list": [],
+        "team-product-roles": [
+          "data-enabled"
+        ],
+        "team-product-roles-actions": [],
+        "team-product-roles-description": [],
+        "team-product-roles-empty": [],
+        "team-product-roles-title": [],
+        "team-product-roles-toggle": [
+          "data-disabled",
+          "data-enabled"
+        ],
+        "team-read-only-notice": [],
+        "team-role-actions": [],
+        "team-role-card": [
+          "data-changed",
+          "data-confirming",
+          "data-editing",
+          "data-kind"
+        ],
+        "team-role-changed-notice": [],
+        "team-role-create-button": [
+          "data-disabled"
+        ],
+        "team-role-create-form": [
+          "data-pending",
+          "data-scope"
+        ],
+        "team-role-delete-button": [
+          "data-confirm",
+          "data-destructive"
+        ],
+        "team-role-delete-confirm": [
+          "data-pending"
+        ],
+        "team-role-delete-note": [],
+        "team-role-edit-button": [],
+        "team-role-editor": [
+          "data-pending",
+          "data-scope"
+        ],
+        "team-role-list": [],
+        "team-role-owner-lock": [],
+        "team-roles": [
+          "data-pending",
+          "data-status"
+        ],
+        "team-roles-description": [],
+        "team-roles-error": [
+          "data-code"
+        ],
+        "team-roles-notice": [],
+        "team-roles-title": [],
+        "team-roles-toast": [],
+        "team-roles-view-only": [],
+        "team-roster": [
+          "data-loading"
+        ],
+        "team-roster-action-error": [
+          "data-code"
+        ],
+        "team-roster-actions": [],
+        "team-roster-empty": [],
+        "team-roster-error": [
+          "data-code"
+        ],
+        "team-roster-identity": [],
+        "team-roster-list": [],
+        "team-roster-loading": [],
+        "team-roster-note": [],
+        "team-roster-remove-button": [
+          "data-destructive"
+        ],
+        "team-roster-role": [
+          "data-locked"
+        ],
+        "team-roster-role-label": [],
+        "team-roster-role-select": [
+          "data-disabled"
+        ],
+        "team-roster-row": [
+          "data-pending",
+          "data-self"
+        ],
+        "team-roster-title": [],
+        "team-stale-roles-notice": []
+      },
+      "actions": {
+        "acceptInvite": {
+          "input": [
+            "token"
+          ]
+        },
+        "cancel": {},
+        "changeMemberRole": {
+          "input": [
+            "memberId",
+            "teamRole"
+          ]
+        },
+        "closeRoleEditor": {},
+        "confirm": {},
+        "createRole": {
+          "input": [
+            "fullAccess",
+            "key",
+            "name",
+            "permissions",
+            "scope"
+          ]
+        },
+        "deleteRole": {
+          "input": [
+            "roleKey",
+            "scope"
+          ],
+          "destructive": true,
+          "confirm": true
+        },
+        "invite": {},
+        "openRoleCreate": {
+          "input": [
+            "scope"
+          ]
+        },
+        "openRoleEdit": {
+          "input": [
+            "roleKey",
+            "scope"
+          ]
+        },
+        "refresh": {},
+        "removeMember": {
+          "input": [
+            "confirmed",
+            "memberId"
+          ],
+          "destructive": true,
+          "confirm": true
+        },
+        "revokeInvite": {
+          "input": [
+            "confirmed",
+            "inviteId"
+          ],
+          "destructive": true,
+          "confirm": true
+        },
+        "saveRole": {
+          "input": [
+            "fullAccess",
+            "name",
+            "nameChanged",
+            "permissions",
+            "permissionsChanged"
+          ]
+        },
+        "setDefaultProductRole": {
+          "input": [
+            "roleKey"
+          ]
+        },
+        "setMemberProductRoles": {
+          "input": [
+            "memberId",
+            "roleKeys"
+          ]
+        },
+        "setProductRolesEnabled": {
+          "input": [
+            "enabled"
+          ]
+        },
+        "updateInviteForm": {
+          "input": [
+            "email",
+            "productRoleKeys",
+            "teamRole"
+          ]
+        }
+      }
+    },
+    "usage": {
+      "parts": {
+        "usage-approximate-badge": [],
+        "usage-body": [],
+        "usage-breakdown": [],
+        "usage-empty": [],
+        "usage-error": [
+          "data-code"
+        ],
+        "usage-event-count": [],
+        "usage-event-date": [],
+        "usage-event-key": [],
+        "usage-event-operation": [],
+        "usage-event-row": [
+          "data-status"
+        ],
+        "usage-event-status": [
+          "data-status"
+        ],
+        "usage-event-type": [],
+        "usage-events": [
+          "data-pending",
+          "data-range"
+        ],
+        "usage-events-controls": [],
+        "usage-events-loading": [],
+        "usage-events-table": [],
+        "usage-export-button": [
+          "data-disabled"
+        ],
+        "usage-funding": [],
+        "usage-funding-row": [
+          "data-kind"
+        ],
+        "usage-head": [],
+        "usage-loading": [],
+        "usage-meter": [
+          "data-meter",
+          "data-pending",
+          "data-quota",
+          "data-tone"
+        ],
+        "usage-meter-bar": [
+          "data-tone"
+        ],
+        "usage-meter-label": [],
+        "usage-meter-pct": [],
+        "usage-meter-value": [],
+        "usage-meters": [
+          "data-pending"
+        ],
+        "usage-meters-loading": [],
+        "usage-period": [],
+        "usage-range-bar": [],
+        "usage-range-label": [],
+        "usage-range-tab": [
+          "data-range",
+          "data-selected"
+        ],
+        "usage-range-tabs": [],
+        "usage-rate-limit": [],
+        "usage-root": [
+          "data-exact",
+          "data-status"
+        ],
+        "usage-row": [
+          "data-meter",
+          "data-quota",
+          "data-tone"
+        ],
+        "usage-row-bar": [
+          "data-tone"
+        ],
+        "usage-row-label": [],
+        "usage-row-pct": [],
+        "usage-row-value": [],
+        "usage-summary": [
+          "data-pending"
+        ],
+        "usage-summary-body": [],
+        "usage-summary-head": [],
+        "usage-summary-meta": [],
+        "usage-summary-period": [],
+        "usage-summary-title": [],
+        "usage-title": []
+      },
+      "actions": {
+        "nextPage": {},
+        "previousPage": {},
+        "refresh": {},
+        "setPageSize": {
+          "input": [
+            "size"
+          ]
+        },
+        "setRange": {
+          "input": [
+            "range"
+          ]
+        }
+      }
+    },
+    "usage-limits": {
+      "parts": {
+        "usage-limits-cancel-edit-button": [
+          "data-disabled"
+        ],
+        "usage-limits-ceiling-note": [],
+        "usage-limits-edit-button": [
+          "data-disabled"
+        ],
+        "usage-limits-empty": [],
+        "usage-limits-error": [
+          "data-code"
+        ],
+        "usage-limits-form": [
+          "data-editing",
+          "data-pending"
+        ],
+        "usage-limits-form-heading": [],
+        "usage-limits-heading": [],
+        "usage-limits-list": [],
+        "usage-limits-loading": [],
+        "usage-limits-mode-field": [
+          "data-invalid",
+          "data-mode"
+        ],
+        "usage-limits-notify-input": [
+          "data-disabled",
+          "data-invalid"
+        ],
+        "usage-limits-notify-label": [],
+        "usage-limits-quantity-hint": [],
+        "usage-limits-quantity-input": [
+          "data-disabled",
+          "data-invalid"
+        ],
+        "usage-limits-quantity-label": [],
+        "usage-limits-quantity-options": [],
+        "usage-limits-remove-button": [
+          "data-destructive",
+          "data-disabled",
+          "data-pending"
+        ],
+        "usage-limits-root": [
+          "data-access",
+          "data-status"
+        ],
+        "usage-limits-row": [
+          "data-editing",
+          "data-mode",
+          "data-pending",
+          "data-scope"
+        ],
+        "usage-limits-row-actions": [],
+        "usage-limits-row-mode": [],
+        "usage-limits-row-scope": [],
+        "usage-limits-row-usage": [],
+        "usage-limits-scope-label": [],
+        "usage-limits-scope-select": [
+          "data-disabled",
+          "data-invalid"
+        ],
+        "usage-limits-status": [
+          "data-state"
+        ],
+        "usage-limits-subject-input": [
+          "data-disabled",
+          "data-invalid"
+        ],
+        "usage-limits-subject-label": [],
+        "usage-limits-submit-button": [
+          "data-disabled",
+          "data-pending"
+        ],
+        "usage-limits-value-input": [
+          "data-disabled",
+          "data-invalid"
+        ],
+        "usage-limits-value-label": []
+      },
+      "actions": {
+        "beginEdit": {
+          "input": [
+            "limitId"
+          ]
+        },
+        "cancelEdit": {},
+        "dismissError": {},
+        "remove": {
+          "input": [
+            "limitId"
+          ],
+          "destructive": true
+        },
+        "save": {},
+        "updateDraft": {
+          "input": [
+            "mode",
+            "notifyAtPct",
+            "quantity",
+            "scope",
+            "subjectId",
+            "value"
+          ]
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "nodes": {
+      "access-request-decide": {
+        "label": "a place where access requests are approved or denied",
+        "parts": [
+          "AccessRequests.ApproveButton"
+        ],
+        "defaults": [
+          "AccessRequests.List",
+          "AccessRequests.Request",
+          "AccessRequests.RequestActions",
+          "FsAccessRequestsInbox",
+          "FsTeamAccessRequestsSection",
+          "FsAccessControl",
+          "FsTeam"
+        ],
+        "slots": [
+          "access-requests-approve-button"
+        ],
+        "fix": "Add `<FsAccessRequestsInbox />`, or place `<AccessRequests.List />` inside `<AccessRequests.Root>`."
+      },
+      "access-request-submit": {
+        "label": "a form a member uses to ask for access",
+        "parts": [
+          "RequestAccess.SubmitButton"
+        ],
+        "defaults": [
+          "RequestAccess.Form",
+          "FsRequestAccess",
+          "FsAccessControl",
+          "FsTeam"
+        ],
+        "slots": [
+          "request-access-submit-button"
+        ],
+        "fix": "Place `<RequestAccess.SubmitButton />` inside `<RequestAccess.Form>`."
+      },
+      "access-role-delete-confirm": {
+        "label": "the step that confirms deleting a role in the role editor",
+        "parts": [
+          "AccessControl.DeleteRoleConfirmButton"
+        ],
+        "defaults": [
+          "AccessControl.DeleteRoleConfirm",
+          "AccessControl.RoleActions",
+          "AccessControl.Role",
+          "AccessControl.RoleList",
+          "FsRoleEditor",
+          "FsAccessControl"
+        ],
+        "slots": [
+          "access-control-delete-role-confirm-button"
+        ],
+        "fix": "Add `<AccessControl.DeleteRoleConfirm />` beside `<AccessControl.DeleteRoleButton />` in each `<AccessControl.Role>`."
+      },
+      "billing-records": {
+        "label": "a way to reach invoices and the payment method",
+        "parts": [
+          "Billing.ManageButton"
+        ],
+        "defaults": [
+          "Billing.Root",
+          "BillingSummary"
+        ],
+        "slots": [
+          "billing-manage-button"
+        ],
+        "fix": "Add `<BillingSummary />`, or place `<Billing.ManageButton />` inside `<Billing.Root>`."
+      },
+      "current-plan": {
+        "label": "the plan the customer is on",
+        "parts": [],
+        "defaults": [
+          "Billing.Plan",
+          "Billing.Root",
+          "BillingSummary"
+        ],
+        "slots": [],
+        "fix": "Add `<BillingSummary />`, or place `<Billing.Plan />` inside `<Billing.Root>`."
+      },
+      "data-erasure": {
+        "label": "a way for the customer to delete their data",
+        "parts": [
+          "Account.Erasure.EraseButton"
+        ],
+        "defaults": [
+          "Account.Erasure.Root",
+          "FsCustomerDataErasure"
+        ],
+        "slots": [
+          "data-erasure-erase-button"
+        ],
+        "fix": "Add `<Account.Erasure.Root onCompleted={…} />` to the account page."
+      },
+      "data-export": {
+        "label": "a way for the customer to download their data",
+        "parts": [
+          "Account.DataExport.Button"
+        ],
+        "defaults": [
+          "Account.DataExport.Root",
+          "FsCustomerDataExport"
+        ],
+        "slots": [
+          "data-export-button"
+        ],
+        "fix": "Add `<Account.DataExport.Root />` to the account page."
+      },
+      "email-preferences": {
+        "label": "a way to choose which emails the customer gets",
+        "parts": [
+          "Account.EmailPreferences.Toggle"
+        ],
+        "defaults": [
+          "Account.EmailPreferences.Root",
+          "Account.EmailPreferences.Master",
+          "Account.EmailPreferences.Categories",
+          "Account.EmailPreferences.Category",
+          "FsNotificationPreferences"
+        ],
+        "slots": [
+          "email-preferences-toggle"
+        ],
+        "fix": "Add `<Account.EmailPreferences.Root />` to a settings page."
+      },
+      "key-create": {
+        "label": "a control that creates an API key",
+        "parts": [
+          "ApiKeys.CreateButton"
+        ],
+        "defaults": [
+          "ApiKeysPanel"
+        ],
+        "slots": [
+          "api-keys-create-button"
+        ],
+        "fix": "Place `<ApiKeys.CreateButton />` inside `<ApiKeys.Root>`."
+      },
+      "key-list": {
+        "label": "the list of the customer's API keys",
+        "parts": [],
+        "defaults": [
+          "ApiKeys.List",
+          "ApiKeys.Row",
+          "ApiKeys.Prefix",
+          "ApiKeysPanel"
+        ],
+        "slots": [],
+        "fix": "Add `<ApiKeysPanel />`, or place `<ApiKeys.List />` inside `<ApiKeys.Root>`."
+      },
+      "key-reveal": {
+        "label": "the place that shows a new secret, once",
+        "parts": [],
+        "defaults": [
+          "ApiKeys.RevealValue",
+          "ApiKeys.Reveal",
+          "ApiKeysPanel"
+        ],
+        "slots": [],
+        "fix": "Place `<ApiKeys.Reveal />` inside `<ApiKeys.Root>`: it appears only while a new secret is on screen."
+      },
+      "key-reveal-copy": {
+        "label": "a button that copies the new key's secret",
+        "parts": [
+          "ApiKeys.RevealCopyButton"
+        ],
+        "defaults": [
+          "ApiKeys.Reveal",
+          "ApiKeysPanel"
+        ],
+        "slots": [
+          "api-keys-reveal-copy-button"
+        ],
+        "fix": "Add `<ApiKeys.RevealCopyButton />` inside `<ApiKeys.Reveal>`, or leave `<ApiKeys.Reveal />` without children."
+      },
+      "key-revoke": {
+        "label": "a way to revoke an API key",
+        "parts": [
+          "ApiKeys.RevokeButton"
+        ],
+        "defaults": [
+          "ApiKeys.Row",
+          "ApiKeys.List",
+          "ApiKeysPanel"
+        ],
+        "slots": [
+          "api-keys-revoke-button"
+        ],
+        "fix": "Add `<ApiKeys.RevokeButton />` and `<ApiKeys.RevokeConfirm />` inside each `<ApiKeys.Row>`, or leave `<ApiKeys.Row />` without children."
+      },
+      "key-revoke-confirm": {
+        "label": "the step that confirms revoking an API key",
+        "parts": [
+          "ApiKeys.RevokeConfirmButton"
+        ],
+        "defaults": [
+          "ApiKeys.RevokeConfirm",
+          "ApiKeys.Row",
+          "ApiKeys.List",
+          "ApiKeysPanel"
+        ],
+        "slots": [
+          "api-keys-revoke-confirm-button"
+        ],
+        "fix": "Add `<ApiKeys.RevokeConfirm />` beside `<ApiKeys.RevokeButton />` in each `<ApiKeys.Row>`."
+      },
+      "key-rotate-confirm": {
+        "label": "the step that confirms rotating an API key",
+        "parts": [
+          "ApiKeys.RotateConfirmButton"
+        ],
+        "defaults": [
+          "ApiKeys.RotateConfirm",
+          "ApiKeys.Row",
+          "ApiKeys.List",
+          "ApiKeysPanel"
+        ],
+        "slots": [
+          "api-keys-rotate-confirm-button"
+        ],
+        "fix": "Add `<ApiKeys.RotateConfirm />` beside `<ApiKeys.RotateButton confirm />` in each `<ApiKeys.Row>`."
+      },
+      "member-roles-remove-confirm": {
+        "label": "the step that confirms removing a member in the roles table",
+        "parts": [
+          "MemberRoles.RemoveConfirmButton"
+        ],
+        "defaults": [
+          "MemberRoles.RemoveConfirm",
+          "MemberRoles.Member",
+          "MemberRoles.Table",
+          "FsMemberRoles",
+          "FsAccessControl"
+        ],
+        "slots": [
+          "member-roles-remove-confirm-button"
+        ],
+        "fix": "Add `<MemberRoles.RemoveConfirm />` beside `<MemberRoles.RemoveButton />` in each `<MemberRoles.Member>`."
+      },
+      "plan-purchase": {
+        "label": "a control that buys or changes a plan",
+        "parts": [
+          "Plans.CheckoutButton",
+          "Plans.StartButton",
+          "Plans.ChangeButton"
+        ],
+        "defaults": [
+          "Plans.Grid",
+          "Plans.LimitCard",
+          "PlansTable",
+          "FsPricing",
+          "FsOnboardingPlanRail",
+          "UpgradePrompt",
+          "FartherShoreApp"
+        ],
+        "slots": [
+          "plans-checkout-button",
+          "plans-start-button",
+          "plans-change-button"
+        ],
+        "fix": "Place `<Plans.CheckoutButton />` inside a `<Plans.Card>`."
+      },
+      "service-account-create": {
+        "label": "a control that creates a service account",
+        "parts": [
+          "ApiKeys.ServiceAccountCreateButton"
+        ],
+        "defaults": [
+          "ApiKeys.ServiceAccountForm",
+          "ApiKeysPanel"
+        ],
+        "slots": [
+          "api-keys-service-account-create-button"
+        ],
+        "fix": "Place `<ApiKeys.ServiceAccountForm />` inside `<ApiKeys.ServiceAccounts>`."
+      },
+      "service-account-list": {
+        "label": "the list of the organization's service accounts",
+        "parts": [],
+        "defaults": [
+          "ApiKeys.ServiceAccountsList",
+          "ApiKeys.ServiceAccount",
+          "ApiKeys.ServiceAccountName",
+          "ApiKeysPanel"
+        ],
+        "slots": [],
+        "fix": "Place `<ApiKeys.ServiceAccountsList />` inside `<ApiKeys.ServiceAccounts>`."
+      },
+      "service-account-revoke": {
+        "label": "a way to revoke a service account",
+        "parts": [
+          "ApiKeys.ServiceAccountRevokeButton"
+        ],
+        "defaults": [
+          "ApiKeys.ServiceAccountActions",
+          "ApiKeys.ServiceAccount",
+          "ApiKeys.ServiceAccountsList",
+          "ApiKeysPanel"
+        ],
+        "slots": [
+          "api-keys-service-account-revoke-button"
+        ],
+        "fix": "Add `<ApiKeys.ServiceAccountActions />` inside each `<ApiKeys.ServiceAccount>`, or leave `<ApiKeys.ServiceAccount />` without children."
+      },
+      "service-account-revoke-confirm": {
+        "label": "the step that confirms revoking a service account",
+        "parts": [
+          "ApiKeys.ServiceAccountRevokeConfirmButton"
+        ],
+        "defaults": [
+          "ApiKeys.ServiceAccountRevokeConfirm",
+          "ApiKeys.ServiceAccountActions",
+          "ApiKeys.ServiceAccount",
+          "ApiKeys.ServiceAccountsList",
+          "ApiKeysPanel"
+        ],
+        "slots": [
+          "api-keys-service-account-revoke-confirm-button"
+        ],
+        "fix": "Add `<ApiKeys.ServiceAccountRevokeConfirm />` beside `<ApiKeys.ServiceAccountRevokeButton />` in each `<ApiKeys.ServiceAccount>`."
+      },
+      "subscription-cancel": {
+        "label": "a way to cancel the subscription",
+        "parts": [
+          "Cancel.Trigger",
+          "Account.CancelEntry"
+        ],
+        "defaults": [
+          "CancelSubscription"
+        ],
+        "slots": [
+          "cancel-trigger",
+          "account-cancel-entry"
+        ],
+        "fix": "Add `<Account.CancelEntry />` to the account or billing page."
+      },
+      "subscription-cancel-confirm": {
+        "label": "the step that confirms cancelling the subscription",
+        "parts": [
+          "Cancel.ConfirmButton",
+          "Account.CancelEntry"
+        ],
+        "defaults": [
+          "CancelSubscription"
+        ],
+        "slots": [
+          "cancel-confirm-button",
+          "account-cancel-entry"
+        ],
+        "fix": "Add `<Cancel.ConfirmButton />` inside a `<Cancel.Dialog>` in the same `<Cancel.Root>`, or use `<Account.CancelEntry />`."
+      },
+      "team-invite-list": {
+        "label": "the list of pending team invitations",
+        "parts": [],
+        "defaults": [
+          "Team.MembersBody",
+          "Team.InviteRow",
+          "Team.InviteIdentity",
+          "Team.InvitesPendingList",
+          "Team.InvitesPending",
+          "Team.InvitesPendingSummary",
+          "Team.MembersTable",
+          "FsTeam",
+          "FsTeamMembersSection",
+          "FsInviteMembers",
+          "FsAccessControl"
+        ],
+        "slots": [],
+        "fix": "Add `<Team.MembersTable />` inside `<Team.Members>`, or `<Team.InvitesPendingList />` inside `<Team.Invites>`."
+      },
+      "team-invite-revoke": {
+        "label": "a way to revoke a pending team invitation",
+        "parts": [
+          "Team.InviteRevokeButton",
+          "Team.InvitesRevokeButton"
+        ],
+        "defaults": [
+          "Team.InviteActions",
+          "Team.InviteRow",
+          "Team.MembersBody",
+          "Team.MembersTable",
+          "Team.InvitesPending",
+          "Team.InvitesPendingList",
+          "FsTeam",
+          "FsTeamMembersSection",
+          "FsInviteMembers",
+          "FsAccessControl"
+        ],
+        "slots": [
+          "team-invite-revoke-button",
+          "team-invites-revoke-button"
+        ],
+        "fix": "Add `<Team.InviteActions />` inside each `<Team.InviteRow>`, or leave `<Team.InviteRow />` without children."
+      },
+      "team-invite-revoke-confirm": {
+        "label": "the step that confirms revoking a team invitation",
+        "parts": [],
+        "defaults": [
+          "Team.InviteRevokeConfirm",
+          "Team.InviteActions",
+          "Team.InviteRow",
+          "Team.MembersBody",
+          "Team.MembersTable",
+          "FsTeam",
+          "FsTeamMembersSection"
+        ],
+        "slots": [],
+        "fix": "Add `<Team.InviteRevokeConfirm />` beside `<Team.InviteRevokeButton />` in each `<Team.InviteRow>`."
+      },
+      "team-invite-send": {
+        "label": "a control that sends a team invitation",
+        "parts": [
+          "Team.InviteSubmit",
+          "Team.InvitesSendButton"
+        ],
+        "defaults": [
+          "Team.InviteForm",
+          "Team.InvitesForm",
+          "FsTeam",
+          "FsTeamMembersSection",
+          "FsInviteMembers",
+          "FsAccessControl"
+        ],
+        "slots": [
+          "team-invite-submit",
+          "team-invites-send-button"
+        ],
+        "fix": "Place `<Team.InviteForm />` inside `<Team.Members>`."
+      },
+      "team-member-list": {
+        "label": "the list of team members",
+        "parts": [],
+        "defaults": [
+          "Team.MembersBody",
+          "Team.MemberRow",
+          "Team.MemberIdentity",
+          "Team.RosterList",
+          "Team.RosterRow",
+          "Team.RosterIdentity",
+          "MemberRoles.Table",
+          "MemberRoles.Member",
+          "MemberRoles.MemberName",
+          "Team.MembersTable",
+          "FsTeam",
+          "FsTeamMembersSection",
+          "TeamPanel",
+          "FsMemberRoles",
+          "FsAccessControl"
+        ],
+        "slots": [],
+        "fix": "Place `<Team.MembersTable />` inside `<Team.Members>`."
+      },
+      "team-member-remove": {
+        "label": "a way to remove a team member",
+        "parts": [
+          "Team.MemberRemoveButton",
+          "Team.RosterRemoveButton",
+          "MemberRoles.RemoveButton"
+        ],
+        "defaults": [
+          "Team.MemberActions",
+          "Team.MemberRow",
+          "Team.MembersBody",
+          "Team.MembersTable",
+          "Team.RosterActions",
+          "Team.RosterRow",
+          "Team.RosterList",
+          "MemberRoles.Member",
+          "MemberRoles.Table",
+          "FsTeam",
+          "FsTeamMembersSection",
+          "TeamPanel",
+          "FsMemberRoles",
+          "FsAccessControl"
+        ],
+        "slots": [
+          "team-member-remove-button",
+          "team-roster-remove-button",
+          "member-roles-remove-button"
+        ],
+        "fix": "Add `<Team.MemberActions />` inside each `<Team.MemberRow>`, or leave `<Team.MemberRow />` without children."
+      },
+      "team-member-remove-confirm": {
+        "label": "the step that confirms removing a team member",
+        "parts": [],
+        "defaults": [
+          "Team.MemberRemoveConfirm",
+          "Team.MemberActions",
+          "Team.MemberRow",
+          "Team.MembersBody",
+          "Team.MembersTable",
+          "FsTeam",
+          "FsTeamMembersSection"
+        ],
+        "slots": [],
+        "fix": "Add `<Team.MemberRemoveConfirm />` beside `<Team.MemberRemoveButton />` in each `<Team.MemberRow>`."
+      },
+      "team-role-create": {
+        "label": "a control that creates a role",
+        "parts": [
+          "Team.RoleCreateButton",
+          "Team.ProductRoleCreateButton",
+          "AccessControl.NewRoleButton"
+        ],
+        "defaults": [
+          "Team.RoleCreateForm",
+          "Team.ProductRolesActions",
+          "FsTeam",
+          "FsTeamRolesSection",
+          "FsRoleEditor",
+          "FsAccessControl"
+        ],
+        "slots": [
+          "team-role-create-button",
+          "team-product-role-create-button",
+          "access-control-new-role-button"
+        ],
+        "fix": "Place `<Team.RoleCreateButton />` and `<Team.RoleCreateForm scope=\"team\" />` inside `<Team.Roles>`."
+      },
+      "team-role-delete": {
+        "label": "a way to delete a role",
+        "parts": [
+          "Team.RoleDeleteButton",
+          "AccessControl.DeleteRoleButton"
+        ],
+        "defaults": [
+          "Team.RoleActions",
+          "Team.RoleCard",
+          "Team.RoleList",
+          "Team.ProductRoleList",
+          "AccessControl.RoleActions",
+          "AccessControl.Role",
+          "AccessControl.RoleList",
+          "FsTeam",
+          "FsTeamRolesSection",
+          "FsRoleEditor",
+          "FsAccessControl"
+        ],
+        "slots": [
+          "team-role-delete-button",
+          "access-control-delete-role-button"
+        ],
+        "fix": "Add `<Team.RoleActions />` inside each `<Team.RoleCard>`, or leave `<Team.RoleList />` without children."
+      },
+      "team-role-delete-confirm": {
+        "label": "the step that confirms deleting a role",
+        "parts": [],
+        "defaults": [
+          "Team.RoleDeleteConfirm",
+          "Team.RoleActions",
+          "Team.RoleCard",
+          "Team.RoleList",
+          "Team.ProductRoleList",
+          "FsTeam",
+          "FsTeamRolesSection"
+        ],
+        "slots": [],
+        "fix": "Add `<Team.RoleDeleteConfirm />` beside `<Team.RoleDeleteButton />` in each `<Team.RoleCard>`."
+      },
+      "team-role-list": {
+        "label": "the list of roles",
+        "parts": [],
+        "defaults": [
+          "Team.RoleList",
+          "Team.ProductRoleList",
+          "Team.RoleCard",
+          "AccessControl.RoleList",
+          "AccessControl.Role",
+          "AccessControl.RoleSummary",
+          "FsTeam",
+          "FsTeamRolesSection",
+          "FsRoleEditor",
+          "FsAccessControl"
+        ],
+        "slots": [],
+        "fix": "Place `<Team.RoleList />` inside `<Team.Roles>`."
+      },
+      "usage-limit-list": {
+        "label": "the list of usage limits",
+        "parts": [],
+        "defaults": [
+          "UsageLimits.List",
+          "UsageLimits.Row",
+          "UsageLimits.RowScope",
+          "UsageLimits.RowUsage",
+          "FsUsageLimits"
+        ],
+        "slots": [],
+        "fix": "Place `<UsageLimits.List />` inside `<UsageLimits.Root>`."
+      },
+      "usage-limit-remove": {
+        "label": "a way to remove a usage limit",
+        "parts": [
+          "UsageLimits.RemoveButton"
+        ],
+        "defaults": [
+          "UsageLimits.RowActions",
+          "UsageLimits.Row",
+          "UsageLimits.List",
+          "FsUsageLimits"
+        ],
+        "slots": [
+          "usage-limits-remove-button"
+        ],
+        "fix": "Add `<UsageLimits.RemoveButton />` inside each `<UsageLimits.Row>`, or leave `<UsageLimits.Row />` without children."
+      },
+      "usage-limit-set": {
+        "label": "a control that saves a usage limit",
+        "parts": [
+          "UsageLimits.SubmitButton"
+        ],
+        "defaults": [
+          "UsageLimits.Form",
+          "FsUsageLimits"
+        ],
+        "slots": [
+          "usage-limits-submit-button"
+        ],
+        "fix": "Place `<UsageLimits.Form />` inside `<UsageLimits.Root>`."
+      },
+      "usage-view": {
+        "label": "a view of the customer's usage this period",
+        "parts": [],
+        "defaults": [
+          "Usage.Rows",
+          "Usage.Row",
+          "Usage.RowValue",
+          "Usage.Meters",
+          "Usage.MeterRows",
+          "Usage.Meter",
+          "Usage.MeterValue",
+          "Usage.Body",
+          "Usage.SummaryBody",
+          "UsageCard",
+          "FsUsageSummary",
+          "MeterUsageRows"
+        ],
+        "slots": [],
+        "fix": "Add `<UsageCard />`, or place `<Usage.Rows />` inside `<Usage.Root>`."
+      }
+    },
+    "rules": [
+      {
+        "when": {
+          "fact": "meteredUsage"
+        },
+        "requires": "usage-view",
+        "because": "this product meters usage"
+      },
+      {
+        "when": {
+          "fact": "paidPlan"
+        },
+        "requires": "current-plan",
+        "because": "this product has a paid plan"
+      },
+      {
+        "when": {
+          "fact": "paidPlan"
+        },
+        "requires": "billing-records",
+        "because": "this product has a paid plan"
+      },
+      {
+        "when": {
+          "fact": "paidPlan"
+        },
+        "requires": "subscription-cancel",
+        "because": "this product has a paid plan"
+      },
+      {
+        "when": {
+          "fact": "apiKeys"
+        },
+        "requires": "key-list",
+        "because": "customers call this product with API keys"
+      },
+      {
+        "when": {
+          "fact": "apiKeys"
+        },
+        "requires": "key-create",
+        "because": "customers call this product with API keys"
+      },
+      {
+        "when": {
+          "fact": "customerAccounts"
+        },
+        "requires": "data-export",
+        "because": "customers sign in to this product"
+      },
+      {
+        "when": {
+          "fact": "customerAccounts"
+        },
+        "requires": "data-erasure",
+        "because": "customers sign in to this product"
+      },
+      {
+        "when": {
+          "fact": "customerAccounts"
+        },
+        "requires": "email-preferences",
+        "because": "customers sign in to this product"
+      },
+      {
+        "when": {
+          "node": "key-create"
+        },
+        "requires": "key-list",
+        "because": "customers can create API keys here"
+      },
+      {
+        "when": {
+          "node": "key-list"
+        },
+        "requires": "key-revoke",
+        "because": "a customer must be able to revoke any API key they have"
+      },
+      {
+        "when": {
+          "node": "key-reveal"
+        },
+        "requires": "key-reveal-copy",
+        "because": "a secret shown only once must be easy to copy"
+      },
+      {
+        "when": {
+          "node": "service-account-create"
+        },
+        "requires": "service-account-list",
+        "because": "customers can create service accounts here"
+      },
+      {
+        "when": {
+          "node": "service-account-list"
+        },
+        "requires": "service-account-revoke",
+        "because": "a customer must be able to revoke any service account they have"
+      },
+      {
+        "when": {
+          "node": "team-invite-send"
+        },
+        "requires": "team-invite-list",
+        "because": "customers can invite people to their team here"
+      },
+      {
+        "when": {
+          "node": "team-invite-send"
+        },
+        "requires": "team-member-list",
+        "because": "an invite that is accepted becomes a team member the customer must be able to see and remove"
+      },
+      {
+        "when": {
+          "node": "team-invite-list"
+        },
+        "requires": "team-invite-revoke",
+        "because": "a customer must be able to take back an invitation they sent"
+      },
+      {
+        "when": {
+          "node": "team-member-list"
+        },
+        "requires": "team-member-remove",
+        "because": "a customer must be able to remove a member of their team"
+      },
+      {
+        "when": {
+          "node": "team-role-create"
+        },
+        "requires": "team-role-list",
+        "because": "customers can create roles here"
+      },
+      {
+        "when": {
+          "node": "team-role-create"
+        },
+        "requires": "team-role-delete",
+        "because": "a customer must be able to delete a role they created"
+      },
+      {
+        "when": {
+          "node": "usage-limit-set"
+        },
+        "requires": "usage-limit-list",
+        "because": "customers can set usage limits here"
+      },
+      {
+        "when": {
+          "node": "usage-limit-list"
+        },
+        "requires": "usage-limit-remove",
+        "because": "a customer must be able to remove a usage limit they set"
+      },
+      {
+        "when": {
+          "node": "access-request-submit"
+        },
+        "requires": "access-request-decide",
+        "because": "members can ask for access here"
+      },
+      {
+        "when": {
+          "node": "access-request-decide"
+        },
+        "requires": "team-member-list",
+        "because": "approving a request gives a member access the customer must be able to see and take back"
+      },
+      {
+        "when": {
+          "node": "plan-purchase"
+        },
+        "requires": "subscription-cancel",
+        "because": "customers can buy a plan here"
+      },
+      {
+        "when": {
+          "part": "ApiKeys.CreateButton"
+        },
+        "requires": "key-reveal",
+        "because": "`<ApiKeys.CreateButton>` creates an API key, and the secret is shown only once"
+      },
+      {
+        "when": {
+          "part": "ApiKeys.RotateButton"
+        },
+        "requires": "key-reveal",
+        "because": "`<ApiKeys.RotateButton>` replaces an API key's secret, and the secret is shown only once"
+      },
+      {
+        "when": {
+          "part": "ApiKeys.ServiceAccountCreateButton"
+        },
+        "requires": "key-reveal",
+        "because": "`<ApiKeys.ServiceAccountCreateButton>` creates a service account's credential, and the secret is shown only once"
+      },
+      {
+        "when": {
+          "part": "ApiKeys.ServiceAccountRotateButton"
+        },
+        "requires": "key-reveal",
+        "because": "`<ApiKeys.ServiceAccountRotateButton>` replaces a service account's credential, and the secret is shown only once"
+      },
+      {
+        "when": {
+          "default": "ApiKeys.Row"
+        },
+        "requires": "key-reveal",
+        "because": "`<ApiKeys.Row />` left without children includes a rotate button, and a rotated key's new secret is shown only once"
+      },
+      {
+        "when": {
+          "default": "ApiKeys.List"
+        },
+        "requires": "key-reveal",
+        "because": "`<ApiKeys.List />` left without children includes a rotate button, and a rotated key's new secret is shown only once"
+      },
+      {
+        "when": {
+          "default": "ApiKeys.ServiceAccountForm"
+        },
+        "requires": "key-reveal",
+        "because": "`<ApiKeys.ServiceAccountForm />` left without children includes the create button, and a new service account's secret is shown only once"
+      },
+      {
+        "when": {
+          "default": "ApiKeys.ServiceAccountActions"
+        },
+        "requires": "key-reveal",
+        "because": "`<ApiKeys.ServiceAccountActions />` left without children includes a rotate button, and a rotated service account's new secret is shown only once"
+      },
+      {
+        "when": {
+          "default": "ApiKeys.ServiceAccount"
+        },
+        "requires": "key-reveal",
+        "because": "`<ApiKeys.ServiceAccount />` left without children includes a rotate button, and a rotated service account's new secret is shown only once"
+      },
+      {
+        "when": {
+          "default": "ApiKeys.ServiceAccountsList"
+        },
+        "requires": "key-reveal",
+        "because": "`<ApiKeys.ServiceAccountsList />` left without children includes a rotate button, and a rotated service account's new secret is shown only once"
+      },
+      {
+        "when": {
+          "part": "ApiKeys.ApproveButton"
+        },
+        "requires": "service-account-list",
+        "because": "`<ApiKeys.ApproveButton>` approves a request, which can activate a service account, so customers need to see and revoke their service accounts"
+      },
+      {
+        "when": {
+          "default": "ApiKeys.Approval"
+        },
+        "requires": "service-account-list",
+        "because": "`<ApiKeys.Approval />` left without children includes an approve button, and approving a request can activate a service account, so customers need to see and revoke their service accounts"
+      },
+      {
+        "when": {
+          "default": "ApiKeys.ApprovalsList"
+        },
+        "requires": "service-account-list",
+        "because": "`<ApiKeys.ApprovalsList />` left without children includes an approve button, and approving a request can activate a service account, so customers need to see and revoke their service accounts"
+      },
+      {
+        "when": {
+          "default": "ApiKeys.Approvals"
+        },
+        "requires": "service-account-list",
+        "because": "`<ApiKeys.Approvals />` left without children includes an approve button, and approving a request can activate a service account, so customers need to see and revoke their service accounts"
+      },
+      {
+        "when": {
+          "part": "ApiKeys.RevokeButton"
+        },
+        "requires": "key-revoke-confirm",
+        "because": "`<ApiKeys.RevokeButton>` asks for confirmation before it revokes"
+      },
+      {
+        "when": {
+          "part": "ApiKeys.RotateButton",
+          "prop": "confirm"
+        },
+        "requires": "key-rotate-confirm",
+        "because": "`<ApiKeys.RotateButton confirm>` asks for confirmation before it rotates"
+      },
+      {
+        "when": {
+          "part": "ApiKeys.ServiceAccountRevokeButton"
+        },
+        "requires": "service-account-revoke-confirm",
+        "because": "`<ApiKeys.ServiceAccountRevokeButton>` asks for confirmation before it revokes"
+      },
+      {
+        "when": {
+          "part": "Team.InviteRevokeButton"
+        },
+        "requires": "team-invite-revoke-confirm",
+        "because": "`<Team.InviteRevokeButton>` asks for confirmation before it revokes"
+      },
+      {
+        "when": {
+          "part": "Team.MemberRemoveButton"
+        },
+        "requires": "team-member-remove-confirm",
+        "because": "`<Team.MemberRemoveButton>` asks for confirmation before it removes"
+      },
+      {
+        "when": {
+          "part": "MemberRoles.RemoveButton"
+        },
+        "requires": "member-roles-remove-confirm",
+        "because": "`<MemberRoles.RemoveButton>` asks for confirmation before it removes"
+      },
+      {
+        "when": {
+          "part": "Team.RoleDeleteButton"
+        },
+        "requires": "team-role-delete-confirm",
+        "because": "`<Team.RoleDeleteButton>` asks for confirmation before it deletes"
+      },
+      {
+        "when": {
+          "part": "AccessControl.DeleteRoleButton"
+        },
+        "requires": "access-role-delete-confirm",
+        "because": "`<AccessControl.DeleteRoleButton>` asks for confirmation before it deletes"
+      },
+      {
+        "when": {
+          "part": "Cancel.Trigger"
+        },
+        "requires": "subscription-cancel-confirm",
+        "because": "`<Cancel.Trigger>` asks for confirmation before it cancels"
+      }
+    ]
+  }
+}

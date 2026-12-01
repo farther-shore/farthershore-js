@@ -1,0 +1,35 @@
+# @farthershore/farthershore-js
+
+> Docs for the version of the frontend SDK installed next to this file.
+> Read this index first, then only the pages your task needs. The same
+> pages are online at https://docs.farthershore.com, which may describe a
+> newer version.
+
+- [Parts contract](../parts-contract.json): every part's `data-slot` and
+  state attributes, every flow action, and what a customer app must include.
+- Types: `../dist/**/*.d.ts` are the exact signatures of this version.
+
+## Pages
+
+- [Access-aware product UI](./frontend/access-aware-ui.md): Keep identity, permission, commercial access and observed limits distinct.
+- [Auth and sessions](./frontend/auth.md): Use the environment-selected subscriber auth strategy and gate application routes without owning token plumbing.
+- [Root and data components](./frontend/components.md): Compose managed journeys and required-prop renderers inside a bespoke product.
+- [Custom component policies](./frontend/custom-components.md): Register product surfaces eagerly and preserve configurable rendering policy.
+- [Plans, billing and exact money](./frontend/hooks-billing-plans.md): Present eligible offers, follow checkout results and reconcile enrollment.
+- [Client, boot and auth hooks](./frontend/hooks-client-auth.md): Resolve the client and authentication state before showing protected product UI.
+- [Denial recovery hooks](./frontend/hooks-denial.md): Give each authoritative denial a suitable remedy.
+- [Keys and service identities](./frontend/hooks-identities.md): Handle personal secrets and governed service-account operations separately.
+- [Legal, docs and docs chrome hooks](./frontend/hooks-legal-docs.md): Use supported consent, lazy document data and route-aware documentation chrome.
+- [Permission hooks](./frontend/hooks-permissions.md): Preserve managed component policy and separate action authority in custom UI.
+- [Product objects and counted resources](./frontend/hooks-resources.md): Use declared resources and custom product routes without losing scope or state.
+- [Scope, cache and custom reads](./frontend/hooks-scope-cache.md): Keep organization identity in reads and external cache keys.
+- [Team, preferences and audit hooks](./frontend/hooks-team-audit.md): Compose membership and history while preserving target scope.
+- [Usage, allowances and limits](./frontend/hooks-usage-limits.md): Separate consumption snapshots, granted limits, stored preferences and observations.
+- [Frontend SDK and hosting](./frontend/overview.md): Build a managed subscriber portal, understand runtime configuration, and follow the Git-triggered release flow.
+- [Defaults, parts and flow hooks](./frontend/parts-and-flows.md): Use a managed surface as is, rearrange its parts, or build your own markup on its flow hook.
+- [Permission gates](./frontend/permission-gates.md): Resolve component policies and preserve separate write permissions.
+- [React hooks](./frontend/react-hooks.md): Build bespoke product screens with the public React bindings.
+- [Style your customer app](./frontend/styling.md): Make the customer app look like your product: theme tokens, the stable class and data-slot hooks, and what is safe to change.
+- [Test a custom frontend](./frontend/testing.md): Verify data states, scope, permissions and disclosure before real preview journeys.
+- [Variables](./frontend/variables.md): Every variable is a write-only secret unless its name starts with FS_PUBLIC_.
+- [@farthershore/farthershore-js](./reference/frontend-sdk.md): The browser client, public React hooks and managed component kit.

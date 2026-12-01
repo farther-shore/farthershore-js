@@ -1,0 +1,140 @@
+name: Release
+
+# Publishes the files at a version tag to npm. Nothing is built here: the tag
+# holds the finished package. The publish uses npm trusted publishing, so no
+# token is stored anywhere; npm accepts it only from this workflow file, in the
+# `release` environment of this repository.
+#
+# Whoever can push a v* tag here can publish, so write access to this
+# repository decides who can release.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: An existing release tag to check or publish again, such as v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  # No permission beyond reading. It runs the package and the checker, and
+  # tells the publish job whether npm already has this version.
+  verify:
+    name: Install and load the tagged package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      state: ${{ steps.registry.outputs.state }}
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - name: Tag matches the package version
+        run: |
+          set -euo pipefail
+          VERSION="$(jq -r .version package.json)"
+          if [ "$RELEASE_TAG" != "v${VERSION}" ]; then
+            echo "::error::tag ${RELEASE_TAG} does not match version ${VERSION} in package.json"
+            exit 1
+          fi
+          # npm reads this file before the command line: it could choose
+          # another registry for this package's scope.
+          if [ -e .npmrc ]; then
+            echo "::error::the tag holds an .npmrc; it must not"
+            exit 1
+          fi
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.x
+      - name: Pack, install and load the package
+        run: node .github/scripts/verify-package.mjs
+      # Stops here when npm has this version with other files: a published
+      # version is never replaced.
+      - name: Is this version already on npm?
+        id: registry
+        run: |
+          set -euo pipefail
+          STATE="$(node .github/scripts/verify-package.mjs --registry-state)"
+          echo "state=${STATE}" >> "$GITHUB_OUTPUT"
+          if [ "$STATE" = "identical" ]; then
+            echo "::notice::this tag is already on npm with exactly these files; nothing to publish"
+          fi
+
+  # This job can publish, so it runs no code from the tag at all: no checker,
+  # no package code, no install. It reads the version as data and hands the
+  # files to npm.
+  publish:
+    name: Publish to npm
+    needs: verify
+    if: needs.verify.outputs.state == 'absent'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - name: Tag matches the package version
+        run: |
+          set -euo pipefail
+          VERSION="$(jq -r .version package.json)"
+          if [ "$RELEASE_TAG" != "v${VERSION}" ]; then
+            echo "::error::tag ${RELEASE_TAG} does not match version ${VERSION} in package.json"
+            exit 1
+          fi
+          # npm reads this file before the command line: it could choose
+          # another registry for this package's scope.
+          if [ -e .npmrc ]; then
+            echo "::error::the tag holds an .npmrc; it must not"
+            exit 1
+          fi
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.x
+      - name: npm is new enough for trusted publishing
+        run: |
+          set -euo pipefail
+          HAVE="$(npm --version)"
+          if [ "$(printf '%s\n%s\n' "11.5.1" "$HAVE" | sort -V | head -1)" != "11.5.1" ]; then
+            echo "::error::npm ${HAVE} is older than 11.5.1, the first version with trusted publishing"
+            exit 1
+          fi
+      - name: Publish
+        run: npm publish --access public --ignore-scripts --registry=https://registry.npmjs.org/
+
+  # No permission beyond reading: confirms npm serves exactly the tagged files,
+  # whether this run published them or an earlier one did.
+  confirm:
+    name: The registry serves exactly these files
+    needs: [verify, publish]
+    if: always() && needs.verify.result == 'success' && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.x
+      - name: Wait for npm to serve this version
+        run: node .github/scripts/verify-package.mjs --wait-published 300
