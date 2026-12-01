@@ -154,6 +154,7 @@ export const accessControlCopy = Object.freeze({
     confirm: "Confirm",
     confirmDeleteRole: (name) => `Confirm deleting role ${name}`,
     cancel: "Cancel",
+    roleDeleted: (name) => `Role ${name} deleted`,
     newRoleTitle: "New role",
     editRoleTitle: (key) => `Edit role: ${key}`,
     roleKey: "Role key",

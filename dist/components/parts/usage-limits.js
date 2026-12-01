@@ -27,6 +27,7 @@ import { AccessDenied } from "../access-denied.js";
 import { PermissionGate } from "../permission-gate.js";
 import { SafeBoundary } from "../safe.js";
 import { FsSkeleton } from "../skeleton.js";
+import { useConfirmFocus, useConfirmFocusContext } from "./confirm-focus.js";
 import { createPartFamily } from "./part.js";
 const family = createPartFamily({
     displayName: "UsageLimits",
@@ -53,6 +54,10 @@ const RootInner = forwardRef(function RootInner({ flow, copy, ...rest }, ref) {
     const limits = useUsageLimitsFlow({ flow, copy });
     const formId = useId();
     const value = useMemo(() => ({ ...limits, formId }), [limits, formId]);
+    const withFocus = useConfirmFocus({
+        busy: limits.pending !== null || limits.loading,
+        failed: limits.errors.action !== null,
+    });
     // Still loading, or not allowed: nothing, as the managed panel always has.
     if (limits.access === "denied" || limits.access === "noPlan")
         return null;
@@ -62,7 +67,7 @@ const RootInner = forwardRef(function RootInner({ flow, copy, ...rest }, ref) {
     if (limits.readDenied) {
         return (_jsx(AccessDenied, { variant: "inline", requiredPermission: "usage_limit:read", className: rest.className }));
     }
-    return (_jsx(family.Provider, { value: value, children: _jsx(RootElement, { ref: ref, ...rest }) }));
+    return (_jsx(family.Provider, { value: value, children: withFocus(_jsx(RootElement, { ref: ref, ...rest })) }));
 });
 /**
  * The top of a `UsageLimits` arrangement. It runs the usage-limits flow (or
@@ -80,7 +85,11 @@ const Heading = part("heading", {
     tag: "h3",
     displayName: "Heading",
     className: "fs-card__title",
-    use: ({ copy }, props) => ({ children: props.children ?? copy.title }),
+    use: ({ copy }, props) => ({
+        // Where focus lands once the last limit is removed.
+        ref: useConfirmFocusContext()?.list,
+        children: props.children ?? copy.title,
+    }),
 });
 const ErrorPart = part("error", {
     tag: "p",
@@ -147,10 +156,12 @@ const Row = part("row", {
     className: "fs-row fs-usage-limit",
     own: ["limitId"],
     use: (limits, props) => {
+        const focus = useConfirmFocusContext();
         const limit = limits.data.limits.find((entry) => entry.id === props.limitId);
         if (!limit)
             return null;
         return {
+            ref: focus?.row(limit.id),
             state: {
                 scope: limit.scope,
                 mode: limit.mode,
@@ -237,6 +248,7 @@ const RemoveButton = part("remove-button", {
     displayName: "RemoveButton",
     className: "fs-linkbtn fs-linkbtn--danger",
     use: (limits, props) => {
+        const focus = useConfirmFocusContext();
         const limit = useRowLimit(limits, "RemoveButton");
         if (!limit || !limits.can.remove)
             return null;
@@ -247,7 +259,12 @@ const RemoveButton = part("remove-button", {
             props: {
                 disabled,
                 "aria-label": limits.copy.removeLimit(limit.quantityLabel),
-                onClick: () => void limits.actions.remove({ limitId: limit.id }),
+                // No confirm step: removing at once. The button goes with its row,
+                // so focus moves to the next limit once the list has caught up.
+                onClick: () => {
+                    const outcome = limits.actions.remove({ limitId: limit.id });
+                    focus?.done(limit.id, limits.copy.limitRemoved(limit.quantityLabel), null, outcome);
+                },
             },
             children: props.children ??
                 (removing ? limits.copy.removing : limits.copy.remove),
@@ -410,7 +427,12 @@ const QuantityOptions = part("quantity-options", {
     use: (limits, props) => ({
         props: { id: quantityListId(limits) },
         children: props.children ??
-            limits.data.quantities.map((entry) => (_jsx("option", { value: quantityChoice(limits.data.quantities, entry) }, entry.quantity))),
+            limits.data.quantities.map((entry) => {
+                const choice = quantityChoice(limits.data.quantities, entry);
+                // The suggestion's own text names it (WCAG 4.1.2), so no option is
+                // an unnamed control.
+                return (_jsx("option", { value: choice, children: choice }, entry.quantity));
+            }),
     }),
 });
 const QuantityHint = part("quantity-hint", {

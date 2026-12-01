@@ -112,6 +112,8 @@ export interface MemberRolesCopy {
     confirm: string;
     confirmRemoveMember: (memberLabel: string) => string;
     cancel: string;
+    /** Announced once a member is removed. */
+    memberRemoved: (memberLabel: string) => string;
     errors: Partial<Record<MemberRolesErrorCode, string>>;
 }
 export declare const memberRolesCopy: MemberRolesCopy;

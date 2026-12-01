@@ -81,6 +81,7 @@ const ErrorPart = part("error", {
     use: ({ errors, copy }, props) => errors.action
         ? {
             state: { code: errors.action.code },
+            props: { role: "alert" },
             children: props.children ??
                 copy.errors[errors.action.code] ??
                 errors.action.message,

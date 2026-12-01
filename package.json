@@ -1,6 +1,6 @@
 {
   "name": "@farthershore/farthershore-js",
-  "version": "0.52.0",
+  "version": "0.53.0",
   "description": "Farther Shore Frontend SDK — the browser integration layer between static frontends and the Farther Shore platform (Core + Gateway).",
   "type": "module",
   "sideEffects": false,

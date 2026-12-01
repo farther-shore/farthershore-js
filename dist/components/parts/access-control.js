@@ -27,6 +27,7 @@ import { FartherShoreConfigError } from "../../errors/index.js";
 import { accessControlParts, } from "../../flows/access-control.js";
 import { useAccessControlFlow, } from "../../react/use-access-control-flow.js";
 import { SafeBoundary } from "../safe.js";
+import { useConfirmFocus, useConfirmFocusContext } from "./confirm-focus.js";
 import { createPartFamily } from "./part.js";
 const family = createPartFamily({ displayName: "AccessControl", definition: accessControlParts });
 const { part } = family;
@@ -58,7 +59,11 @@ const RootElement = part("root", {
 });
 const RootInner = forwardRef(function RootInner({ flow, copy, canManage, onRolesChanged, ...rest }, ref) {
     const ac = useAccessControlFlow({ flow, copy, canManage, onRolesChanged });
-    return (_jsx(family.Provider, { value: ac, children: _jsx(RootElement, { ref: ref, ...rest }) }));
+    const withFocus = useConfirmFocus({
+        busy: busy(ac) || ac.loading,
+        failed: ac.errors.action !== null,
+    });
+    return (_jsx(family.Provider, { value: ac, children: withFocus(_jsx(RootElement, { ref: ref, ...rest })) }));
 });
 /**
  * The top of an `AccessControl` arrangement. It runs the roles flow (or
@@ -175,7 +180,13 @@ const RolesHeading = part("roles-heading", {
     tag: "h4",
     displayName: "RolesHeading",
     className: "fs-rbac__subtitle",
-    use: (ac, props) => ready(ac) ? { children: props.children ?? ac.copy.roles } : null,
+    use: (ac, props) => {
+        // Where focus lands once the last role it can reach is gone.
+        const focus = useConfirmFocusContext();
+        return ready(ac)
+            ? { ref: focus?.list, children: props.children ?? ac.copy.roles }
+            : null;
+    },
 });
 const NewRoleButton = part("new-role-button", {
     tag: "button",
@@ -235,10 +246,12 @@ const Role = part("role", {
     className: "fs-row",
     own: ["roleKey"],
     use: (ac, props) => {
+        const focus = useConfirmFocusContext();
         const role = ac.data.roles.find((entry) => entry.roleKey === props.roleKey);
         if (!role)
             return null;
         return {
+            ref: focus?.row(role.roleKey),
             state: {
                 kind: role.kind,
                 confirming: confirmingDelete(ac, role),
@@ -323,6 +336,7 @@ const DeleteRoleButton = part("delete-role-button", {
     displayName: "DeleteRoleButton",
     className: "fs-linkbtn fs-linkbtn--danger",
     use: (ac, props) => {
+        const focus = useConfirmFocusContext();
         const role = useRole(ac, "DeleteRoleButton");
         // Never for Owner or an account role.
         if (!role ||
@@ -337,7 +351,10 @@ const DeleteRoleButton = part("delete-role-button", {
                 type: "button",
                 disabled,
                 // Asks first: the flow moves to its confirm step.
-                onClick: () => void ac.actions.deleteRole({ roleKey: role.roleKey }),
+                onClick: (event) => {
+                    focus?.opened(role.roleKey, event.currentTarget);
+                    void ac.actions.deleteRole({ roleKey: role.roleKey });
+                },
             },
             children: props.children ?? ac.copy.delete,
         };
@@ -362,6 +379,7 @@ const DeleteRoleConfirmButton = part("delete-role-confirm-button", {
     displayName: "DeleteRoleConfirmButton",
     className: "fs-linkbtn fs-linkbtn--danger",
     use: (ac, props) => {
+        const focus = useConfirmFocusContext();
         const role = useRole(ac, "DeleteRoleConfirmButton");
         if (!role || !confirmingDelete(ac, role))
             return null;
@@ -370,7 +388,10 @@ const DeleteRoleConfirmButton = part("delete-role-confirm-button", {
             props: {
                 disabled: busy(ac) || !ac.can.confirm,
                 "aria-label": ac.copy.confirmDeleteRole(role.name),
-                onClick: () => void ac.actions.confirm(),
+                onClick: (event) => {
+                    const outcome = ac.actions.confirm();
+                    focus?.done(role.roleKey, ac.copy.roleDeleted(role.name), event.currentTarget, outcome);
+                },
             },
             children: props.children ?? ac.copy.confirm,
         };
@@ -381,11 +402,17 @@ const DeleteRoleCancelButton = part("delete-role-cancel-button", {
     displayName: "DeleteRoleCancelButton",
     className: "fs-linkbtn",
     use: (ac, props) => {
+        const focus = useConfirmFocusContext();
         const role = useRole(ac, "DeleteRoleCancelButton");
         if (!role || !confirmingDelete(ac, role))
             return null;
         return {
-            props: { onClick: () => void ac.actions.cancel() },
+            props: {
+                onClick: (event) => {
+                    focus?.cancelled(role.roleKey, event.currentTarget);
+                    void ac.actions.cancel();
+                },
+            },
             children: props.children ?? ac.copy.cancel,
         };
     },

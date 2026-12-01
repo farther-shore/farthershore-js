@@ -154,7 +154,12 @@ const DialogElement = part("dialog", {
             "aria-labelledby": cancel.dialog.titleId,
             tabIndex: -1,
         },
-        children: props.children,
+        // The status region is part of the dialog's own content, so it is there
+        // however the dialog is composed (children or `render`), and mounted
+        // with it: a screen reader is already listening when the result is
+        // written into it (WCAG 4.1.3). A region that appears with its text
+        // already inside is often not read.
+        children: (_jsxs(_Fragment, { children: [props.children, _jsx("span", { className: "fs-sr-only", role: "status", "data-fs-cancel-status": "", children: cancel.outcome ? resultText(cancel) : null })] })),
     }),
 });
 /**
@@ -220,6 +225,7 @@ const ActionError = part("action-error", {
             return null;
         return {
             state: { code: error.code },
+            props: { role: "alert" },
             children: (_jsx("div", { className: "app-error-banner", children: props.children ??
                     cancel.copy.errors[error.code] ??
                     // public-vocabulary-allow(*.message): the cancel flow's error message is toPublicMessage(error, CANCEL_FAILED), fixed outcome copy
@@ -227,23 +233,43 @@ const ActionError = part("action-error", {
         };
     },
 });
+/** The result appears as "Yes, cancel" goes away. Focus was on that button,
+ *  so it would fall to the page behind the dialog (WCAG 2.4.3): it moves to
+ *  Close, or to the dialog when it has no Close button. Not to the result
+ *  itself: the dialog's status region already reads it, and focusing it
+ *  would read it twice. Only when focus was lost. */
+const focusWhenLost = (node) => {
+    if (!node)
+        return;
+    const active = node.ownerDocument.activeElement;
+    if (active && active !== node.ownerDocument.body)
+        return;
+    const dialog = node.closest('[role="dialog"]');
+    const close = dialog?.querySelector('[data-slot="cancel-keep-button"]:not([disabled])');
+    (close ?? dialog)?.focus();
+};
+/** The default words for what the finished cancel did. */
+function resultText(cancel) {
+    const { outcome, copy } = cancel;
+    return outcome?.cancelsAt
+        ? copy.endsOn(formatDate(outcome.cancelsAt))
+        : cancel.data.hasBillingPeriod
+            ? copy.scheduled
+            : copy.cancelled;
+}
 /** What the finished cancel did: the end date the platform confirmed, or
- *  that it is scheduled or done. Never an invented date. */
+ *  that it is scheduled or done. Never an invented date. The dialog's own
+ *  status region reads it out; this is what the eye sees. */
 const Result = part("result", {
     tag: "div",
     displayName: "Result",
     className: "app-modal__note app-modal__success",
     use: (cancel, props) => {
-        const { outcome, copy } = cancel;
-        if (!outcome)
+        if (!cancel.outcome)
             return null;
         return {
-            children: props.children ??
-                (outcome.cancelsAt
-                    ? copy.endsOn(formatDate(outcome.cancelsAt))
-                    : cancel.data.hasBillingPeriod
-                        ? copy.scheduled
-                        : copy.cancelled),
+            ref: focusWhenLost,
+            children: props.children ?? resultText(cancel),
         };
     },
 });

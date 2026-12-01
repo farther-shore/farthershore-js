@@ -119,6 +119,7 @@ export const usageLimitsCopy = Object.freeze({
     remove: "Remove",
     removing: "Removing…",
     removeLimit: (label) => `Remove ${label} limit`,
+    limitRemoved: (label) => `${label} limit removed`,
     createHeading: "Create usage limit",
     editHeading: "Edit usage limit",
     scopeField: "Scope",

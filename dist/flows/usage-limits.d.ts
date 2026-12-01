@@ -117,6 +117,8 @@ export interface UsageLimitsCopy {
     remove: string;
     removing: string;
     removeLimit: (quantityLabel: string) => string;
+    /** Announced once a limit is removed. */
+    limitRemoved: (quantityLabel: string) => string;
     createHeading: string;
     editHeading: string;
     scopeField: string;

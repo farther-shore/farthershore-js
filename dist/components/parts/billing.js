@@ -199,6 +199,7 @@ const ActionError = part("action-error", {
             return null;
         return {
             state: { code: error.code },
+            props: { role: "alert" },
             children: props.children ??
                 billing.copy.errors[error.code] ??
                 error.message,

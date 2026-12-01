@@ -273,7 +273,9 @@ const ActionError = part("action-error", {
         return {
             state: { code: error.code },
             className: note ? "fs-card__note" : "fs-inline-alert",
-            props: note ? { "aria-live": "polite" } : {},
+            // An alert in both layouts: the failure appears with its text already
+            // inside, and a polite region created that way is often not read.
+            props: { role: "alert" },
             children: props.children ??
                 copy.errors[error.code] ??
                 error.message,

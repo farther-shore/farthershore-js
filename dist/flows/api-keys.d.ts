@@ -263,6 +263,10 @@ export interface ApiKeysCopy {
     confirm: string;
     confirmRevokeKey: (keyLabel: string) => string;
     cancel: string;
+    /** Announced once a key is revoked. */
+    keyRevoked: (keyLabel: string) => string;
+    /** Announced once a key is rotated. */
+    keyRotated: (keyLabel: string) => string;
     forMember: (memberLabel: string) => string;
     addedBy: (memberLabel: string) => string;
     /** The words before the key prefix in the one-time reveal. */
@@ -292,6 +296,10 @@ export interface ApiKeysCopy {
     rotateServiceAccount: (accountName: string) => string;
     revokeServiceAccount: (accountName: string) => string;
     confirmRevokeServiceAccount: (accountName: string) => string;
+    /** Announced once a service account is revoked. */
+    serviceAccountRevoked: (accountName: string) => string;
+    /** Announced once a service account's credential is rotated. */
+    serviceAccountRotated: (accountName: string) => string;
     approvalsTitle: string;
     /** `operation` is `"create"` or `"update"`. */
     approvalRequest: (operation: string) => string;

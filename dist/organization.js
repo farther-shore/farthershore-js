@@ -83,14 +83,11 @@ const SELECTED_ORG_KEY = "fs_selected_organization_id";
 // chose the user's default subscription. Organization ids are opaque UUID-like
 // platform ids, so the marker remains private and versioned.
 const DEFAULT_SUBSCRIPTION_MARKER = "__fs_default_subscription_v1__";
-function orgStorage() {
-    try {
-        return typeof window !== "undefined" ? window.sessionStorage : null;
-    }
-    catch {
-        return null;
-    }
-}
+const SELECTED_ORG_OWNER_KEY = "fs_selected_organization_user_id";
+// No storage during server rendering. Every access below is a direct
+// `window.sessionStorage.<method>(…)` call inside a try, never a stored
+// reference: the cookie notice's scan follows only that shape.
+const noWindow = () => typeof window === "undefined";
 /**
  * The persisted organization *selection*: a string is an explicit workspace,
  * null is an explicit default-subscription request, and undefined means no
@@ -100,7 +97,9 @@ function orgStorage() {
  */
 export function readPersistedOrganizationSelection() {
     try {
-        const stored = orgStorage()?.getItem(SELECTED_ORG_KEY);
+        if (noWindow())
+            return undefined;
+        const stored = window.sessionStorage.getItem(SELECTED_ORG_KEY);
         if (stored == null)
             return undefined;
         return stored === DEFAULT_SUBSCRIPTION_MARKER ? null : stored;
@@ -134,9 +133,10 @@ export function readPersistedOrganizationId() {
  * @category Team
  */
 export function persistOrganizationId(organizationId) {
-    const s = orgStorage();
+    if (noWindow())
+        return;
     try {
-        s?.setItem(SELECTED_ORG_KEY, organizationId ?? DEFAULT_SUBSCRIPTION_MARKER);
+        window.sessionStorage.setItem(SELECTED_ORG_KEY, organizationId ?? DEFAULT_SUBSCRIPTION_MARKER);
     }
     catch {
         /* best-effort */
@@ -151,7 +151,8 @@ export function restoreOrganizationSelection(ctx) {
         return;
     let owner = null;
     try {
-        owner = orgStorage()?.getItem("fs_selected_organization_user_id") ?? null;
+        if (!noWindow())
+            owner = window.sessionStorage.getItem(SELECTED_ORG_OWNER_KEY);
     }
     catch {
         /* An unreadable owner cannot establish ownership. */
@@ -166,7 +167,8 @@ export function hasUnconfirmedOrganizationSelection(ctx) {
 /** Discard the previous authentication lifetime's workspace and saved intent. */
 export function clearOrganizationSelection(ctx) {
     try {
-        orgStorage()?.removeItem(SELECTED_ORG_KEY);
+        if (!noWindow())
+            window.sessionStorage.removeItem(SELECTED_ORG_KEY);
     }
     catch {
         /* best-effort */
@@ -189,8 +191,6 @@ export function reconcileOrganizationIdentity(ctx, userId) {
     observedIdentity.set(ctx, userId);
     if (previous !== undefined && previous !== userId)
         clearOrganizationSelection(ctx);
-    const key = "fs_selected_organization_user_id";
-    const storage = orgStorage();
     try {
         if (ctx.organizationSelectionRestored &&
             (!userId || pendingSelections.get(ctx)?.owner !== userId)) {
@@ -205,10 +205,12 @@ export function reconcileOrganizationIdentity(ctx, userId) {
             for (const listener of ctx.organizationListeners)
                 listener();
         }
+        if (noWindow())
+            return;
         if (userId === null)
-            storage?.removeItem(key);
+            window.sessionStorage.removeItem(SELECTED_ORG_OWNER_KEY);
         else
-            storage?.setItem(key, userId);
+            window.sessionStorage.setItem(SELECTED_ORG_OWNER_KEY, userId);
     }
     catch {
         if (ctx.organizationSelectionRestored)

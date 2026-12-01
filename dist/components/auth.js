@@ -686,7 +686,7 @@ function ClerkAuth({ config, children, }) {
         ...(signUpUrl ? { signUpUrl } : {}),
     };
     const Provider = mod.ClerkProvider;
-    return (_jsxs(Provider, { publishableKey: config.publishableKey, ...satelliteProps, children: [_jsx(ClerkLoadWatchdog, { clerk: mod, onDead: () => setLoadDead(true) }), _jsx(ClerkAuthBridge, { clerk: mod, signInUrl: signInUrl, signUpUrl: signUpUrl, children: children })] }));
+    return (_jsxs(Provider, { publishableKey: config.publishableKey, telemetry: false, ...satelliteProps, children: [_jsx(ClerkLoadWatchdog, { clerk: mod, onDead: () => setLoadDead(true) }), _jsx(ClerkAuthBridge, { clerk: mod, signInUrl: signInUrl, signUpUrl: signUpUrl, children: children })] }));
 }
 /* ── Persona (server-owned browser sessions) ───────────────────── */
 function PersonaAuth({ children }) {

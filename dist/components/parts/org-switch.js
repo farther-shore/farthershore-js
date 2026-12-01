@@ -6,7 +6,7 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
 //   <OrgSwitch.Root>              // no children: trigger and menu
 //     <OrgSwitch.Trigger />       // the current organization; opens the menu
 //     <OrgSwitch.Menu>            // shown while open
-//       <OrgSwitch.Options />     // the listbox: one Option per organization
+//       <OrgSwitch.Options />     // one Option button per organization
 //     </OrgSwitch.Menu>
 //   </OrgSwitch.Root>
 //
@@ -18,8 +18,10 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
 // choice is remembered and every data view reloads). Pass `organizations`,
 // `selectedOrganizationId` and `onSelect` to own the selection.
 //
-// a11y: aria-haspopup/expanded on the trigger, role=listbox/option with
-// aria-selected; Escape and a pointer down outside close the menu.
+// a11y: a disclosure. The trigger says whether the menu is open
+// (aria-expanded); the menu is a named group of plain buttons in Tab order,
+// the current organization marked aria-current. Escape and a pointer down
+// outside close it, and closing from inside puts focus back on the trigger.
 import { createContext, forwardRef, useContext, useEffect, useMemo, useRef, useState, } from "react";
 import { defineParts } from "../../flows/kit/index.js";
 import { useOrganization } from "../../react/organization-context.js";
@@ -94,6 +96,16 @@ const RootInner = forwardRef(function RootInner({ organizations, selectedOrganiz
     const node = useRef(null);
     const [open, setOpen] = useState(false);
     const setNode = useMemo(() => mergeRefs([node, ref]), [ref]);
+    // Closing from inside the menu (Escape, picking an option) unmounts the
+    // focused option; hand focus back to the trigger instead of the page.
+    const closeFromInside = () => {
+        const root = node.current;
+        if (root?.contains(document.activeElement))
+            root
+                .querySelector('[data-slot="org-switch-trigger"]')
+                ?.focus();
+        setOpen(false);
+    };
     useEffect(() => {
         if (!open)
             return;
@@ -103,7 +115,7 @@ const RootInner = forwardRef(function RootInner({ organizations, selectedOrganiz
         };
         const onKeyDown = (event) => {
             if (event.key === "Escape")
-                setOpen(false);
+                closeFromInside();
         };
         document.addEventListener("pointerdown", onPointerDown);
         document.addEventListener("keydown", onKeyDown);
@@ -129,7 +141,7 @@ const RootInner = forwardRef(function RootInner({ organizations, selectedOrganiz
         collapsed,
         toggle: () => setOpen((current) => !current),
         select: (organizationId) => {
-            setOpen(false);
+            closeFromInside();
             if (onSelect)
                 onSelect(organizationId);
             else
@@ -154,7 +166,6 @@ const Trigger = part("trigger", {
             ? "fs-org-switch__trigger--collapsed"
             : undefined,
         props: {
-            "aria-haspopup": "listbox",
             "aria-expanded": state.open,
             "aria-label": state.copy.triggerLabel(organizationName(state.active, state.copy)),
             onClick: state.toggle,
@@ -186,13 +197,14 @@ const Menu = part("menu", {
         }
         : null,
 });
-/** The listbox; with no children, one Option per organization. */
+/** The organizations, as a named group of buttons; with no children, one
+ *  Option per organization. */
 const Options = part("options", {
     tag: "div",
     displayName: "Options",
     className: "fs-org-switch__options",
     use: ({ organizations, copy }, props) => ({
-        props: { role: "listbox", "aria-label": copy.listLabel },
+        props: { role: "group", "aria-label": copy.listLabel },
         children: props.children ??
             organizations.map((organization) => (_jsx(Option, { organizationId: organization.organizationId }, organization.organizationId))),
     }),
@@ -213,8 +225,7 @@ const Option = part("option", {
             state: { active },
             className: active ? "fs-org-switch__option--active" : undefined,
             props: {
-                role: "option",
-                "aria-selected": active,
+                "aria-current": active ? "true" : undefined,
                 onClick: () => state.select(organization.organizationId),
             },
             children: (_jsx(OptionContext.Provider, { value: organization, children: props.children ?? (_jsxs(_Fragment, { children: [_jsxs("span", { className: "fs-org-switch__lead", children: [_jsx(Avatar, {}), _jsxs("span", { className: "fs-org-switch__text", children: [_jsx(Name, {}), _jsx(Detail, {})] })] }), _jsx(Check, {})] })) })),

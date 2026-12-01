@@ -25,6 +25,7 @@ import { memberRolesParts, } from "../../flows/member-roles.js";
 import { useMemberRolesFlow, } from "../../react/use-member-roles-flow.js";
 import { SafeBoundary } from "../safe.js";
 import { FsSkeleton } from "../skeleton.js";
+import { useConfirmFocus, useConfirmFocusContext } from "./confirm-focus.js";
 import { createPartFamily } from "./part.js";
 const family = createPartFamily({ displayName: "MemberRoles", definition: memberRolesParts });
 const { part } = family;
@@ -51,7 +52,11 @@ const RootInner = forwardRef(function RootInner({ flow, copy, canManage, canRemo
         canRemove,
         onMembersChanged,
     });
-    return (_jsx(family.Provider, { value: m, children: _jsx(RootElement, { ref: ref, ...rest }) }));
+    const withFocus = useConfirmFocus({
+        busy: m.pending !== null || m.loading,
+        failed: m.errors.action !== null,
+    });
+    return (_jsx(family.Provider, { value: m, children: withFocus(_jsx(RootElement, { ref: ref, ...rest })) }));
 });
 /**
  * The top of a `MemberRoles` arrangement. It runs the roster flow (or takes
@@ -67,7 +72,11 @@ const Title = part("title", {
     tag: "h3",
     displayName: "Title",
     className: "fs-card__title",
-    use: (m, props) => ({ children: props.children ?? m.copy.title }),
+    use: (m, props) => ({
+        // Where focus lands once the last member it can reach is gone.
+        ref: useConfirmFocusContext()?.list,
+        children: props.children ?? m.copy.title,
+    }),
 });
 const Unavailable = part("unavailable", {
     tag: "p",
@@ -171,10 +180,12 @@ const Member = part("member", {
     displayName: "Member",
     own: ["memberId"],
     use: (m, props) => {
+        const focus = useConfirmFocusContext();
         const member = m.data.members.find((entry) => entry.id === props.memberId);
         if (!member)
             return null;
         return {
+            ref: focus?.row(member.id),
             state: {
                 self: member.isSelf,
                 pending: busyOn(m, member),
@@ -314,6 +325,7 @@ const RemoveButton = part("remove-button", {
     displayName: "RemoveButton",
     className: "fs-linkbtn fs-linkbtn--danger",
     use: (m, props) => {
+        const focus = useConfirmFocusContext();
         const member = useMember(m, "RemoveButton");
         if (!member?.canRemove || confirmingRemove(m, member))
             return null;
@@ -328,7 +340,10 @@ const RemoveButton = part("remove-button", {
                 "aria-label": m.copy.removeMember(member.label),
                 disabled,
                 // Asks first: the flow moves to its confirm step.
-                onClick: () => void m.actions.removeMember({ memberId: member.id }),
+                onClick: (event) => {
+                    focus?.opened(member.id, event.currentTarget);
+                    void m.actions.removeMember({ memberId: member.id });
+                },
             },
             children: props.children ?? (pending ? m.copy.removing : m.copy.remove),
         };
@@ -353,6 +368,7 @@ const RemoveConfirmButton = part("remove-confirm-button", {
     displayName: "RemoveConfirmButton",
     className: "fs-linkbtn fs-linkbtn--danger",
     use: (m, props) => {
+        const focus = useConfirmFocusContext();
         const member = useMember(m, "RemoveConfirmButton");
         if (!member || !confirmingRemove(m, member))
             return null;
@@ -361,7 +377,10 @@ const RemoveConfirmButton = part("remove-confirm-button", {
             props: {
                 disabled: m.pending !== null || !m.can.confirm,
                 "aria-label": m.copy.confirmRemoveMember(member.label),
-                onClick: () => void m.actions.confirm(),
+                onClick: (event) => {
+                    const outcome = m.actions.confirm();
+                    focus?.done(member.id, m.copy.memberRemoved(member.label), event.currentTarget, outcome);
+                },
             },
             children: props.children ?? m.copy.confirm,
         };
@@ -372,11 +391,17 @@ const RemoveCancelButton = part("remove-cancel-button", {
     displayName: "RemoveCancelButton",
     className: "fs-linkbtn",
     use: (m, props) => {
+        const focus = useConfirmFocusContext();
         const member = useMember(m, "RemoveCancelButton");
         if (!member || !confirmingRemove(m, member))
             return null;
         return {
-            props: { onClick: () => void m.actions.cancel() },
+            props: {
+                onClick: (event) => {
+                    focus?.cancelled(member.id, event.currentTarget);
+                    void m.actions.cancel();
+                },
+            },
             children: props.children ?? m.copy.cancel,
         };
     },

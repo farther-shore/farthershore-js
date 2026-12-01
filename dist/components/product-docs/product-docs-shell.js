@@ -319,19 +319,21 @@ export function BusinessDocsSidebar({ title, index, currentSlug, collapsible = f
     const collapseLabel = collapsed
         ? "Expand docs sidebar"
         : "Collapse docs sidebar";
-    useEffect(() => {
-        if (!collapsible)
-            return;
+    // Remembered only when the reader toggles it: opening the docs writes
+    // nothing to the browser's storage.
+    const toggleCollapsed = () => {
+        const next = !collapsed;
+        setCollapsed(next);
         try {
-            window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed));
+            window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
         }
         catch {
             // Ignore storage failures; the collapse control is progressive UI.
         }
-    }, [collapsed, collapsible]);
+    };
     return (_jsx("aside", { "aria-label": title, className: collapsed
             ? "fs-docs-sidebar fs-docs-sidebar-collapsed"
-            : "fs-docs-sidebar", children: _jsxs("div", { className: "fs-docs-sidebar-inner", children: [showSearch ? (_jsx("div", { className: "fs-docs-sidebar-search", children: _jsx(BusinessDocsSearch, { index: index, view: view }) })) : null, _jsx(BusinessDocsNav, { index: index, currentSlug: currentSlug, collapsed: collapsed, collapsibleGroups: !collapsed, view: view, headings: headings }), collapsible || showFooter || (extraFooter && !collapsed) ? (_jsxs("div", { className: "fs-docs-sidebar-bottom", children: [collapsible ? (_jsxs("button", { type: "button", className: "fs-docs-collapse-btn", "aria-label": collapseLabel, "aria-expanded": !collapsed, onClick: () => setCollapsed((value) => !value), children: [_jsx(ChevronLeftIcon, {}), _jsx("span", { children: "Collapse sidebar" })] })) : null, extraFooter && !collapsed ? (_jsx("div", { className: "fs-docs-sidebar-extra-footer", children: extraFooter })) : null, showFooter ? (_jsx("div", { className: "fs-docs-sidebar-footer", children: _jsx("span", { children: "Powered by Farther Shore" }) })) : null] })) : null] }) }));
+            : "fs-docs-sidebar", children: _jsxs("div", { className: "fs-docs-sidebar-inner", children: [showSearch ? (_jsx("div", { className: "fs-docs-sidebar-search", children: _jsx(BusinessDocsSearch, { index: index, view: view }) })) : null, _jsx(BusinessDocsNav, { index: index, currentSlug: currentSlug, collapsed: collapsed, collapsibleGroups: !collapsed, view: view, headings: headings }), collapsible || showFooter || (extraFooter && !collapsed) ? (_jsxs("div", { className: "fs-docs-sidebar-bottom", children: [collapsible ? (_jsxs("button", { type: "button", className: "fs-docs-collapse-btn", "aria-label": collapseLabel, "aria-expanded": !collapsed, onClick: toggleCollapsed, children: [_jsx(ChevronLeftIcon, {}), _jsx("span", { children: "Collapse sidebar" })] })) : null, extraFooter && !collapsed ? (_jsx("div", { className: "fs-docs-sidebar-extra-footer", children: extraFooter })) : null, showFooter ? (_jsx("div", { className: "fs-docs-sidebar-footer", children: _jsx("span", { children: "Powered by Farther Shore" }) })) : null] })) : null] }) }));
 }
 // ── Top bar ────────────────────────────────────────────────────────
 /**

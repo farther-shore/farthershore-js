@@ -31,7 +31,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 // arrangement lists them all and never branches. `<ApiKeysPanel>` is exactly
 // such an arrangement. HEADLESS: stable `.fs-*` classes, `data-slot` and
 // `data-*` state, no CSS.
-import { createContext, forwardRef, Fragment, useContext, useState, } from "react";
+import { createContext, forwardRef, Fragment, useCallback, useContext, useState, } from "react";
 import { FartherShoreConfigError } from "../../errors/index.js";
 import { apiKeysParts, } from "../../flows/api-keys.js";
 import { useApiKeysFlow, } from "../../react/use-api-keys-flow.js";
@@ -40,6 +40,7 @@ import { FsChoosePlanPrompt } from "../choose-plan-prompt.js";
 import { PermissionGate } from "../permission-gate.js";
 import { SafeBoundary } from "../safe.js";
 import { FsSkeleton } from "../skeleton.js";
+import { useConfirmFocus, useConfirmFocusContext } from "./confirm-focus.js";
 import { createPartFamily } from "./part.js";
 const family = createPartFamily({
     displayName: "ApiKeys",
@@ -58,13 +59,18 @@ const RootElement = part("root", {
 });
 const RootInner = forwardRef(function RootInner({ flow, copy, noPlan, ...rest }, ref) {
     const keys = useApiKeysFlow({ flow, copy });
+    const withFocus = useConfirmFocus({
+        // A refetch after the action hides the list for a moment: still busy.
+        busy: keys.pending !== null || keys.loading,
+        failed: keys.errors.action !== null,
+    });
     if (keys.access === "noPlan") {
         return noPlan !== undefined ? (_jsx(_Fragment, { children: noPlan })) : (_jsx(FsChoosePlanPrompt, { action: "create API keys" }));
     }
     // Still loading, or not allowed: nothing, as the managed panel always has.
     if (keys.access === "denied")
         return null;
-    return (_jsx(family.Provider, { value: keys, children: _jsx(RootElement, { ref: ref, ...rest }) }));
+    return (_jsx(family.Provider, { value: keys, children: withFocus(_jsx(RootElement, { ref: ref, ...rest })) }));
 });
 /**
  * The top of an `ApiKeys` arrangement. It runs the keys flow (or takes one),
@@ -101,9 +107,16 @@ const RevealCopyButton = part("reveal-copy-button", {
     className: "fs-btn fs-btn--outline fs-btn--sm fs-secret__copy",
     use: ({ revealed, copy }, props) => {
         const [copied, setCopied] = useState(false);
+        const focus = useConfirmFocusContext();
+        // A new callback per secret: React may keep this button for the next
+        // one, and the result must register again to be landed on.
+        const resultRef = useCallback((node) => focus?.result(node), [focus, revealed]);
         if (!revealed)
             return null;
         return {
+            // A rotate lands focus here: copying the new secret is the next step,
+            // and focusing the button does not read the secret aloud.
+            ref: resultRef,
             state: { copied },
             props: {
                 onClick: () => {
@@ -167,6 +180,8 @@ const Heading = part("heading", {
     displayName: "Heading",
     className: "fs-keys-section__heading",
     use: ({ copy }, props) => ({
+        // Where focus lands once the last key in the list is gone.
+        ref: useConfirmFocusContext()?.list,
         children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(PersonalKeyIcon, { className: "fs-keys-section__kind" }), _jsxs("div", { children: [_jsx("h3", { className: "fs-card__title", children: copy.title }), _jsx("span", { className: "fs-keys-section__kicker", children: copy.kicker })] })] })),
     }),
 });
@@ -319,11 +334,13 @@ const Row = part("row", {
     className: "fs-row fs-key-row",
     own: ["keyId"],
     use: (keys, props) => {
+        const focus = useConfirmFocusContext();
         const key = keys.data.allKeys.find((entry) => entry.id === props.keyId);
         if (!key)
             return null;
         const kind = key.kind.toLowerCase();
         return {
+            ref: focus?.row(key.id),
             state: {
                 kind,
                 status: key.status,
@@ -386,6 +403,7 @@ const RotateButton = part("rotate-button", {
     className: "fs-linkbtn",
     own: ["confirm"],
     use: (keys, props) => {
+        const focus = useConfirmFocusContext();
         const key = useRowKey(keys, "RotateButton");
         if (!key || !key.active || confirmingKey(keys, key))
             return null;
@@ -401,9 +419,16 @@ const RotateButton = part("rotate-button", {
             props: {
                 disabled,
                 "aria-label": keys.copy.rotateKey(key.displayLabel),
-                onClick: () => void (asks
-                    ? keys.actions.rotateWithConfirm({ keyId: key.id })
-                    : keys.actions.rotate({ keyId: key.id })),
+                onClick: (event) => {
+                    if (asks) {
+                        focus?.opened(key.id, event.currentTarget);
+                        void keys.actions.rotateWithConfirm({ keyId: key.id });
+                    }
+                    else {
+                        const outcome = keys.actions.rotate({ keyId: key.id });
+                        focus?.done(key.id, keys.copy.keyRotated(key.displayLabel), null, outcome);
+                    }
+                },
             },
             children: props.children ?? keys.copy.rotate,
         };
@@ -414,6 +439,7 @@ const RevokeButton = part("revoke-button", {
     displayName: "RevokeButton",
     className: "fs-linkbtn fs-linkbtn--danger",
     use: (keys, props) => {
+        const focus = useConfirmFocusContext();
         const key = useRowKey(keys, "RevokeButton");
         if (!key || !key.active || confirmingKey(keys, key))
             return null;
@@ -424,7 +450,10 @@ const RevokeButton = part("revoke-button", {
                 disabled,
                 "aria-label": keys.copy.revokeKey(key.displayLabel),
                 // Asks first: the flow moves to its confirm step.
-                onClick: () => void keys.actions.revoke({ keyId: key.id }),
+                onClick: (event) => {
+                    focus?.opened(key.id, event.currentTarget);
+                    void keys.actions.revoke({ keyId: key.id });
+                },
             },
             children: props.children ?? keys.copy.revoke,
         };
@@ -452,6 +481,7 @@ const RevokeConfirmButton = part("revoke-confirm-button", {
     displayName: "RevokeConfirmButton",
     className: "fs-linkbtn fs-linkbtn--danger",
     use: (keys, props) => {
+        const focus = useConfirmFocusContext();
         const key = useRowKey(keys, "RevokeConfirmButton");
         if (!key || !confirmingRevoke(keys, key))
             return null;
@@ -460,7 +490,10 @@ const RevokeConfirmButton = part("revoke-confirm-button", {
             props: {
                 disabled: confirmRefused(keys),
                 "aria-label": keys.copy.confirmRevokeKey(key.displayLabel),
-                onClick: () => void keys.actions.confirm(),
+                onClick: (event) => {
+                    const outcome = keys.actions.confirm();
+                    focus?.done(key.id, keys.copy.keyRevoked(key.displayLabel), event.currentTarget, outcome);
+                },
             },
             children: props.children ?? keys.copy.confirm,
         };
@@ -471,11 +504,17 @@ const RevokeCancelButton = part("revoke-cancel-button", {
     displayName: "RevokeCancelButton",
     className: "fs-linkbtn",
     use: (keys, props) => {
+        const focus = useConfirmFocusContext();
         const key = useRowKey(keys, "RevokeCancelButton");
         if (!key || !confirmingRevoke(keys, key))
             return null;
         return {
-            props: { onClick: () => void keys.actions.cancel() },
+            props: {
+                onClick: (event) => {
+                    focus?.cancelled(key.id, event.currentTarget);
+                    void keys.actions.cancel();
+                },
+            },
             children: props.children ?? keys.copy.cancel,
         };
     },
@@ -500,6 +539,7 @@ const RotateConfirmButton = part("rotate-confirm-button", {
     displayName: "RotateConfirmButton",
     className: "fs-linkbtn fs-linkbtn--danger",
     use: (keys, props) => {
+        const focus = useConfirmFocusContext();
         const key = useRowKey(keys, "RotateConfirmButton");
         if (!key || !confirmingRotate(keys, key))
             return null;
@@ -508,7 +548,10 @@ const RotateConfirmButton = part("rotate-confirm-button", {
             props: {
                 disabled: confirmRefused(keys),
                 "aria-label": keys.copy.confirmRotateKey(key.displayLabel),
-                onClick: () => void keys.actions.confirm(),
+                onClick: (event) => {
+                    const outcome = keys.actions.confirm();
+                    focus?.done(key.id, keys.copy.keyRotated(key.displayLabel), event.currentTarget, outcome);
+                },
             },
             children: props.children ?? keys.copy.confirm,
         };
@@ -519,11 +562,17 @@ const RotateCancelButton = part("rotate-cancel-button", {
     displayName: "RotateCancelButton",
     className: "fs-linkbtn",
     use: (keys, props) => {
+        const focus = useConfirmFocusContext();
         const key = useRowKey(keys, "RotateCancelButton");
         if (!key || !confirmingRotate(keys, key))
             return null;
         return {
-            props: { onClick: () => void keys.actions.cancel() },
+            props: {
+                onClick: (event) => {
+                    focus?.cancelled(key.id, event.currentTarget);
+                    void keys.actions.cancel();
+                },
+            },
             children: props.children ?? keys.copy.cancel,
         };
     },
@@ -708,6 +757,9 @@ function useAccount(keys, partName) {
     }
     return keys.data.serviceAccounts.find((account) => account.id === id) ?? null;
 }
+/** A service account's id among the rows confirm focus tracks, apart from
+ *  key ids. */
+const serviceAccountFocusId = (id) => `service-account:${id}`;
 const confirmingAccount = (keys, account) => keys.confirming?.action === "revokeServiceAccount" &&
     keys.confirming.id === account.id;
 /** The permission chips of an account or a request. */
@@ -726,10 +778,12 @@ const ServiceAccount = part("service-account", {
     className: "fs-svc-acct",
     own: ["serviceAccountId"],
     use: (keys, props) => {
+        const focus = useConfirmFocusContext();
         const account = keys.data.serviceAccounts.find((entry) => entry.id === props.serviceAccountId);
         if (!account)
             return null;
         return {
+            ref: focus?.row(serviceAccountFocusId(account.id)),
             state: {
                 state: account.displayState.toLowerCase(),
                 confirming: confirmingAccount(keys, account),
@@ -799,6 +853,7 @@ const ServiceAccountRotateButton = part("service-account-rotate-button", {
     displayName: "ServiceAccountRotateButton",
     className: "fs-linkbtn",
     use: (keys, props) => {
+        const focus = useConfirmFocusContext();
         const account = useAccount(keys, "ServiceAccountRotateButton");
         if (!account?.manageable || confirmingAccount(keys, account))
             return null;
@@ -813,9 +868,12 @@ const ServiceAccountRotateButton = part("service-account-rotate-button", {
             props: {
                 disabled,
                 "aria-label": keys.copy.rotateServiceAccount(account.name),
-                onClick: () => void keys.actions.rotateServiceAccount({
-                    serviceAccountId: account.id,
-                }),
+                onClick: () => {
+                    const outcome = keys.actions.rotateServiceAccount({
+                        serviceAccountId: account.id,
+                    });
+                    focus?.done(serviceAccountFocusId(account.id), keys.copy.serviceAccountRotated(account.name), null, outcome);
+                },
             },
             children: props.children ?? keys.copy.rotate,
         };
@@ -826,6 +884,7 @@ const ServiceAccountRevokeButton = part("service-account-revoke-button", {
     displayName: "ServiceAccountRevokeButton",
     className: "fs-linkbtn fs-linkbtn--danger",
     use: (keys, props) => {
+        const focus = useConfirmFocusContext();
         const account = useAccount(keys, "ServiceAccountRevokeButton");
         if (!account?.manageable || confirmingAccount(keys, account))
             return null;
@@ -836,9 +895,12 @@ const ServiceAccountRevokeButton = part("service-account-revoke-button", {
                 disabled,
                 "aria-label": keys.copy.revokeServiceAccount(account.name),
                 // Asks first: the flow moves to its confirm step.
-                onClick: () => void keys.actions.revokeServiceAccount({
-                    serviceAccountId: account.id,
-                }),
+                onClick: (event) => {
+                    focus?.opened(serviceAccountFocusId(account.id), event.currentTarget);
+                    void keys.actions.revokeServiceAccount({
+                        serviceAccountId: account.id,
+                    });
+                },
             },
             children: props.children ?? keys.copy.revoke,
         };
@@ -868,6 +930,7 @@ const ServiceAccountRevokeConfirmButton = part("service-account-revoke-confirm-b
     displayName: "ServiceAccountRevokeConfirmButton",
     className: "fs-linkbtn fs-linkbtn--danger",
     use: (keys, props) => {
+        const focus = useConfirmFocusContext();
         const account = useAccount(keys, "ServiceAccountRevokeConfirmButton");
         if (!account || !confirmingAccount(keys, account))
             return null;
@@ -875,7 +938,10 @@ const ServiceAccountRevokeConfirmButton = part("service-account-revoke-confirm-b
             state: { destructive: true },
             props: {
                 disabled: confirmRefused(keys),
-                onClick: () => void keys.actions.confirm(),
+                onClick: (event) => {
+                    const outcome = keys.actions.confirm();
+                    focus?.done(serviceAccountFocusId(account.id), keys.copy.serviceAccountRevoked(account.name), event.currentTarget, outcome);
+                },
             },
             children: props.children ?? keys.copy.confirm,
         };
@@ -886,11 +952,17 @@ const ServiceAccountRevokeCancelButton = part("service-account-revoke-cancel-but
     displayName: "ServiceAccountRevokeCancelButton",
     className: "fs-linkbtn",
     use: (keys, props) => {
+        const focus = useConfirmFocusContext();
         const account = useAccount(keys, "ServiceAccountRevokeCancelButton");
         if (!account || !confirmingAccount(keys, account))
             return null;
         return {
-            props: { onClick: () => void keys.actions.cancel() },
+            props: {
+                onClick: (event) => {
+                    focus?.cancelled(serviceAccountFocusId(account.id), event.currentTarget);
+                    void keys.actions.cancel();
+                },
+            },
             children: props.children ?? keys.copy.cancel,
         };
     },

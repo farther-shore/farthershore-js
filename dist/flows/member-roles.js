@@ -119,6 +119,7 @@ export const memberRolesCopy = Object.freeze({
     confirm: "Confirm",
     confirmRemoveMember: (label) => `Confirm removing ${label}`,
     cancel: "Cancel",
+    memberRemoved: (label) => `${label} removed`,
     errors: Object.freeze({}),
 });
 /** Merge copy overrides onto the defaults. */

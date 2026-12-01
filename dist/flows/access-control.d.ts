@@ -150,6 +150,8 @@ export interface AccessControlCopy {
     confirm: string;
     confirmDeleteRole: (roleName: string) => string;
     cancel: string;
+    /** Announced once a role is deleted. */
+    roleDeleted: (roleName: string) => string;
     newRoleTitle: string;
     editRoleTitle: (roleKey: string) => string;
     roleKey: string;
