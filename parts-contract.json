@@ -73,6 +73,9 @@
           "data-disabled",
           "data-pending"
         ],
+        "access-control-save-hint": [
+          "data-problem"
+        ],
         "access-control-title": []
       },
       "actions": {

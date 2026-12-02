@@ -48,6 +48,7 @@ import { SafeBoundary } from "../safe.js";
 import { FsSkeleton, FsSkeletonGroup } from "../skeleton.js";
 import { CreatePanelBody, EditPanelBody, LockIcon, RoleCard, } from "../team-shared.js";
 import { createPartFamily } from "./part.js";
+import { LoadingText } from "../loading-text.js";
 const family = createPartFamily({
     displayName: "Team",
     definition: teamParts,
@@ -223,7 +224,7 @@ const InviteForm = part("invite-form", {
                     void t.actions.invite();
                 },
             },
-            children: (_jsxs(InviteScope.Provider, { value: { uid }, children: [_jsx("p", { className: "fs-muted fs-notice", children: t.copy.inviteNotice }), _jsx(PrivacyPolicyNotice, {}), props.children ?? (_jsxs(_Fragment, { children: [_jsxs("div", { className: "fs-team__inviterow", children: [_jsx(InviteEmail, {}), _jsx(InviteRole, {}), _jsx(InviteSubmit, {})] }), _jsx(InviteError, {}), _jsx(InviteProductRoles, {}), _jsx(InviteHint, {}), _jsx(InviteLink, {})] }))] })),
+            children: (_jsxs(InviteScope.Provider, { value: { uid }, children: [_jsx("p", { className: "fs-muted fs-notice", children: t.copy.inviteNotice }), _jsx(PrivacyPolicyNotice, {}), props.children ?? (_jsxs(_Fragment, { children: [_jsxs("div", { className: "fs-team__inviterow", children: [_jsxs("div", { className: "fs-team__field", children: [_jsx("label", { className: "fs-team__label", htmlFor: `${uid}-invite-email`, children: t.copy.emailLabel }), _jsx(InviteEmail, {})] }), _jsxs("div", { className: "fs-team__field", children: [_jsx("label", { className: "fs-team__label", htmlFor: `${uid}-invite-role`, children: t.copy.inviteRoleLabel }), _jsx(InviteRole, {})] }), _jsx(InviteSubmit, {})] }), _jsx(InviteError, {}), _jsx(InviteProductRoles, {}), _jsx(InviteHint, {}), _jsx(InviteLink, {})] }))] })),
         };
     },
 });
@@ -238,6 +239,7 @@ const InviteEmail = part("invite-email", {
         return {
             state: { invalid, disabled },
             props: {
+                id: `${uid}-invite-email`,
                 type: "email",
                 autoComplete: "email",
                 required: true,
@@ -259,11 +261,12 @@ const InviteRole = part("invite-role", {
     displayName: "InviteRole",
     className: "fs-team__select",
     use: (t) => {
-        InviteScope.use("InviteRole");
+        const { uid } = InviteScope.use("InviteRole");
         const disabled = inviteSending(t);
         return {
             state: { disabled },
             props: {
+                id: `${uid}-invite-role`,
                 "aria-label": t.copy.inviteRoleLabel,
                 value: t.inviteForm.teamRole,
                 disabled,
@@ -419,7 +422,7 @@ const MembersLoadError = part("members-load-error", {
     use: (t, props) => !t.loading && t.error
         ? {
             state: { code: t.error.code },
-            children: (_jsx("td", { colSpan: columnCount(t), className: "fs-team__empty", children: props.children ?? errorText(t.copy, t.error) })),
+            children: (_jsx("td", { colSpan: columnCount(t), className: "fs-team__empty", children: _jsx("span", { role: "alert", children: props.children ?? errorText(t.copy, t.error) }) })),
         }
         : null,
 });
@@ -1493,7 +1496,7 @@ const Roster = part("roster", {
     className: "fs-card",
     use: (t, props) => ({
         state: { loading: t.loading },
-        props: { "aria-busy": t.loading },
+        props: {},
         children: props.children,
     }),
 });
@@ -1534,10 +1537,9 @@ const RosterLoading = part("roster-loading", {
         ? {
             props: {
                 role: "status",
-                "aria-busy": "true",
                 "aria-label": t.copy.loading,
             },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] })),
+            children: (_jsxs(_Fragment, { children: [_jsx(LoadingText, { children: t.copy.loading }), props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] }))] })),
         }
         : null,
 });
@@ -1548,6 +1550,8 @@ const RosterError = part("roster-error", {
     use: (t, props) => !t.loading && t.error
         ? {
             state: { code: t.error.code },
+            // A failed load is announced (WCAG 4.1.3).
+            props: { role: "alert" },
             children: props.children ?? errorText(t.copy, t.error),
         }
         : null,

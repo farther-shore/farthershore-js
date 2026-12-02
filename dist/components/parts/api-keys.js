@@ -40,8 +40,9 @@ import { FsChoosePlanPrompt } from "../choose-plan-prompt.js";
 import { PermissionGate } from "../permission-gate.js";
 import { SafeBoundary } from "../safe.js";
 import { FsSkeleton } from "../skeleton.js";
-import { useConfirmFocus, useConfirmFocusContext } from "./confirm-focus.js";
+import { refocusAfterRemoval, useConfirmFocus, useConfirmFocusContext, } from "./confirm-focus.js";
 import { createPartFamily } from "./part.js";
+import { LoadingText } from "../loading-text.js";
 const family = createPartFamily({
     displayName: "ApiKeys",
     definition: apiKeysParts,
@@ -147,7 +148,12 @@ const RevealDismissButton = part("reveal-dismiss-button", {
     displayName: "RevealDismissButton",
     className: "fs-linkbtn fs-secret__dismiss",
     use: ({ revealed, actions, copy }, props) => revealed && {
-        props: { onClick: () => void actions.dismissReveal() },
+        props: {
+            onClick: (event) => {
+                refocusAfterRemoval(event.currentTarget);
+                void actions.dismissReveal();
+            },
+        },
         children: props.children ?? copy.done,
     },
 });
@@ -171,7 +177,7 @@ const Section = part("section", {
     className: "fs-card fs-keys-section fs-keys-section--personal",
     use: ({ loading }, props) => ({
         state: { loading },
-        props: { "aria-busy": loading },
+        props: {},
         children: props.children,
     }),
 });
@@ -258,10 +264,9 @@ const Loading = part("loading", {
         ? {
             props: {
                 role: "status",
-                "aria-busy": "true",
                 "aria-label": copy.loading,
             },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] })),
+            children: (_jsxs(_Fragment, { children: [_jsx(LoadingText, { children: copy.loading }), props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] }))] })),
         }
         : null,
 });
@@ -716,10 +721,9 @@ const ServiceAccountsLoading = part("service-accounts-loading", {
         ? {
             props: {
                 role: "status",
-                "aria-busy": "true",
                 "aria-label": copy.loading,
             },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] })),
+            children: (_jsxs(_Fragment, { children: [_jsx(LoadingText, { children: copy.loading }), props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] }))] })),
         }
         : null,
 });

@@ -227,6 +227,12 @@ export declare const AccessControl: {
             disabled: import("./part.js").PartStateValue;
         }> | undefined;
     } & import("react").RefAttributes<HTMLElement>>;
+    SaveHint: import("react").ForwardRefExoticComponent<Omit<Omit<import("react").DetailedHTMLProps<import("react").HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>, "ref">, "children"> & Record<never, never> & {
+        children?: ReactNode;
+        render?: import("./part.js").PartRender<{
+            problem: import("./part.js").PartStateValue;
+        }> | undefined;
+    } & import("react").RefAttributes<HTMLElement>>;
     CancelEditButton: import("react").ForwardRefExoticComponent<Omit<Omit<import("react").DetailedHTMLProps<import("react").ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref">, "children"> & Record<never, never> & {
         children?: ReactNode;
         render?: import("./part.js").PartRender<{

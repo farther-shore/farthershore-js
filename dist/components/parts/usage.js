@@ -22,6 +22,7 @@ import { PermissionGate } from "../permission-gate.js";
 import { SafeBoundary } from "../safe.js";
 import { FsSkeleton } from "../skeleton.js";
 import { createPartFamily } from "./part.js";
+import { LoadingText } from "../loading-text.js";
 /** Rows are looked up by key; a part outside its row throws. */
 function rowConfigError(part, row) {
     return new FartherShoreConfigError(`<Usage.${part}> must be used inside <Usage.${row}>.`);
@@ -116,10 +117,9 @@ const Loading = card.part("loading", {
         ? {
             props: {
                 role: "status",
-                "aria-busy": "true",
                 "aria-label": "Loading",
             },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] })),
+            children: (_jsxs(_Fragment, { children: [_jsx(LoadingText, { children: "Loading" }), props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] }))] })),
         }
         : null,
 });
@@ -130,6 +130,8 @@ const ErrorPart = card.part("error", {
     use: ({ status, error, copy }, props) => status === "error"
         ? {
             state: { code: error?.code },
+            // A failed load is announced (WCAG 4.1.3).
+            props: { role: "alert" },
             children: props.children ??
                 copy.errors[error?.code] ??
                 error?.message ??
@@ -407,10 +409,9 @@ const MetersLoading = present.part("meters-loading", {
         ? {
             props: {
                 role: "status",
-                "aria-busy": "true",
                 "aria-label": copy.loadingUsage,
             },
-            children: props.children ?? _jsx(FsSkeleton, { variant: "line" }),
+            children: (_jsxs(_Fragment, { children: [_jsx(LoadingText, { children: copy.loadingUsage }), props.children ?? _jsx(FsSkeleton, { variant: "line" })] })),
         }
         : null,
 });
@@ -432,10 +433,9 @@ const MetersElement = present.part("meters", {
                 state: { pending: true },
                 props: {
                     role: "status",
-                    "aria-busy": "true",
                     "aria-label": copy.loadingUsage,
                 },
-                children: each(layout.pendingRows),
+                children: (_jsxs(_Fragment, { children: [_jsx(LoadingText, { children: copy.loadingUsage }), each(layout.pendingRows)] })),
             };
         }
         if (rows.length === 0)
@@ -648,7 +648,9 @@ const RangeTabs = table.part("range-tabs", {
     displayName: "RangeTabs",
     className: "app-segment",
     use: ({ copy }, props) => ({
-        props: { role: "tablist", "aria-label": copy.timeRange },
+        // A set of toggle buttons, not tabs: there are no panels to switch, so
+        // each is a plain button in a named group (WCAG 4.1.2, M4).
+        props: { role: "group", "aria-label": copy.timeRange },
         children: props.children ??
             USAGE_TIME_RANGES.map((value) => _jsx(RangeTab, { value: value }, value)),
     }),
@@ -665,8 +667,7 @@ const RangeTab = table.part("range-tab", {
             className: isActive ? "app-segment__tab--active" : undefined,
             props: {
                 type: "button",
-                role: "tab",
-                "aria-selected": isActive,
+                "aria-pressed": isActive,
                 onClick: () => onRangeChange?.(props.value),
             },
             children: props.children ?? copy.ranges[props.value],
@@ -698,11 +699,10 @@ const EventsLoading = table.part("events-loading", {
         ? {
             props: {
                 role: "status",
-                "aria-busy": "true",
                 "aria-label": copy.loadingActivity,
             },
-            children: props.children ??
-                Array.from({ length: pendingLines }, (_, i) => (_jsx(FsSkeleton, { variant: "line" }, i))),
+            children: (_jsxs(_Fragment, { children: [_jsx(LoadingText, { children: copy.loadingActivity }), props.children ??
+                        Array.from({ length: pendingLines }, (_, i) => (_jsx(FsSkeleton, { variant: "line" }, i)))] })),
         }
         : null,
 });

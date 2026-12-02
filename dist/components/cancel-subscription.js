@@ -7,7 +7,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // on <date>"), "Keep subscription" becomes "Close", and `onCancelled` fires
 // so the host refreshes /me.
 //
-// Finding 68 (stage 2026-09-14, Clipnote portal): confirm used to hard-redirect
+// Finding 68 (stage 2026-09-14, subscriber portal): confirm used to hard-redirect
 // a paid subscriber into a hosted billing page that scheduled nothing. The
 // confirm now calls the platform operation and renders what came back.
 //

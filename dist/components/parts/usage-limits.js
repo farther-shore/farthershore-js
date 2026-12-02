@@ -29,6 +29,7 @@ import { SafeBoundary } from "../safe.js";
 import { FsSkeleton } from "../skeleton.js";
 import { useConfirmFocus, useConfirmFocusContext } from "./confirm-focus.js";
 import { createPartFamily } from "./part.js";
+import { LoadingText } from "../loading-text.js";
 const family = createPartFamily({
     displayName: "UsageLimits",
     definition: usageLimitsParts,
@@ -46,7 +47,7 @@ const RootElement = part("root", {
     className: "fs-card fs-usage-limits",
     use: (limits, props) => ({
         state: { status: limits.status, access: limits.access },
-        props: { "aria-busy": limits.loading || busy(limits) },
+        props: { "aria-busy": busy(limits) },
         children: props.children,
     }),
 });
@@ -111,10 +112,9 @@ const Loading = part("loading", {
         ? {
             props: {
                 role: "status",
-                "aria-busy": "true",
                 "aria-label": limits.copy.loading,
             },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] })),
+            children: (_jsxs(_Fragment, { children: [_jsx(LoadingText, { children: limits.copy.loading }), props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] }))] })),
         }
         : null,
 });
@@ -554,7 +554,16 @@ const SubmitButton = part("submit-button", {
         const disabled = busy(limits) || limits.loading;
         return {
             state: { disabled, pending: saving },
-            props: { type: "submit", disabled },
+            props: {
+                type: "submit",
+                // The pending button keeps focus (WCAG 2.4.3) and refuses a second
+                // submit, from a click or Enter in a field.
+                disabled: disabled && !saving,
+                "aria-disabled": saving || undefined,
+                onClick: saving
+                    ? (event) => event.preventDefault()
+                    : undefined,
+            },
             children: props.children ??
                 (saving
                     ? limits.copy.saving

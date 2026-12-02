@@ -1,5 +1,5 @@
 "use client";
-import { jsx as _jsx, Fragment as _Fragment } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 // PermissionGate / usePermissionGate — declarative Managed-RBAC gates (UA-7,
 // v2 in the Permissions Kernel Wave 5).
 //
@@ -29,7 +29,7 @@ import { jsx as _jsx, Fragment as _Fragment } from "react/jsx-runtime";
 // but the gateway's `permission` constraint is the security boundary — a
 // request without the required permission is denied at the edge regardless of
 // what the client renders.
-import { useContext, useMemo, } from "react";
+import { useContext, useId, useMemo, } from "react";
 import { useFsAuth, useOptionalFsAuth } from "./auth.js";
 import { AccessDenied } from "./access-denied.js";
 import { dataFloorPermissionFor, resolveComponentPolicy, } from "../component-policy.js";
@@ -109,6 +109,23 @@ export function usePermissionAction(componentIdOrPermission) {
  *  Prevents a flash of unauthorized content while permissions resolve. */
 function GatePending() {
     return (_jsx("span", { "aria-busy": "true", "aria-live": "polite", style: { display: "contents" } }));
+}
+/** `disable` mode. The subtree is `inert`: nothing in it can be operated by
+ *  any input (pointer, keys, a link's context menu, a custom widget's own
+ *  keys), which only `inert` guarantees. Its form controls are also disabled
+ *  by the fieldset. A named, disabled group outside the inert part states why
+ *  it is unavailable, so assistive technology still learns it is there
+ *  (audit M14: `inert` alone hid it without a word). */
+function DisabledGate({ permissions, children, }) {
+    const reasonId = useId();
+    const needed = permissions.join(", ");
+    return (_jsxs("div", { role: "group", "aria-disabled": "true", "aria-labelledby": reasonId, children: [_jsx("p", { id: reasonId, className: "fs-muted fs-permission-disabled__reason", children: needed
+                    ? `Unavailable: this needs the ${needed} permission.`
+                    : "Unavailable: you don't have permission to use this." }), _jsx("fieldset", { disabled: true, 
+                // Set as a DOM attribute via ref, not JSX: React 18 drops
+                // boolean-valued unknown attributes (`inert` became a known prop only
+                // in React 19) and this package peers `^18 || ^19`.
+                ref: (el) => el?.setAttribute("inert", ""), className: "fs-permission-disabled", children: children })] }));
 }
 /**
  * Shows its children only when the signed-in member's role grants a
@@ -242,13 +259,7 @@ export function PermissionGate({ permission, component, children, mode, fallback
             (effectiveMode === "disable" || effectiveMode === "readOnly")))
         effectiveMode = "denied";
     if (effectiveMode === "disable") {
-        return pass(_jsx("fieldset", { disabled: true, 
-            // `inert` removes the subtree from the tab order + click targets —
-            // fieldset[disabled] alone only disables form controls. Set as a DOM
-            // attribute via ref, NOT JSX: React 18 silently drops boolean-valued
-            // unknown attributes (`inert` became a known prop only in React 19)
-            // and this package peers `^18 || ^19`.
-            ref: (el) => el?.setAttribute("inert", ""), "aria-disabled": "true", className: "fs-permission-disabled", children: children }));
+        return pass(_jsx(DisabledGate, { permissions: effectiveRequiredPermissions, children: children }));
     }
     if (effectiveMode === "readOnly") {
         return pass(_jsx(PermissionReadOnlyContext.Provider, { value: true, children: children }));

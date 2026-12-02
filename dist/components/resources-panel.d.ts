@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 export interface ResourcesPanelProps {
     /** The declared resource name (e.g. "widgets"). */
     resourceName: string;
@@ -12,7 +13,7 @@ export interface ResourcesPanelProps {
     className?: string;
 }
 /** @param props The resource to manage and optional rendering overrides. */
-declare function ResourcesPanelImpl({ resourceName, makePayload, renderItem, className, }: ResourcesPanelProps): import("react").JSX.Element;
+declare function ResourcesPanelImpl({ resourceName, makePayload, renderItem, className, }: ResourcesPanelProps): ReactNode;
 /**
  * Lists the customer's records of one resource you declare, with buttons to
  * create and delete records. When a create is refused by the plan's limit,

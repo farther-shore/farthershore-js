@@ -16,9 +16,10 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 //
 // The permission axis never upsells: the member's plan allows the surface,
 // their role does not. For plan limits use `UpgradePrompt`.
-import { forwardRef, useRef, useState, } from "react";
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState, } from "react";
 import { defineParts } from "../../flows/kit/index.js";
 import { SafeBoundary } from "../safe.js";
+import { landIfLost, pendingButtonProps, watchMovedOn, } from "./confirm-focus.js";
 import { createPartFamily } from "./part.js";
 export const accessDenialParts = defineParts("access-denial", {
     root: ["page", "request"],
@@ -61,9 +62,36 @@ const RootInner = forwardRef(function RootInner({ requiredPermission, onRequestA
     const [request, setRequest] = useState("idle");
     // A second press before the first settles sends nothing more.
     const inFlight = useRef(false);
-    const requestAccess = () => {
+    // The section the request was made from: the button leaves once the
+    // request goes through, so focus moves to the confirmation (WCAG 2.4.3).
+    const from = useRef(null);
+    // Whether the customer moved on while the request was out: then the
+    // confirmation does not pull them back.
+    const watch = useRef(null);
+    useEffect(() => () => watch.current?.stop(), []);
+    useLayoutEffect(() => {
+        if (request !== "sent")
+            return;
+        const root = from.current;
+        from.current = null;
+        const moved = watch.current;
+        watch.current = null;
+        moved?.stop();
+        if (moved?.movedOn())
+            return;
+        landIfLost(root?.querySelector('[data-slot="access-denial-sent"]') ??
+            root?.querySelector('[data-slot="access-denial-title"]'));
+    }, [request]);
+    const requestAccess = (event) => {
         if (!onRequestAccess || inFlight.current)
             return;
+        const button = event?.currentTarget;
+        from.current =
+            button instanceof Element
+                ? button.closest('[data-slot="access-denial-root"]')
+                : null;
+        watch.current?.stop();
+        watch.current = watchMovedOn(button instanceof Element ? button : null);
         inFlight.current = true;
         setRequest("sending");
         Promise.resolve()
@@ -128,8 +156,7 @@ const RequestButton = part("requestButton", {
         ? {
             state: { pending: request === "sending" },
             props: {
-                onClick: requestAccess,
-                disabled: request === "sending",
+                ...pendingButtonProps(request === "sending", false, requestAccess),
                 "aria-busy": request === "sending" || undefined,
             },
             children: props.children ??

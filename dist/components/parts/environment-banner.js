@@ -15,6 +15,7 @@ import { forwardRef, useState, } from "react";
 import { defineParts } from "../../flows/kit/index.js";
 import { useBoot } from "../../react/index.js";
 import { SafeBoundary } from "../safe.js";
+import { refocusAfterRemoval } from "./confirm-focus.js";
 import { createPartFamily } from "./part.js";
 export const environmentBannerParts = defineParts("environment-banner", {
     root: [],
@@ -102,7 +103,13 @@ const DismissButton = part("dismissButton", {
     displayName: "DismissButton",
     className: "fs-environment-banner__dismiss",
     use: ({ dismiss, copy }, props) => ({
-        props: { onClick: dismiss, "aria-label": copy.dismiss },
+        props: {
+            onClick: (event) => {
+                refocusAfterRemoval(event.currentTarget);
+                dismiss();
+            },
+            "aria-label": copy.dismiss,
+        },
         children: props.children ?? _jsx(Icon, { path: "M6 6l12 12M18 6 6 18" }),
     }),
 });

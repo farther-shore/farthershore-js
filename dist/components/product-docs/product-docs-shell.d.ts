@@ -16,8 +16,20 @@ export declare const COPY_FAILED_LABEL = "Couldn't copy. Select the text and cop
  */
 export declare function useCopyFeedback(): {
     state: CopyFeedback;
+    /** Counts copies, so a repeated result is announced again. */
+    attempt: number;
     copy: (value: string) => Promise<void>;
 };
+/**
+ * A copy button's result for screen readers (WCAG 4.1.3): a polite status
+ * region that is always mounted, with each result in a freshly keyed
+ * element so the same result twice is announced twice.
+ */
+export declare function CopyStatus({ state, attempt, copied, }: {
+    state: CopyFeedback;
+    attempt: number;
+    copied?: string;
+}): import("react").JSX.Element;
 /** The glyph for a copy button in `state`. */
 export declare function CopyFeedbackIcon({ state }: {
     state: CopyFeedback;

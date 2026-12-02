@@ -123,6 +123,7 @@ export declare const accessControlParts: import("./index.js").PartsDefinition<{
     readonly "account-permissions": readonly [];
     readonly "permission-group": readonly [];
     readonly "save-button": readonly ["disabled", "pending"];
+    readonly "save-hint": readonly ["problem"];
     readonly "cancel-edit-button": readonly ["disabled"];
 }>;
 /** Stable codes for this flow's failures. */
@@ -157,6 +158,8 @@ export interface AccessControlCopy {
     roleKey: string;
     roleKeyPlaceholder: string;
     roleKeyHint: string;
+    /** Shown next to Save while the draft cannot be saved, one per reason. */
+    draftProblems: Readonly<Record<AccessRoleDraftProblem, string>>;
     roleName: string;
     roleNamePlaceholder: string;
     accountRoleNameHint: string;
@@ -209,7 +212,11 @@ export interface AccessRoleDraft {
     readonly accountOptions: readonly AccountPermissionOption[];
     /** The draft can be saved as it stands. */
     readonly valid: boolean;
+    /** Why the draft cannot be saved yet; `null` when it can. */
+    readonly problem: AccessRoleDraftProblem | null;
 }
+/** Why a role draft cannot be saved: the first unmet requirement. */
+export type AccessRoleDraftProblem = "role_key" | "name" | "permissions" | "authority";
 export interface AccessControlData {
     readonly settings: {
         readonly enabled: boolean;

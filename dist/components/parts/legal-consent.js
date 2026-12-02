@@ -119,6 +119,9 @@ const Progress = part("progress", {
     displayName: "Progress",
     className: "fs-legal-consent__progress",
     use: (consent, props) => ({
+        // Mounted from the first step, so "Step 2 of 3" is announced when the
+        // next document loads (WCAG 4.1.3).
+        props: { role: "status" },
         children: props.children ??
             consent.copy.progress(consent.data.index + 1, consent.data.steps.length),
     }),

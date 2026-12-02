@@ -62,9 +62,10 @@ export interface PermissionGateProps {
     /**
      * How the gate renders on DENY (the contracts gate-mode vocabulary):
      *  - `hide` (default) — nothing at all: no placeholder, the layout reflows.
-     *  - `disable` — the subtree, genuinely inert: wrapped in a disabled
-     *    `<fieldset>` with `inert`, so form controls disable and nothing is
-     *    focusable/clickable (a REAL disable, not just styling).
+     *  - `disable` — the subtree, genuinely inert, in a disabled `<fieldset>`:
+     *    nothing in it can be operated by any input. A disabled group named by
+     *    a stated reason ("Unavailable: this needs …") sits outside the inert
+     *    part, so assistive technology learns what is unavailable and why.
      *  - `readOnly` — the subtree in a read-only context;
      *    permission-aware components render non-editable views.
      *  - `denied` — the `fallback` node when given, else `<AccessDenied>`

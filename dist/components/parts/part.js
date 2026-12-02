@@ -196,6 +196,20 @@ export function createPartFamily(options) {
                         Boolean(swapped.disabled) ||
                         Boolean(dom.disabled);
             }
+            // A pending button keeps focus with `aria-disabled` instead of
+            // `disabled` (WCAG 2.4.3). It must still act disabled: no handler,
+            // the caller's included, runs and no form is submitted.
+            // Decided by the part, so a caller's `aria-disabled` cannot undo it.
+            if (defaults["aria-disabled"] === true ||
+                defaults["aria-disabled"] === "true") {
+                merged["aria-disabled"] = true;
+                const refuse = (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                };
+                merged.onClickCapture = refuse;
+                merged.onClick = refuse;
+            }
             // A swapped-in element keeps its own inline style under the part's.
             if (isStyle(swapped.style)) {
                 merged.style = {

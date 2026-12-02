@@ -1,5 +1,5 @@
 "use client";
-import { jsxs as _jsxs, jsx as _jsx } from "react/jsx-runtime";
+import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // ResourcesPanel — a standalone card over a product-declared, quota-counted
 // resource. Lists the subscriber's records, creates one, deletes one, and when
 // a create hits the plan cap it renders the <UpgradePrompt> inline (the whole
@@ -8,11 +8,19 @@ import { jsxs as _jsxs, jsx as _jsx } from "react/jsx-runtime";
 import { useState } from "react";
 import { useResourcesList } from "../react/index.js";
 import { useResourceCap } from "../react/use-upgrade.js";
-import { LimitExceededError, toPublicMessage } from "../errors/index.js";
+import { FartherShoreConfigError, LimitExceededError, toPublicMessage, } from "../errors/index.js";
 import { cx } from "./_internal.js";
 import { makeSafe } from "./safe.js";
 import { UpgradePrompt } from "./upgrade-prompt.js";
 import { FsSkeletonGroup } from "./skeleton.js";
+import { useConfirmFocus, useConfirmFocusContext, } from "./parts/confirm-focus.js";
+/** Hands the confirm-focus API (provided by the wrapper) to its render. */
+function WithFocus({ children, }) {
+    const focus = useConfirmFocusContext();
+    if (!focus)
+        throw new FartherShoreConfigError("WithFocus needs useConfirmFocus above it.");
+    return _jsx(_Fragment, { children: children(focus) });
+}
 /** @param props The resource to manage and optional rendering overrides. */
 function ResourcesPanelImpl({ resourceName, makePayload, renderItem, className, }) {
     const { data, isLoading, error, create, remove } = useResourcesList(resourceName);
@@ -22,6 +30,12 @@ function ResourcesPanelImpl({ resourceName, makePayload, renderItem, className, 
     const [busy, setBusy] = useState(false);
     const [actionError, setActionError] = useState(null);
     const [limitError, setLimitError] = useState(null);
+    const [confirming, setConfirming] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+    const wrap = useConfirmFocus({
+        busy: deleting,
+        failed: actionError !== null,
+    });
     async function onCreate() {
         setBusy(true);
         setActionError(null);
@@ -43,15 +57,39 @@ function ResourcesPanelImpl({ resourceName, makePayload, renderItem, className, 
     }
     async function onDelete(id) {
         setActionError(null);
+        setDeleting(true);
         try {
             await remove(id);
+            return { ok: true };
         }
         catch (err) {
             // A failed delete must surface, not vanish as an unhandled rejection.
             setActionError(toPublicMessage(err, "We couldn't delete it. Please try again."));
+            return { ok: false };
+        }
+        finally {
+            setConfirming(null);
+            setDeleting(false);
         }
     }
-    return (_jsxs("section", { className: cx("fs-card", className), children: [_jsxs("div", { className: "fs-card__head", children: [_jsxs("h3", { className: "fs-card__title", children: [resourceName, cap !== null && (_jsxs("span", { className: "fs-muted fs-card__subtitle", children: [" ", count, " / ", cap] }))] }), _jsx("button", { type: "button", className: "fs-btn fs-btn--outline fs-btn--sm", disabled: busy || atCap, onClick: () => void onCreate(), children: busy ? "Creating…" : "New" })] }), actionError && _jsx("p", { className: "fs-error fs-card__note", children: actionError }), limitError && _jsx(UpgradePrompt, { error: limitError }), isLoading ? (_jsx(FsSkeletonGroup, { lines: 2 })) : error ? (_jsx("p", { className: "fs-error", children: toPublicMessage(error, "We couldn't load this list. Please try again.") })) : data && data.length > 0 ? (_jsx("ul", { className: "fs-rows", children: data.map((record) => (_jsxs("li", { className: "fs-row", children: [_jsx("span", { className: "fs-row__main", children: renderItem ? renderItem(record) : record.id }), _jsx("span", { className: "fs-row__actions", children: _jsx("button", { type: "button", className: "fs-linkbtn fs-linkbtn--danger", onClick: () => void onDelete(record.id), children: "Delete" }) })] }, record.id))) })) : (_jsxs("p", { className: "fs-muted", children: ["No ", resourceName, " yet."] }))] }));
+    return wrap(_jsx(WithFocus, { children: (focus) => (_jsxs("section", { className: cx("fs-card", className), children: [_jsxs("div", { className: "fs-card__head", children: [_jsxs("h3", { className: "fs-card__title", tabIndex: -1, ref: focus.list, children: [resourceName, cap !== null && (_jsxs("span", { className: "fs-muted fs-card__subtitle", children: [" ", count, " / ", cap] }))] }), _jsx("button", { type: "button", className: "fs-btn fs-btn--outline fs-btn--sm", disabled: busy || atCap, onClick: () => void onCreate(), children: busy ? "Creating…" : "New" })] }), actionError && (_jsx("p", { className: "fs-error fs-card__note", role: "alert", children: actionError })), limitError && _jsx(UpgradePrompt, { error: limitError }), isLoading ? (_jsx(FsSkeletonGroup, { lines: 2 })) : error ? (_jsx("p", { className: "fs-error", children: toPublicMessage(error, "We couldn't load this list. Please try again.") })) : data && data.length > 0 ? (_jsx("ul", { className: "fs-rows", children: data.map((record) => {
+                        const label = renderItem ? renderItem(record) : record.id;
+                        return (_jsxs("li", { className: "fs-row", tabIndex: -1, ref: focus.row(record.id), children: [_jsx("span", { className: "fs-row__main", children: label }), confirming === record.id ? (_jsxs("span", { className: "fs-row__actions", role: "group", "aria-label": `Confirm deleting ${label}`, "data-slot": "resources-delete-confirm", children: [_jsxs("span", { children: ["Delete ", label, "?"] }), _jsx("button", { type: "button", className: "fs-linkbtn fs-linkbtn--danger", "data-slot": "resources-delete-confirm-button", "aria-disabled": deleting || undefined, onClick: (event) => {
+                                                if (deleting)
+                                                    return;
+                                                focus.done(record.id, `${label} deleted`, event.currentTarget, onDelete(record.id));
+                                            }, children: "Confirm" }), _jsx("button", { type: "button", className: "fs-linkbtn", "data-slot": "resources-delete-cancel", "aria-disabled": deleting || undefined, onClick: (event) => {
+                                                // The delete is already on its way: backing out
+                                                // now would only pretend it was cancelled.
+                                                if (deleting)
+                                                    return;
+                                                focus.cancelled(record.id, event.currentTarget);
+                                                setConfirming(null);
+                                            }, children: "Cancel" })] })) : (_jsx("span", { className: "fs-row__actions", children: _jsx("button", { type: "button", className: "fs-linkbtn fs-linkbtn--danger", "data-slot": "resources-delete", "aria-label": `Delete ${label}`, onClick: (event) => {
+                                            focus.opened(record.id, event.currentTarget);
+                                            setConfirming(record.id);
+                                        }, children: "Delete" }) }))] }, record.id));
+                    }) })) : (_jsxs("p", { className: "fs-muted", children: ["No ", resourceName, " yet."] }))] })) }));
 }
 /**
  * Lists the customer's records of one resource you declare, with buttons to

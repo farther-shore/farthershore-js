@@ -10,7 +10,7 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 //   - embedded → no topbar (the host's portal chrome surrounds the shell);
 //     the mobile "Browse docs" control renders inside <main> instead
 //     (mode.showMobileNav).
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { cx } from "../_internal.js";
 import { flattenBusinessDocsPages, } from "./product-docs-index.js";
 import { resolveDocsMode } from "./docs-mode.js";
@@ -62,6 +62,22 @@ import { BusinessDocsEndpoint, BusinessDocsReferenceOverview, } from "./referenc
  */
 export function BusinessDocsView({ signedIn, standalonePreview, productName, docs, currentSlug, defaultSlug, iconUrl, logoUrl, pageTitle, pageDescription, mdxSource, headings, standaloneHref, className, mdxComponents, slots, activeCollection, layout, renderCodeRailSection, pageLoading = false, endpoint, referenceOverview, renderEndpointPage, renderReferenceOverview, }) {
     const codeRail = layout === "codeRail";
+    // A client-side page change neither reloads nor announces anything, so
+    // focus moves to the new page's h1 (WCAG 2.4.3 / 4.1.3). The first render
+    // is a real page load and keeps the browser's own focus.
+    const articleRef = useRef(null);
+    const shownSlug = useRef(currentSlug);
+    useEffect(() => {
+        if (shownSlug.current === currentSlug)
+            return;
+        shownSlug.current = currentSlug;
+        const h1 = articleRef.current?.querySelector("h1");
+        if (!h1)
+            return;
+        if (!h1.hasAttribute("tabindex"))
+            h1.setAttribute("tabindex", "-1");
+        h1.focus({ preventScroll: true });
+    }, [currentSlug]);
     // What the article holds: an endpoint page, a generated reference's
     // overview, or a written page (`data-page` lets the host's CSS tell them
     // apart, e.g. to give an endpoint page the full width).
@@ -115,7 +131,7 @@ export function BusinessDocsView({ signedIn, standalonePreview, productName, doc
     const allPages = flattenBusinessDocsPages(navIndex);
     return (_jsxs("div", { className: cx(mode.rootClassName, className), children: [slots?.headerBefore ? (_jsx("div", { className: "fs-docs-slot-header-before", children: slots.headerBefore })) : null, _jsx(DocsCollectionSelector, { className: "fs-docs-collections" }), mode.showStandaloneHeader ? (_jsx(BusinessDocsTopBar, { productName: productName, index: navIndex, currentSlug: currentSlug, iconUrl: iconUrl, logoUrl: logoUrl, view: mode.hrefView, signedIn: signedIn })) : null, _jsx(BusinessDocsSidebar, { title: docs.index.title ?? "Documentation", description: docs.index.description, index: navIndex, currentSlug: currentSlug, ...mode.sidebar, view: mode.hrefView, headings: headings, ...(slots?.sidebarFooter !== undefined
                     ? { extraFooter: slots.sidebarFooter }
-                    : {}) }), _jsxs("main", { className: "fs-docs-main", children: [mode.showMobileNav ? (_jsx(BusinessDocsMobileNav, { index: navIndex, currentSlug: currentSlug, view: mode.hrefView })) : null, _jsxs("div", { className: "fs-docs-content", ...pageKindAttr, children: [_jsxs("article", { className: "fs-docs-article", ...pageKindAttr, ...(codeRail ? { "data-layout": "codeRail" } : {}), ...(pageLoading ? { "aria-busy": true } : {}), children: [_jsxs("div", { className: "fs-docs-breadcrumb", children: ["Docs / ", pageTitle] }), pageKind && docs.reference?.fromLatestRelease ? (_jsx("p", { className: "fs-docs-reference-source", role: "note", children: docs.reference.liveUrls
+                    : {}) }), _jsxs("main", { className: "fs-docs-main", children: [mode.showMobileNav ? (_jsx(BusinessDocsMobileNav, { index: navIndex, currentSlug: currentSlug, view: mode.hrefView })) : null, _jsxs("div", { className: "fs-docs-content", ...pageKindAttr, children: [_jsxs("article", { className: "fs-docs-article", ref: articleRef, ...pageKindAttr, ...(codeRail ? { "data-layout": "codeRail" } : {}), ...(pageLoading ? { "aria-busy": true } : {}), children: [_jsxs("nav", { className: "fs-docs-breadcrumb", "aria-label": "Breadcrumb", children: ["Docs / ", _jsx("span", { "aria-current": "page", children: pageTitle })] }), pageKind && docs.reference?.fromLatestRelease ? (_jsx("p", { className: "fs-docs-reference-source", role: "note", children: docs.reference.liveUrls
                                             ? "This API reference is from the latest release; its URLs point at the live API."
                                             : "This API reference is from the latest release." })) : null, endpoint ? (
                                     // The endpoint page carries its own header (group, title,

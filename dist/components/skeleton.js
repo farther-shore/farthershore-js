@@ -1,7 +1,8 @@
 "use client";
-import { jsx as _jsx, Fragment as _Fragment } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 import { usePendingView } from "../react/mounted-context.js";
 import { cx } from "./_internal.js";
+import { LoadingText } from "./loading-text.js";
 /**
  * One loading placeholder in the shape of the content it stands in for, so
  * nothing jumps when the content arrives. It is decorative and hidden from
@@ -54,8 +55,8 @@ export function FsSkeleton({ variant = "line", className }) {
  * @category Layout
  */
 export function FsSkeletonGroup({ label = "Loading", lines = 3, className, children, }) {
-    return (_jsx("div", { className: cx("fs-skeleton-group", className), role: "status", "aria-busy": "true", "aria-label": label, children: children ??
-            Array.from({ length: lines }, (_, i) => (_jsx(FsSkeleton, { variant: "line" }, i))) }));
+    return (_jsxs("div", { className: cx("fs-skeleton-group", className), role: "status", "aria-label": label, children: [_jsx(LoadingText, { children: label }), children ??
+                Array.from({ length: lines }, (_, i) => (_jsx(FsSkeleton, { variant: "line" }, i)))] }));
 }
 /**
  * INTERNAL (not exported from the package index): what a managed gate renders

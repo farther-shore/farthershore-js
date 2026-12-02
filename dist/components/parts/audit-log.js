@@ -26,6 +26,7 @@ import { PermissionGate } from "../permission-gate.js";
 import { SafeBoundary } from "../safe.js";
 import { FsSkeleton } from "../skeleton.js";
 import { createPartFamily } from "./part.js";
+import { LoadingText } from "../loading-text.js";
 const family = createPartFamily({
     displayName: "AuditLog",
     definition: auditLogParts,
@@ -44,7 +45,7 @@ const RootElement = part("root", {
     className: "fs-card",
     use: (log, props) => ({
         state: { status: log.status, access: log.access },
-        props: { "aria-busy": log.loading },
+        props: {},
         children: props.children,
     }),
 });
@@ -132,7 +133,9 @@ const DecisionFilter = part("decision-filter", {
     use: ({ filters, copy }, props) => ({
         state: { decision: filters.decision },
         props: {
-            role: "radiogroup",
+            // Toggle buttons in a named group: a radiogroup promises arrow keys
+            // (WCAG 4.1.2, 2.1.1, M5).
+            role: "group",
             "aria-label": copy.decisionGroup,
         },
         children: props.children ?? (_jsxs(_Fragment, { children: [_jsx("span", { className: "fs-label", "aria-hidden": "true", children: copy.decisionFilter }), _jsx("div", { className: "fs-audit__chips", children: AUDIT_LOG_DECISIONS.map((decision) => (_jsx(DecisionChip, { decision: decision }, decision))) })] })),
@@ -148,8 +151,7 @@ const DecisionChip = part("decision-chip", {
         return {
             state: { checked, decision: props.decision },
             props: {
-                role: "radio",
-                "aria-checked": checked,
+                "aria-pressed": checked,
                 onClick: () => void actions.setFilter({ decision: props.decision }),
             },
             className: `${checked ? "fs-tag--info" : "fs-tag--muted"} fs-audit__chip`,
@@ -166,10 +168,9 @@ const Loading = part("loading", {
         ? {
             props: {
                 role: "status",
-                "aria-busy": "true",
                 "aria-label": copy.loading,
             },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] })),
+            children: (_jsxs(_Fragment, { children: [_jsx(LoadingText, { children: copy.loading }), props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] }))] })),
         }
         : null,
 });

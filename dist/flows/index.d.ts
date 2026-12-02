@@ -19,7 +19,7 @@ export { cancelActions, cancelCopy, cancelParts, cancelSourceFromClient, createC
 export type { CancelAction, CancelCopy, CancelData, CancelErrorCode, CancelFlow, CancelOutcome, CancelSnapshot, CancelSource, CancelStatus, CancelSubscriptionInput, CreateCancelFlowOptions, } from "./cancel.js";
 export { ACCESS_REQUESTS_RESOURCE, ACCESS_ROLES_RESOURCE, COMPONENT_ACCESS_RESOURCE, TEAM_MEMBERS_RESOURCE, } from "./access-shared.js";
 export { accessControlActions, accessControlCopy, accessControlParts, createAccessControlFlow, resolveAccessControlCopy, } from "./access-control.js";
-export type { AccessControlAction, AccessControlCopy, AccessControlData, AccessControlErrorCode, AccessControlFlow, AccessControlFlowOptions, AccessControlSnapshot, AccessControlStatus, AccessRoleDraft, AccessRoleEntry, AccountPermissionOption, CreateAccessControlFlowOptions, } from "./access-control.js";
+export type { AccessControlAction, AccessControlCopy, AccessControlData, AccessControlErrorCode, AccessControlFlow, AccessControlFlowOptions, AccessControlSnapshot, AccessControlStatus, AccessRoleDraft, AccessRoleDraftProblem, AccessRoleEntry, AccountPermissionOption, CreateAccessControlFlowOptions, } from "./access-control.js";
 export { createMemberRolesFlow, memberRolesActions, memberRolesCopy, memberRolesParts, resolveMemberRolesCopy, } from "./member-roles.js";
 export type { CreateMemberRolesFlowOptions, MemberRoleEntry, MemberRolesAction, MemberRolesCopy, MemberRolesData, MemberRolesErrorCode, MemberRolesFlow, MemberRolesFlowOptions, MemberRolesSnapshot, MemberRolesStatus, } from "./member-roles.js";
 export { createRequestAccessFlow, requestAccessActions, requestAccessCopy, requestAccessParts, resolveRequestAccessCopy, } from "./request-access.js";

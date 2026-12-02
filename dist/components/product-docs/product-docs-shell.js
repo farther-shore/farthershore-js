@@ -39,6 +39,7 @@ const ICONS = {
     zap: ZapIcon,
 };
 const SIDEBAR_COLLAPSED_KEY = "product-docs-sidebar-collapsed";
+const SEARCH_SHORTCUT_KEY = "fs-docs-search-shortcut";
 const CODE_CARD_TAB_STORAGE_KEY = "fs-docs-code-card-tab";
 const CODE_CARD_TAB_EVENT = "fs-docs-code-card-tab-change";
 export function cn(...parts) {
@@ -62,6 +63,7 @@ export const COPY_FAILED_LABEL = "Couldn't copy. Select the text and copy it.";
  */
 export function useCopyFeedback() {
     const [state, setState] = useState("idle");
+    const [attempt, setAttempt] = useState(0);
     const timer = useRef(null);
     useEffect(() => () => {
         if (timer.current)
@@ -72,9 +74,18 @@ export function useCopyFeedback() {
         if (timer.current)
             clearTimeout(timer.current);
         setState(ok ? "copied" : "failed");
+        setAttempt((n) => n + 1);
         timer.current = setTimeout(() => setState("idle"), 1800);
     }, []);
-    return { state, copy };
+    return { state, attempt, copy };
+}
+/**
+ * A copy button's result for screen readers (WCAG 4.1.3): a polite status
+ * region that is always mounted, with each result in a freshly keyed
+ * element so the same result twice is announced twice.
+ */
+export function CopyStatus({ state, attempt, copied = "Copied", }) {
+    return (_jsx("span", { className: "fs-sr-only", role: "status", children: state === "idle" ? null : (_jsx("span", { children: state === "copied" ? copied : COPY_FAILED_LABEL }, attempt)) }));
 }
 /** The glyph for a copy button in `state`. */
 export function CopyFeedbackIcon({ state }) {
@@ -194,12 +205,12 @@ function DocsOverlayPortal({ children }) {
  * @category Docs
  */
 export function BusinessDocsPageActions({ markdown, standaloneHref, }) {
-    const { state, copy } = useCopyFeedback();
-    return (_jsxs("div", { className: "fs-docs-page-actions", "aria-label": "Page actions", children: [_jsxs("button", { type: "button", className: "fs-docs-action-button", "data-copied": state === "copied" || undefined, "data-copy-failed": state === "failed" || undefined, title: state === "failed" ? COPY_FAILED_LABEL : undefined, onClick: () => void copy(markdown), children: [_jsx(CopyFeedbackIcon, { state: state }), _jsx("span", { children: state === "copied"
+    const { state, attempt, copy } = useCopyFeedback();
+    return (_jsxs("div", { className: "fs-docs-page-actions", role: "group", "aria-label": "Page actions", children: [_jsxs("button", { type: "button", className: "fs-docs-action-button", "data-copied": state === "copied" || undefined, "data-copy-failed": state === "failed" || undefined, title: state === "failed" ? COPY_FAILED_LABEL : undefined, onClick: () => void copy(markdown), children: [_jsx(CopyFeedbackIcon, { state: state }), _jsx("span", { children: state === "copied"
                             ? "Copied"
                             : state === "failed"
                                 ? "Couldn't copy"
-                                : "Copy markdown" })] }), standaloneHref ? (_jsx("a", { href: standaloneHref, target: "_blank", rel: "noopener noreferrer", className: "fs-docs-icon-action", "aria-label": "Open standalone docs in a new window", title: "Open standalone", children: _jsx(ExternalLinkIcon, {}) })) : null] }));
+                                : "Copy markdown" })] }), _jsx(CopyStatus, { state: state, attempt: attempt, copied: "Markdown copied" }), standaloneHref ? (_jsx("a", { href: standaloneHref, target: "_blank", rel: "noopener noreferrer", className: "fs-docs-icon-action", "aria-label": "Open standalone docs in a new window", title: "Open standalone", children: _jsx(ExternalLinkIcon, {}) })) : null] }));
 }
 // ── Navigation ─────────────────────────────────────────────────────
 /**
@@ -226,6 +237,7 @@ export function BusinessDocsPageActions({ markdown, standaloneHref, }) {
  */
 export function BusinessDocsNav({ index, currentSlug, collapsed = false, onNavigate, collapsibleGroups = true, view, headings, }) {
     const { Link } = useDocsNav();
+    const navIdBase = useId();
     // Multi-open nav groups: any number of sections can be expanded at once —
     // builders author arbitrary docs trees, so readers must never be forced to
     // close one section to look at another. The group holding the current page
@@ -238,11 +250,11 @@ export function BusinessDocsNav({ index, currentSlug, collapsed = false, onNavig
         null, [index.navigation, currentSlug]);
     const { isGroupOpen, toggleGroup } = useOpenGroups(activeGroupTitle);
     const [activeHeadingId, setActiveHeadingId] = useHeadingSpy(headings ?? [], currentSlug);
-    return (_jsx("nav", { className: collapsed ? "fs-docs-nav fs-docs-nav-collapsed" : "fs-docs-nav", "aria-label": "Documentation", children: index.navigation.map((group) => {
+    return (_jsx("nav", { className: collapsed ? "fs-docs-nav fs-docs-nav-collapsed" : "fs-docs-nav", "aria-label": "Documentation", children: index.navigation.map((group, groupIndex) => {
             const groupClosed = collapsibleGroups && !collapsed && !isGroupOpen(group.title);
-            const groupItemsId = `fs-docs-nav-${group.title
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, "-")}`;
+            // useId-scoped: the sidebar and the drawer both render this nav,
+            // so ids derived from titles alone would collide.
+            const groupItemsId = `${navIdBase}-group-${groupIndex}`;
             return (_jsxs("section", { className: "fs-docs-nav-group", children: [collapsibleGroups ? (_jsxs("button", { type: "button", className: "fs-docs-nav-group-title", "aria-expanded": !groupClosed, "aria-controls": groupItemsId, onClick: () => toggleGroup(group.title), children: [_jsx("span", { children: group.title }), _jsx(ChevronDownIcon, { className: groupClosed
                                     ? "fs-docs-nav-chevron fs-docs-nav-chevron-closed"
                                     : "fs-docs-nav-chevron" })] })) : (_jsx("div", { className: "fs-docs-nav-group-title fs-docs-nav-group-title-static", children: _jsx("span", { children: group.title }) })), _jsx("div", { id: groupItemsId, className: "fs-docs-nav-collapse", "data-closed": groupClosed ? "true" : undefined, 
@@ -272,7 +284,9 @@ export function BusinessDocsNav({ index, currentSlug, collapsed = false, onNavig
                                 const method = normalizeHttpMethod(page.badge);
                                 return (_jsxs("div", { children: [_jsxs(Link, { href: pageHref, className: isActive
                                                 ? "fs-docs-nav-link fs-docs-nav-link-active"
-                                                : "fs-docs-nav-link", onClickCapture: onNavigate, title: collapsed ? page.title : undefined, "aria-label": collapsed ? page.title : undefined, children: [method ? (_jsx(DocsMethodBadge, { method: method, compact: true, decorative: collapsed })) : (_jsx(DocIcon, { name: page.icon })), _jsx("span", { className: "fs-docs-nav-title", children: page.title }), page.badge && !method ? (_jsx("span", { className: "fs-docs-badge", children: page.badge })) : null] }), subtreeHeadings.length > 0 ? (_jsx("div", { className: "fs-docs-nav-subtree", children: subtreeHeadings.map((heading) => (_jsx(Link, { href: `#${heading.id}`, className: cn("fs-docs-nav-subtree-link", heading.id === activeHeadingId && "is-active"), onClickCapture: () => setActiveHeadingId(heading.id), children: heading.text }, heading.id))) })) : null] }, page.slug));
+                                                : "fs-docs-nav-link", onClickCapture: onNavigate, "aria-current": isActive ? "page" : undefined, title: collapsed ? page.title : undefined, "aria-label": collapsed ? page.title : undefined, children: [method ? (_jsx(DocsMethodBadge, { method: method, compact: true, decorative: collapsed })) : (_jsx(DocIcon, { name: page.icon })), _jsx("span", { className: "fs-docs-nav-title", children: page.title }), page.badge && !method ? (_jsx("span", { className: "fs-docs-badge", children: page.badge })) : null] }), subtreeHeadings.length > 0 ? (_jsx("div", { className: "fs-docs-nav-subtree", children: subtreeHeadings.map((heading) => (_jsx(Link, { href: `#${heading.id}`, className: cn("fs-docs-nav-subtree-link", heading.id === activeHeadingId && "is-active"), "aria-current": heading.id === activeHeadingId
+                                                    ? "location"
+                                                    : undefined, onClickCapture: () => setActiveHeadingId(heading.id), children: heading.text }, heading.id))) })) : null] }, page.slug));
                             }) }) })] }, group.title));
         }) }));
 }
@@ -316,9 +330,7 @@ export function BusinessDocsSidebar({ title, index, currentSlug, collapsible = f
             return false;
         }
     });
-    const collapseLabel = collapsed
-        ? "Expand docs sidebar"
-        : "Collapse docs sidebar";
+    const collapseLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
     // Remembered only when the reader toggles it: opening the docs writes
     // nothing to the browser's storage.
     const toggleCollapsed = () => {
@@ -333,7 +345,7 @@ export function BusinessDocsSidebar({ title, index, currentSlug, collapsible = f
     };
     return (_jsx("aside", { "aria-label": title, className: collapsed
             ? "fs-docs-sidebar fs-docs-sidebar-collapsed"
-            : "fs-docs-sidebar", children: _jsxs("div", { className: "fs-docs-sidebar-inner", children: [showSearch ? (_jsx("div", { className: "fs-docs-sidebar-search", children: _jsx(BusinessDocsSearch, { index: index, view: view }) })) : null, _jsx(BusinessDocsNav, { index: index, currentSlug: currentSlug, collapsed: collapsed, collapsibleGroups: !collapsed, view: view, headings: headings }), collapsible || showFooter || (extraFooter && !collapsed) ? (_jsxs("div", { className: "fs-docs-sidebar-bottom", children: [collapsible ? (_jsxs("button", { type: "button", className: "fs-docs-collapse-btn", "aria-label": collapseLabel, "aria-expanded": !collapsed, onClick: toggleCollapsed, children: [_jsx(ChevronLeftIcon, {}), _jsx("span", { children: "Collapse sidebar" })] })) : null, extraFooter && !collapsed ? (_jsx("div", { className: "fs-docs-sidebar-extra-footer", children: extraFooter })) : null, showFooter ? (_jsx("div", { className: "fs-docs-sidebar-footer", children: _jsx("span", { children: "Powered by Farther Shore" }) })) : null] })) : null] }) }));
+            : "fs-docs-sidebar", children: _jsxs("div", { className: "fs-docs-sidebar-inner", children: [showSearch ? (_jsx("div", { className: "fs-docs-sidebar-search", children: _jsx(BusinessDocsSearch, { index: index, view: view }) })) : null, _jsx(BusinessDocsNav, { index: index, currentSlug: currentSlug, collapsed: collapsed, collapsibleGroups: !collapsed, view: view, headings: headings }), collapsible || showFooter || (extraFooter && !collapsed) ? (_jsxs("div", { className: "fs-docs-sidebar-bottom", children: [collapsible ? (_jsxs("button", { type: "button", className: "fs-docs-collapse-btn", "aria-label": collapseLabel, "aria-expanded": !collapsed, onClick: toggleCollapsed, children: [_jsx(ChevronLeftIcon, {}), _jsx("span", { children: collapseLabel })] })) : null, extraFooter && !collapsed ? (_jsx("div", { className: "fs-docs-sidebar-extra-footer", children: extraFooter })) : null, showFooter ? (_jsx("div", { className: "fs-docs-sidebar-footer", children: _jsx("span", { children: "Powered by Farther Shore" }) })) : null] })) : null] }) }));
 }
 // ── Top bar ────────────────────────────────────────────────────────
 /**
@@ -402,7 +414,33 @@ export function BusinessDocsSearch({ index, view, }) {
         setOpen(false);
         setQuery("");
     }, []);
+    // WCAG 2.1.4: a single-character shortcut must be possible to turn off.
+    // The reader's choice is stored only once they change it.
+    // Starts enabled on server and client alike; the stored choice is read
+    // after mount so hydration never mismatches.
+    const [shortcutEnabled, setShortcutEnabledState] = useState(true);
     useEffect(() => {
+        try {
+            if (window.localStorage.getItem(SEARCH_SHORTCUT_KEY) === "off") {
+                setShortcutEnabledState(false);
+            }
+        }
+        catch {
+            // Storage unavailable: keep the default.
+        }
+    }, []);
+    const setShortcutEnabled = (next) => {
+        setShortcutEnabledState(next);
+        try {
+            window.localStorage.setItem(SEARCH_SHORTCUT_KEY, next ? "on" : "off");
+        }
+        catch {
+            // Ignore storage failures; the choice still holds for this page.
+        }
+    };
+    useEffect(() => {
+        if (!shortcutEnabled)
+            return;
         const onKeyDown = (event) => {
             if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) {
                 return;
@@ -422,7 +460,7 @@ export function BusinessDocsSearch({ index, view, }) {
         };
         document.addEventListener("keydown", onKeyDown);
         return () => document.removeEventListener("keydown", onKeyDown);
-    }, []);
+    }, [shortcutEnabled]);
     useOverlay(open);
     useDialogFocus(open, panelRef, close);
     const pages = useMemo(() => index.navigation.flatMap((group) => group.pages.map((page) => ({
@@ -436,7 +474,11 @@ export function BusinessDocsSearch({ index, view, }) {
         return haystack.includes(query.toLowerCase());
     })
         .slice(0, 8);
-    return (_jsxs(_Fragment, { children: [_jsxs("button", { ref: triggerRef, type: "button", className: "fs-docs-search-trigger", onClick: () => setOpen(true), children: [_jsx(SearchIcon, {}), _jsx("span", { children: "Search docs..." }), _jsx("kbd", { children: "/" })] }), open ? (_jsx(DocsOverlayPortal, { children: _jsx("div", { className: "fs-docs-search-overlay", "data-testid": "fs-docs-search-overlay", role: "presentation", onPointerDown: close, children: _jsxs("div", { ref: panelRef, className: "fs-docs-search-panel", tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-label": "Search documentation", onPointerDown: (event) => event.stopPropagation(), children: [_jsxs("div", { className: "fs-docs-search-input-row", children: [_jsx(SearchIcon, {}), _jsx("input", { value: query, onChange: (event) => setQuery(event.target.value), "aria-label": "Search documentation", placeholder: "Search docs, plans, examples..." }), _jsx("button", { type: "button", onClick: close, children: "esc" })] }), _jsx("div", { className: "fs-docs-search-results", children: results.map((page) => (_jsxs(Link, { href: productDocsHref(page.slug, index.defaultPage, view), onClickCapture: close, children: [_jsx(DocIcon, { name: page.icon }), _jsx("span", { children: page.title }), _jsx("em", { children: page.badge ?? page.groupTitle })] }, page.slug))) })] }) }) })) : null] }));
+    return (_jsxs(_Fragment, { children: [_jsxs("button", { ref: triggerRef, type: "button", className: "fs-docs-search-trigger", onClick: () => setOpen(true), children: [_jsx(SearchIcon, {}), _jsx("span", { children: "Search docs..." }), shortcutEnabled ? _jsx("kbd", { children: "/" }) : null] }), open ? (_jsx(DocsOverlayPortal, { children: _jsx("div", { className: "fs-docs-search-overlay", "data-testid": "fs-docs-search-overlay", role: "presentation", onPointerDown: close, children: _jsxs("div", { ref: panelRef, className: "fs-docs-search-panel", tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-label": "Search documentation", onPointerDown: (event) => event.stopPropagation(), children: [_jsxs("div", { className: "fs-docs-search-input-row", children: [_jsx(SearchIcon, {}), _jsx("input", { value: query, onChange: (event) => setQuery(event.target.value), "aria-label": "Search documentation", placeholder: "Search docs, plans, examples..." }), _jsx("button", { type: "button", onClick: close, "aria-label": "Close search (esc)", children: "esc" })] }), _jsxs("label", { className: "fs-docs-search-shortcut", children: [_jsx("input", { type: "checkbox", checked: shortcutEnabled, onChange: (event) => setShortcutEnabled(event.target.checked) }), _jsxs("span", { children: ["Open search with ", _jsx("kbd", { children: "/" })] })] }), _jsx("div", { className: "fs-docs-search-results", children: results.map((page) => (_jsxs(Link, { href: productDocsHref(page.slug, index.defaultPage, view), onClickCapture: close, children: [_jsx(DocIcon, { name: page.icon }), _jsx("span", { children: page.title }), _jsx("em", { children: page.badge ?? page.groupTitle })] }, page.slug))) }), query.trim() && results.length === 0 ? (_jsxs("p", { className: "fs-docs-search-empty", children: ["No pages match \u201C", query.trim(), "\u201D."] })) : null, _jsx("p", { className: "fs-sr-only", role: "status", children: query.trim()
+                                    ? results.length === 1
+                                        ? "1 result"
+                                        : `${results.length} results`
+                                    : "" })] }) }) })) : null] }));
 }
 // ── Mobile drawer ──────────────────────────────────────────────────
 /**
@@ -507,7 +549,7 @@ export function BusinessDocsMobileNav({ index, currentSlug, view, }) {
  */
 export function BusinessDocsCodeCard({ block, }) {
     const [active, setActive] = useState(0);
-    const { state, copy } = useCopyFeedback();
+    const { state, attempt, copy } = useCopyFeedback();
     const { activeLanguage } = useDocsLanguage();
     const preferredTabLabel = usePreferredCodeCardTab(activeLanguage === null);
     // Every tab shows. On a multi-language site the docs language picks the
@@ -546,7 +588,7 @@ export function BusinessDocsCodeCard({ block, }) {
         return null;
     const hasResponseTab = block.tabs.some((t) => t.label === "response");
     const panelId = `${idBase}-panel`;
-    return (_jsxs("div", { className: "fs-docs-code-card", children: [_jsxs("div", { className: "fs-docs-code-card-header", children: [_jsx("span", { className: "fs-docs-code-card-eyebrow", children: block.title }), _jsx("div", { className: "fs-docs-code-card-tabs", role: "tablist", children: block.tabs.map((item, index) => (_jsx("button", { ref: (element) => {
+    return (_jsxs("div", { className: "fs-docs-code-card", children: [_jsxs("div", { className: "fs-docs-code-card-header", children: [_jsx("span", { className: "fs-docs-code-card-eyebrow", children: block.title }), _jsx("div", { className: "fs-docs-code-card-tabs", role: "tablist", "aria-label": block.title || "Code samples", children: block.tabs.map((item, index) => (_jsx("button", { ref: (element) => {
                                 tabRefs.current[index] = element;
                             }, id: `${idBase}-tab-${index}`, type: "button", role: "tab", "aria-selected": index === safeActive, "aria-controls": panelId, tabIndex: index === safeActive ? 0 : -1, onClick: () => selectTab(index), onKeyDown: (event) => {
                                 const target = codeTabKeyTarget(event.key, index, block.tabs.length);
@@ -557,7 +599,7 @@ export function BusinessDocsCodeCard({ block, }) {
                                 // the scroll anchor is recorded where the focused tab sits.
                                 focusCodeTab(tabRefs.current[target]);
                                 selectTab(target);
-                            }, children: item.label }, `${index}:${item.label}`))) }), _jsx("div", { className: "fs-docs-code-card-tools", children: _jsx("button", { type: "button", "aria-label": state === "failed" ? COPY_FAILED_LABEL : "Copy code", title: state === "failed" ? COPY_FAILED_LABEL : undefined, "data-copied": state === "copied" || undefined, "data-copy-failed": state === "failed" || undefined, onClick: () => void copy(tab.code), children: _jsx(CopyFeedbackIcon, { state: state }) }) })] }), group.missingLanguage ? (_jsxs("div", { className: "fs-docs-code-card-note", children: ["Not available in ", group.missingLanguage.label] })) : null, _jsx("pre", { id: panelId, role: "tabpanel", "aria-labelledby": `${idBase}-tab-${safeActive}`, tabIndex: 0, children: _jsx(DocsHighlightedCode, { code: tab.code, language: codeTabLanguageWords(tab) }) }, `${safeActive}:${tab.label}`), hasResponseTab || block.status ? (_jsxs("div", { className: "fs-docs-code-card-response", children: [_jsxs("span", { className: "fs-docs-code-card-response-item", children: [_jsx("span", { className: "fs-docs-code-card-response-dot", "aria-hidden": true }), _jsx("span", { className: "fs-docs-code-card-response-status", children: block.status ?? "200 OK" }), block.latency ? (_jsxs("span", { className: "fs-docs-code-card-response-dim", children: ["\u00B7 ", block.latency] })) : null] }), block.tokens ? (_jsxs("span", { className: "fs-docs-code-card-response-item", children: [_jsx("span", { className: "fs-docs-code-card-response-dim", children: "Tokens \u00B7 " }), _jsx("span", { className: "fs-docs-code-card-response-value", children: block.tokens })] })) : null, block.cost ? (_jsxs("span", { className: "fs-docs-code-card-response-item", children: [_jsx("span", { className: "fs-docs-code-card-response-dim", children: "Cost \u00B7 " }), _jsx("span", { className: "fs-docs-code-card-response-value", children: block.cost })] })) : null, block.method && block.endpoint ? (_jsxs("span", { className: "fs-docs-code-card-response-item fs-docs-code-card-response-endpoint", children: [block.method, " ", block.endpoint] })) : null] })) : null] }));
+                            }, children: item.label }, `${index}:${item.label}`))) }), _jsxs("div", { className: "fs-docs-code-card-tools", children: [_jsx("button", { type: "button", "aria-label": state === "failed" ? COPY_FAILED_LABEL : "Copy code", title: state === "failed" ? COPY_FAILED_LABEL : undefined, "data-copied": state === "copied" || undefined, "data-copy-failed": state === "failed" || undefined, onClick: () => void copy(tab.code), children: _jsx(CopyFeedbackIcon, { state: state }) }), _jsx(CopyStatus, { state: state, attempt: attempt, copied: "Code copied" })] })] }), group.missingLanguage ? (_jsxs("div", { className: "fs-docs-code-card-note", children: ["Not available in ", group.missingLanguage.label] })) : null, _jsx("pre", { id: panelId, role: "tabpanel", "aria-labelledby": `${idBase}-tab-${safeActive}`, tabIndex: 0, children: _jsx(DocsHighlightedCode, { code: tab.code, language: codeTabLanguageWords(tab) }) }, `${safeActive}:${tab.label}`), hasResponseTab || block.status ? (_jsxs("div", { className: "fs-docs-code-card-response", children: [_jsxs("span", { className: "fs-docs-code-card-response-item", children: [_jsx("span", { className: "fs-docs-code-card-response-dot", "aria-hidden": true }), _jsx("span", { className: "fs-docs-code-card-response-status", children: block.status ?? "200 OK" }), block.latency ? (_jsxs("span", { className: "fs-docs-code-card-response-dim", children: ["\u00B7 ", block.latency] })) : null] }), block.tokens ? (_jsxs("span", { className: "fs-docs-code-card-response-item", children: [_jsx("span", { className: "fs-docs-code-card-response-dim", children: "Tokens \u00B7 " }), _jsx("span", { className: "fs-docs-code-card-response-value", children: block.tokens })] })) : null, block.cost ? (_jsxs("span", { className: "fs-docs-code-card-response-item", children: [_jsx("span", { className: "fs-docs-code-card-response-dim", children: "Cost \u00B7 " }), _jsx("span", { className: "fs-docs-code-card-response-value", children: block.cost })] })) : null, block.method && block.endpoint ? (_jsxs("span", { className: "fs-docs-code-card-response-item fs-docs-code-card-response-endpoint", children: [block.method, " ", block.endpoint] })) : null] })) : null] }));
 }
 // ── Pager ──────────────────────────────────────────────────────────
 /**
@@ -596,5 +638,5 @@ export function BusinessDocsPager({ pages, current, defaultSlug, view, }) {
     const next = (index >= 0 ? visible[index + 1] : null) ?? null;
     if (!previous && !next)
         return null;
-    return (_jsxs("div", { className: "fs-docs-pager", children: [previous ? (_jsxs(Link, { href: productDocsHref(previous.slug, defaultSlug, view), children: [_jsx(ChevronLeftIcon, { className: "fs-docs-pager-arrow-prev" }), _jsxs("span", { className: "fs-docs-pager-content", children: [_jsx("span", { className: "fs-docs-pager-kicker", children: "Previous" }), _jsx("span", { className: "fs-docs-pager-title", children: previous.title })] })] })) : (_jsx("div", {})), next ? (_jsxs(Link, { href: productDocsHref(next.slug, defaultSlug, view), className: "fs-docs-pager-next", children: [_jsxs("span", { className: "fs-docs-pager-content", children: [_jsx("span", { className: "fs-docs-pager-kicker", children: "Next" }), _jsx("span", { className: "fs-docs-pager-title", children: next.title })] }), _jsx(ChevronRightIcon, { className: "fs-docs-pager-arrow-next" })] })) : null] }));
+    return (_jsxs("nav", { className: "fs-docs-pager", "aria-label": "Pagination", children: [previous ? (_jsxs(Link, { href: productDocsHref(previous.slug, defaultSlug, view), children: [_jsx(ChevronLeftIcon, { className: "fs-docs-pager-arrow-prev" }), _jsxs("span", { className: "fs-docs-pager-content", children: [_jsx("span", { className: "fs-docs-pager-kicker", children: "Previous" }), _jsx("span", { className: "fs-docs-pager-title", children: previous.title })] })] })) : (_jsx("div", {})), next ? (_jsxs(Link, { href: productDocsHref(next.slug, defaultSlug, view), className: "fs-docs-pager-next", children: [_jsxs("span", { className: "fs-docs-pager-content", children: [_jsx("span", { className: "fs-docs-pager-kicker", children: "Next" }), _jsx("span", { className: "fs-docs-pager-title", children: next.title })] }), _jsx(ChevronRightIcon, { className: "fs-docs-pager-arrow-next" })] })) : null] }));
 }

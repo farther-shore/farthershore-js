@@ -131,6 +131,7 @@ export const accessControlParts = defineParts("access-control", {
     "account-permissions": [],
     "permission-group": [],
     "save-button": ["disabled", "pending"],
+    "save-hint": ["problem"],
     "cancel-edit-button": ["disabled"],
 });
 export const accessControlCopy = Object.freeze({
@@ -159,7 +160,13 @@ export const accessControlCopy = Object.freeze({
     editRoleTitle: (key) => `Edit role: ${key}`,
     roleKey: "Role key",
     roleKeyPlaceholder: "e.g. analyst",
-    roleKeyHint: "Lowercase letters, digits, hyphens, underscores.",
+    roleKeyHint: "Up to 64 lowercase letters, digits, hyphens or underscores, starting with a letter or digit.",
+    draftProblems: Object.freeze({
+        role_key: "Enter a role key of up to 64 lowercase letters, digits, hyphens or underscores, starting with a letter or digit.",
+        name: "Enter a display name.",
+        permissions: "Select at least one permission, or full access.",
+        authority: "You can only grant permissions you hold yourself.",
+    }),
     roleName: "Display name",
     roleNamePlaceholder: "e.g. Analyst",
     accountRoleNameHint: "Account roles keep their name — only their permissions can be narrowed or restored.",
@@ -186,6 +193,10 @@ export function resolveAccessControlCopy(overrides) {
         ...accessControlCopy,
         ...overrides,
         errors: { ...accessControlCopy.errors, ...overrides.errors },
+        draftProblems: {
+            ...accessControlCopy.draftProblems,
+            ...overrides.draftProblems,
+        },
     };
 }
 function publicError(code, error) {
@@ -247,15 +258,20 @@ export function createAccessControlFlow(input) {
             grant: callerAuthority(state.teamRoles),
         };
     }
-    function draftValid(draft, account, state) {
-        return (draft.name.trim().length > 0 &&
-            (draft.mode === "edit" || ROLE_KEY_PATTERN.test(draft.roleKey)) &&
-            // An account role may be narrowed to nothing; any other role needs at
-            // least one permission (or full access) to mean anything.
-            (draft.fullAccess || draft.account || draft.permissions.length > 0) &&
-            (!draft.account ||
-                (account &&
-                    canGrantAll(callerAuthority(state.teamRoles), draftPermissions(draft)))));
+    function draftProblem(draft, account, state) {
+        if (draft.mode === "create" && !ROLE_KEY_PATTERN.test(draft.roleKey))
+            return "role_key";
+        if (draft.name.trim().length === 0)
+            return "name";
+        // An account role may be narrowed to nothing; any other role needs at
+        // least one permission (or full access) to mean anything.
+        if (!draft.fullAccess && !draft.account && draft.permissions.length === 0)
+            return "permissions";
+        if (draft.account &&
+            !(account &&
+                canGrantAll(callerAuthority(state.teamRoles), draftPermissions(draft))))
+            return "authority";
+        return null;
     }
     function derive(state, view) {
         const { open } = view;
@@ -271,6 +287,7 @@ export function createAccessControlFlow(input) {
         for (const action of MANAGE_ACTIONS)
             can[action] = who.manage;
         const draft = ready ? state.draft : null;
+        const problem = draft ? draftProblem(draft, who.account, state) : null;
         const status = !open
             ? "closed"
             : state.load !== "ready"
@@ -347,7 +364,8 @@ export function createAccessControlFlow(input) {
                         };
                     })
                     : [],
-                valid: draftValid(draft, who.account, state),
+                valid: problem === null,
+                problem,
             },
         };
     }
@@ -582,7 +600,7 @@ export function createAccessControlFlow(input) {
             const { account, grant } = who();
             if (draft.account && (!account || !canGrantAll(grant, permissions)))
                 return failed(FLOW_ERRORS.notAllowed);
-            if (!draftValid(draft, account, rt.state()))
+            if (draftProblem(draft, account, rt.state()) !== null)
                 return failed(FLOW_ERRORS.notApplicable);
             const result = await run({ action: "saveRole", id: draft.roleKey }, (error) => draft.account
                 ? {

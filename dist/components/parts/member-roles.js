@@ -27,6 +27,7 @@ import { SafeBoundary } from "../safe.js";
 import { FsSkeleton } from "../skeleton.js";
 import { useConfirmFocus, useConfirmFocusContext } from "./confirm-focus.js";
 import { createPartFamily } from "./part.js";
+import { LoadingText } from "../loading-text.js";
 const family = createPartFamily({ displayName: "MemberRoles", definition: memberRolesParts });
 const { part } = family;
 const errorText = (m, code, message) => m.copy.errors[code] ?? message;
@@ -123,10 +124,9 @@ const Loading = part("loading", {
         ? {
             props: {
                 role: "status",
-                "aria-busy": "true",
                 "aria-label": m.copy.loading,
             },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] })),
+            children: (_jsxs(_Fragment, { children: [_jsx(LoadingText, { children: m.copy.loading }), props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] }))] })),
         }
         : null,
 });
@@ -137,6 +137,8 @@ const ErrorPart = part("error", {
     use: (m, props) => !m.loading && m.error
         ? {
             state: { code: m.error.code },
+            // A failed load is announced (WCAG 4.1.3).
+            props: { role: "alert" },
             children: props.children ?? errorText(m, m.error.code, m.error.message),
         }
         : null,

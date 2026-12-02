@@ -39,6 +39,7 @@ import { useBootstrap, useFartherShore, useMe, useSession, } from "../react/inde
 import { SIGN_IN_CONTROL_STAMP, SIGN_IN_LAYER_STAMP, } from "../generated/sign-in-layer.js";
 import { useReactiveOrganizationId } from "../react/organization-context.js";
 import { FS_SSO_FRAGMENT, readDisableSatelliteAutoSyncFlag, runSatelliteBoot, } from "./satellite-boot.js";
+import { refocusAfterRemoval } from "./parts/confirm-focus.js";
 /** `useLayoutEffect` in the browser, `useEffect` during server rendering
  *  (where layout effects never run and React warns about them). */
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -818,12 +819,19 @@ function PersonaAuth({ children }) {
         });
     }, [authSession]);
     // Test-persona login starts in the CLI; FsSignIn explains the command.
+    // Focus follows the scroll (WCAG 2.4.3), so the next Tab starts there.
     const personaSignIn = () => {
-        document.getElementById("signin")?.scrollIntoView({
+        const target = document.getElementById("signin");
+        if (!target)
+            return;
+        target.scrollIntoView({
             behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
                 ? "auto"
                 : "smooth",
         });
+        if (!target.hasAttribute("tabindex"))
+            target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
     };
     const value = useMemo(() => ({
         strategy: "test-personas",
@@ -840,7 +848,10 @@ function PersonaAuth({ children }) {
         // Overlaid with server-resolved values by <FsAuthzBridge>.
         ...NO_AUTHZ,
     }), [session, signedIn, settled, personaUser, logout]);
-    return (_jsxs(AuthCtx.Provider, { value: value, children: [sessionEnded && (_jsxs("div", { className: "fs-notice", role: "status", "aria-live": "polite", children: [_jsx("p", { children: "Your session ended. Sign in again to continue." }), _jsx("button", { type: "button", className: "fs-btn fs-btn--outline", onClick: personaSignIn, children: "Sign in again" }), _jsx("button", { type: "button", className: "fs-btn fs-btn--ghost", onClick: () => setSessionEnded(false), children: "Dismiss" })] })), children] }));
+    return (_jsxs(AuthCtx.Provider, { value: value, children: [sessionEnded && (_jsxs("div", { className: "fs-notice", role: "status", "aria-live": "polite", children: [_jsx("p", { children: "Your session ended. Sign in again to continue." }), _jsx("button", { type: "button", className: "fs-btn fs-btn--outline", onClick: personaSignIn, children: "Sign in again" }), _jsx("button", { type: "button", className: "fs-btn fs-btn--ghost", onClick: (event) => {
+                            refocusAfterRemoval(event.currentTarget);
+                            setSessionEnded(false);
+                        }, children: "Dismiss" })] })), children] }));
 }
 /* ── Shared fallbacks + the strategy switch ────────────────────── */
 function staticAuth(strategy, loaded, pendingSsoRedirect = false, signIn = () => { }, signUp = signIn) {

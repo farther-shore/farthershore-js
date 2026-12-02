@@ -18,7 +18,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 //
 // Focus only moves when it was lost (it fell to the page) or is still on the
 // control that asked, so a customer who moved on is never pulled back.
-import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, } from "react";
 const ConfirmFocusContext = createContext(null);
 /** The surrounding Root's confirm focus, or null outside one. */
 export function useConfirmFocusContext() {
@@ -60,6 +60,12 @@ export function useConfirmFocus(flow) {
     /** The data-slot of the button that last opened each row's confirm step. */
     const openers = useRef(new Map());
     const [announcement, setAnnouncement] = useState({ text: "", n: 0 });
+    const stopWatching = () => {
+        if (want.current?.step === "done")
+            want.current.watch.stop();
+    };
+    // Nothing is left listening once the component has gone.
+    useEffect(() => stopWatching, []);
     const api = useMemo(() => {
         /** The ids of the rows in the same list as `row`, in document order. */
         const ordered = (row) => [...rows.current.entries()]
@@ -93,6 +99,7 @@ export function useConfirmFocus(flow) {
             opened(id, trigger) {
                 const source = asElement(trigger);
                 openers.current.set(id, source?.getAttribute("data-slot") ?? null);
+                stopWatching();
                 want.current = {
                     step: "confirm",
                     id,
@@ -101,6 +108,7 @@ export function useConfirmFocus(flow) {
                 };
             },
             cancelled(id, button) {
+                stopWatching();
                 want.current = {
                     step: "trigger",
                     id,
@@ -117,10 +125,12 @@ export function useConfirmFocus(flow) {
                     if (result.ok)
                         setAnnouncement((a) => ({ text: message, n: a.n + 1 }));
                 });
+                stopWatching();
                 want.current = {
                     step: "done",
                     id,
                     source: asElement(button),
+                    watch: watchMovedOn(asElement(button)),
                     next: at >= 0 ? (ids[at + 1] ?? null) : null,
                     prev: at > 0 ? (ids[at - 1] ?? null) : null,
                     resultsSeen: results.current,
@@ -170,7 +180,9 @@ export function useConfirmFocus(flow) {
             if (w.source?.isConnected || flow.busy)
                 return;
             want.current = null;
-            if (!focusLost())
+            w.watch.stop();
+            // A customer who went elsewhere meanwhile is left there.
+            if (w.watch.movedOn() || !focusLost())
                 return;
             const result = resultNode.current;
             if (!flow.failed &&
@@ -225,4 +237,95 @@ export function useConfirmFocus(flow) {
             row);
     });
     return (children) => (_jsxs(ConfirmFocusContext.Provider, { value: api, children: [children, _jsx("span", { className: "fs-sr-only", role: "status", "data-fs-confirm-status": "", children: announcement.text ? (_jsx("span", { children: announcement.text }, announcement.n)) : null })] }));
+}
+/**
+ * Props for a button that runs an action and stays mounted while it is out
+ * (WCAG 2.4.3). Setting `disabled` on the focused button drops focus to the
+ * page in some browsers, so the button that is pending only reads as
+ * disabled (`aria-disabled`) and ignores clicks; every other reason to be
+ * unusable still disables it.
+ */
+export function pendingButtonProps(pending, disabled, onClick) {
+    return {
+        disabled: disabled && !pending,
+        "aria-disabled": pending || undefined,
+        onClick: pending ? undefined : onClick,
+    };
+}
+/** Focus `el` if focus was lost to the page (its control just unmounted).
+ *  A customer who already moved on is left where they are. */
+export function landIfLost(el) {
+    if (el?.isConnected && focusLost())
+        land(el);
+}
+/** Watches whether focus goes anywhere but `from` from now on. Stops
+ *  listening as soon as it does, or when `stop()` is called. */
+export function watchMovedOn(from) {
+    let moved = false;
+    const onFocus = (event) => {
+        if (event.target === from)
+            return;
+        moved = true;
+        document.removeEventListener("focusin", onFocus);
+    };
+    document.addEventListener("focusin", onFocus);
+    return {
+        movedOn: () => moved,
+        stop: () => document.removeEventListener("focusin", onFocus),
+    };
+}
+/**
+ * Call from a button's click handler when that click removes the button
+ * (Dismiss, Done, Save): once the page has updated (after `after` settles,
+ * for an action that answers later), focus moves to the closest part of
+ * the page that is still there (its heading if it has one), else the main
+ * heading, rather than falling to the page. A customer who focused
+ * something else meanwhile is left there, and a late answer does nothing
+ * once the component the button belonged to (its `*-root`) has gone.
+ */
+export function refocusAfterRemoval(button, after) {
+    const from = asElement(button);
+    const ancestors = [];
+    for (let el = from?.parentElement; el; el = el.parentElement)
+        ancestors.push(el);
+    const owner = from?.closest('[data-slot$="-root"]');
+    const watch = watchMovedOn(from);
+    const settle = () => {
+        watch.stop();
+        if (watch.movedOn() || from?.isConnected)
+            return;
+        // A late answer finds the component that asked (its `*-root`) gone when
+        // the customer left the page meanwhile: what is on the page now is not
+        // this action's to focus. (A button removed at once may take its own
+        // root with it; that is the removal this helper is for.)
+        if (after && owner && !owner.isConnected)
+            return;
+        const kept = ancestors.find((el) => el.isConnected &&
+            el !== document.body &&
+            el !== document.documentElement);
+        const main = document.querySelector("main, [role='main']");
+        const heading = (scope) => scope?.querySelector("h1, h2, h3, h4, h5, h6");
+        landIfLost(heading(kept) ?? heading(main) ?? kept ?? main);
+    };
+    // React commits an update before the next task.
+    const later = () => void setTimeout(settle, 0);
+    if (after)
+        after.then(later, later);
+    else
+        later();
+}
+/**
+ * A ref that focuses its element when it appears, if focus was lost or is
+ * still on one of the controls (by `data-slot`) that opened it. For a panel
+ * a button opens in place, such as an editor (WCAG 2.4.3).
+ */
+export function focusOnArrival(openers) {
+    const selector = openers.map((slot) => `[data-slot="${slot}"]`).join(",");
+    return (node) => {
+        if (!node)
+            return;
+        const active = document.activeElement;
+        if (focusLost() || (selector && active?.matches(selector)))
+            land(node);
+    };
 }

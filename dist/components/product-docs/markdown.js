@@ -35,7 +35,7 @@ import { FsErrorBoundary } from "../error-boundary.js";
 import { toPublicMessage } from "../../errors/index.js";
 import { useDocsNav } from "./navigation.js";
 import { codeRailSections, extractMdxSegments, slugifyHeading, stripMdxJsxComments, } from "./product-docs-mdx.js";
-import { BusinessDocsCodeCard, COPY_FAILED_LABEL, CopyFeedbackIcon, useCopyFeedback, } from "./product-docs-shell.js";
+import { BusinessDocsCodeCard, COPY_FAILED_LABEL, CopyFeedbackIcon, CopyStatus, useCopyFeedback, } from "./product-docs-shell.js";
 import { isLangBlockVisible, useDocsLanguage } from "../docs-chrome/index.js";
 import { DocsHighlightedCode } from "../docs-chrome/highlighted-code.js";
 import { fenceLanguageWord } from "../docs-chrome/code-language.js";
@@ -145,10 +145,10 @@ function plainFenceCode(children) {
 /** Fenced ``` code block — monospace card with a copy affordance, its code
  *  highlighted for the language its info string names. */
 function FencedCodeBlock({ children }) {
-    const { state, copy } = useCopyFeedback();
+    const { state, attempt, copy } = useCopyFeedback();
     const code = reactNodeToText(children).replace(/\n$/, "");
     const fenceCode = plainFenceCode(children);
-    return (_jsxs("div", { className: "fs-docs-fence", children: [_jsx("button", { type: "button", className: "fs-docs-fence-copy", "data-copied": state === "copied" || undefined, "data-copy-failed": state === "failed" || undefined, "aria-label": state === "failed" ? COPY_FAILED_LABEL : "Copy code", title: state === "failed" ? COPY_FAILED_LABEL : undefined, onClick: () => void copy(code), children: _jsx(CopyFeedbackIcon, { state: state }) }), _jsx("pre", { children: fenceCode ? (_jsx(DocsHighlightedCode, { code: reactNodeToText(fenceCode.props.children), language: fenceLanguageWord(fenceCode.props.className), ...(fenceCode.props.className
+    return (_jsxs("div", { className: "fs-docs-fence", children: [_jsx("button", { type: "button", className: "fs-docs-fence-copy", "data-copied": state === "copied" || undefined, "data-copy-failed": state === "failed" || undefined, "aria-label": state === "failed" ? COPY_FAILED_LABEL : "Copy code", title: state === "failed" ? COPY_FAILED_LABEL : undefined, onClick: () => void copy(code), children: _jsx(CopyFeedbackIcon, { state: state }) }), _jsx(CopyStatus, { state: state, attempt: attempt, copied: "Code copied" }), _jsx("pre", { children: fenceCode ? (_jsx(DocsHighlightedCode, { code: reactNodeToText(fenceCode.props.children), language: fenceLanguageWord(fenceCode.props.className), ...(fenceCode.props.className
                         ? { className: fenceCode.props.className }
                         : {}) })) : (children) })] }));
 }

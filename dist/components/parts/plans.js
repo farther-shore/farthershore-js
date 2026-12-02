@@ -53,6 +53,7 @@ import { PermissionGate } from "../permission-gate.js";
 import { SafeBoundary } from "../safe.js";
 import { FsSkeleton, FsSkeletonGroup } from "../skeleton.js";
 import { createPartFamily, } from "./part.js";
+import { LoadingText } from "../loading-text.js";
 const family = createPartFamily({
     displayName: "Plans",
     definition: plansParts,
@@ -210,10 +211,9 @@ const Loading = part("loading", {
         ? {
             props: {
                 role: "status",
-                "aria-busy": "true",
                 "aria-label": copy.loading,
             },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "block" }), _jsx(FsSkeleton, { variant: "block" }), _jsx(FsSkeleton, { variant: "block" })] })),
+            children: (_jsxs(_Fragment, { children: [_jsx(LoadingText, { children: copy.loading }), props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "block" }), _jsx(FsSkeleton, { variant: "block" }), _jsx(FsSkeleton, { variant: "block" })] }))] })),
         }
         : null,
 });
@@ -602,23 +602,28 @@ const CheckoutElement = part("checkout-button", {
             state: { disabled, pending, featured: offer.featured },
             className: offer.featured ? "fs-btn--cta" : "fs-btn--outline",
             props: {
-                disabled,
-                onClick: () => void actions
-                    .checkout({
-                    planId: offer.id,
-                    successUrl: props.successUrl,
-                    cancelUrl: props.cancelUrl,
-                    afterActivation: props.onActivated ? "stay" : undefined,
-                })
-                    .then((result) => {
-                    if (!result.ok)
-                        return;
-                    const outcome = flow.getSnapshot().outcome;
-                    if (outcome?.kind === "activated")
-                        props.onActivated?.(offer.plan);
-                    if (outcome?.kind === "scheduled")
-                        props.onScheduled?.(offer.plan, outcome.effectiveAt ?? null);
-                }),
+                // The pending button keeps focus (WCAG 2.4.3); the flow is busy, so
+                // a second press does nothing.
+                disabled: disabled && !pending,
+                "aria-disabled": pending || undefined,
+                onClick: pending
+                    ? undefined
+                    : () => void actions
+                        .checkout({
+                        planId: offer.id,
+                        successUrl: props.successUrl,
+                        cancelUrl: props.cancelUrl,
+                        afterActivation: props.onActivated ? "stay" : undefined,
+                    })
+                        .then((result) => {
+                        if (!result.ok)
+                            return;
+                        const outcome = flow.getSnapshot().outcome;
+                        if (outcome?.kind === "activated")
+                            props.onActivated?.(offer.plan);
+                        if (outcome?.kind === "scheduled")
+                            props.onScheduled?.(offer.plan, outcome.effectiveAt ?? null);
+                    }),
             },
             children: props.children ??
                 (pending
@@ -655,16 +660,21 @@ const ChangeElement = part("change-button", {
         return {
             state: { disabled, pending, direction: offer.change.direction },
             props: {
-                disabled,
-                onClick: () => void actions.changePlan({ planId: offer.id }).then((result) => {
-                    if (!result.ok)
-                        return;
-                    const outcome = flow.getSnapshot().outcome;
-                    if (outcome?.kind === "changed")
-                        props.onChanged?.(offer.plan);
-                    if (outcome?.kind === "scheduled")
-                        props.onScheduled?.(offer.plan, outcome.effectiveAt ?? null);
-                }),
+                // The pending button keeps focus (WCAG 2.4.3); the flow is busy, so
+                // a second press does nothing.
+                disabled: disabled && !pending,
+                "aria-disabled": pending || undefined,
+                onClick: pending
+                    ? undefined
+                    : () => void actions.changePlan({ planId: offer.id }).then((result) => {
+                        if (!result.ok)
+                            return;
+                        const outcome = flow.getSnapshot().outcome;
+                        if (outcome?.kind === "changed")
+                            props.onChanged?.(offer.plan);
+                        if (outcome?.kind === "scheduled")
+                            props.onScheduled?.(offer.plan, outcome.effectiveAt ?? null);
+                    }),
             },
             children: props.children ??
                 (pending
@@ -728,30 +738,35 @@ const StartElement = part("start-button", {
             state: { disabled, pending, inert },
             className: inert ? "app-cta--inert" : undefined,
             props: {
-                disabled,
-                onClick: () => void actions
-                    .startOnboarding({
-                    planId: offer.id,
-                    organizationId: props.organizationId ?? undefined,
-                    successUrl: props.successUrl,
-                    cancelUrl: props.cancelUrl,
-                })
-                    .then((result) => {
-                    const snapshot = flow.getSnapshot();
-                    if (result.ok) {
-                        if (snapshot.outcome?.kind === "scheduled") {
-                            props.onScheduled?.(snapshot.outcome.effectiveAt ?? null);
-                            return;
+                // The pending button keeps focus (WCAG 2.4.3); the flow is busy, so
+                // a second press does nothing.
+                disabled: disabled && !pending,
+                "aria-disabled": pending || undefined,
+                onClick: pending
+                    ? undefined
+                    : () => void actions
+                        .startOnboarding({
+                        planId: offer.id,
+                        organizationId: props.organizationId ?? undefined,
+                        successUrl: props.successUrl,
+                        cancelUrl: props.cancelUrl,
+                    })
+                        .then((result) => {
+                        const snapshot = flow.getSnapshot();
+                        if (result.ok) {
+                            if (snapshot.outcome?.kind === "scheduled") {
+                                props.onScheduled?.(snapshot.outcome.effectiveAt ?? null);
+                                return;
+                            }
+                            if (snapshot.outcome?.kind !== "activated")
+                                return;
+                            props.onAutoApiKey?.(snapshot.outcome.autoApiKey);
+                            props.onActivated?.();
                         }
-                        if (snapshot.outcome?.kind !== "activated")
-                            return;
-                        props.onAutoApiKey?.(snapshot.outcome.autoApiKey);
-                        props.onActivated?.();
-                    }
-                    else if (result.error.code === "start_failed") {
-                        props.onError?.(result.error.message, snapshot.failure);
-                    }
-                }),
+                        else if (result.error.code === "start_failed") {
+                            props.onError?.(result.error.message, snapshot.failure);
+                        }
+                    }),
             },
             children: pending ? (_jsxs("span", { className: "app-pending", children: [_jsx(Spinner, {}), offer.neverCharges ? copy.startActivating : copy.startRedirecting] })) : ((props.children ??
                 (offer.neverCharges

@@ -22,12 +22,12 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 // and never branches. `<FsRoleEditor>` is exactly such an arrangement. The
 // Owner role never offers an edit or a delete. HEADLESS: stable `.fs-*`
 // classes, `data-slot` and `data-*` state, no CSS.
-import { createContext, forwardRef, Fragment, useContext, } from "react";
+import { createContext, forwardRef, Fragment, useCallback, useContext, useId, useLayoutEffect, useMemo, useState, } from "react";
 import { FartherShoreConfigError } from "../../errors/index.js";
 import { accessControlParts, } from "../../flows/access-control.js";
 import { useAccessControlFlow, } from "../../react/use-access-control-flow.js";
 import { SafeBoundary } from "../safe.js";
-import { useConfirmFocus, useConfirmFocusContext } from "./confirm-focus.js";
+import { focusOnArrival, pendingButtonProps, refocusAfterRemoval, useConfirmFocus, useConfirmFocusContext, } from "./confirm-focus.js";
 import { createPartFamily } from "./part.js";
 const family = createPartFamily({ displayName: "AccessControl", definition: accessControlParts });
 const { part } = family;
@@ -40,6 +40,11 @@ const ready = (ac) => ac.status !== "closed" &&
 const busy = (ac) => ac.pending !== null;
 const errorText = (ac, code, message) => ac.copy.errors[code] ?? message;
 /* ── Root ──────────────────────────────────────────────────────── */
+/** One id per Root, shared by SaveHint and what it describes, so two editors
+ *  on a page never describe each other's Save. The hint is an optional part:
+ *  `id` is set only while a SaveHint is mounted, so nothing points at a hint
+ *  an arrangement left out. */
+const SaveHintId = createContext({ own: "fs-rbac-save-hint", id: undefined, mounted: () => { } });
 const RootElement = part("root", {
     tag: "section",
     displayName: "Root",
@@ -59,11 +64,15 @@ const RootElement = part("root", {
 });
 const RootInner = forwardRef(function RootInner({ flow, copy, canManage, onRolesChanged, ...rest }, ref) {
     const ac = useAccessControlFlow({ flow, copy, canManage, onRolesChanged });
+    const hintId = `${useId()}-save-hint`;
+    const [hints, setHints] = useState(0);
+    const mounted = useCallback((on) => setHints((n) => n + (on ? 1 : -1)), []);
+    const saveHint = useMemo(() => ({ own: hintId, id: hints > 0 ? hintId : undefined, mounted }), [hints, hintId, mounted]);
     const withFocus = useConfirmFocus({
         busy: busy(ac) || ac.loading,
         failed: ac.errors.action !== null,
     });
-    return (_jsx(family.Provider, { value: ac, children: withFocus(_jsx(RootElement, { ref: ref, ...rest })) }));
+    return (_jsx(family.Provider, { value: ac, children: _jsx(SaveHintId.Provider, { value: saveHint, children: withFocus(_jsx(RootElement, { ref: ref, ...rest })) }) }));
 });
 /**
  * The top of an `AccessControl` arrangement. It runs the roles flow (or
@@ -84,6 +93,8 @@ const LoadError = part("load-error", {
     use: (ac, props) => ac.status === "error"
         ? {
             state: { code: ac.error?.code ?? "load_failed" },
+            // A failed load is announced (WCAG 4.1.3).
+            props: { role: "alert" },
             // Always the editor's own words: a failed read says nothing about
             // why.
             children: props.children ?? errorText(ac, "load_failed", ac.copy.loadError),
@@ -420,6 +431,11 @@ const DeleteRoleCancelButton = part("delete-role-cancel-button", {
 /* ── The role editor ───────────────────────────────────────────── */
 /** The open draft, when the editor applies. */
 const openDraft = (ac) => (ready(ac) && ac.can.saveRole ? ac.draft : null);
+/** Opening the editor moves focus to its title (WCAG 2.4.3). */
+const landOnEditor = focusOnArrival([
+    "access-control-new-role-button",
+    "access-control-edit-role-button",
+]);
 const EditorTitle = part("editor-title", {
     tag: "h4",
     displayName: "EditorTitle",
@@ -427,6 +443,7 @@ const EditorTitle = part("editor-title", {
     use: (ac, props) => {
         const draft = openDraft(ac);
         return (draft && {
+            ref: landOnEditor,
             children: props.children ??
                 (draft.mode === "create"
                     ? ac.copy.newRoleTitle
@@ -439,12 +456,14 @@ const RoleKeyField = part("role-key-field", {
     displayName: "RoleKeyField",
     className: "fs-rbac__field",
     use: (ac, props) => {
+        const hintId = useContext(SaveHintId).id;
         const draft = openDraft(ac);
         // A role's key is chosen once, when it is created.
         if (!draft || draft.mode !== "create")
             return null;
+        const problem = draft.problem === "role_key";
         return {
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx("label", { className: "fs-label", htmlFor: "fs-rbac-rolekey", children: ac.copy.roleKey }), _jsx("input", { id: "fs-rbac-rolekey", className: "fs-input", placeholder: ac.copy.roleKeyPlaceholder, value: draft.roleKey, onChange: (event) => void ac.actions.updateDraft({ roleKey: event.target.value }) }), _jsx("p", { className: "fs-muted", children: ac.copy.roleKeyHint })] })),
+            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx("label", { className: "fs-label", htmlFor: "fs-rbac-rolekey", children: ac.copy.roleKey }), _jsx("input", { id: "fs-rbac-rolekey", className: "fs-input", placeholder: ac.copy.roleKeyPlaceholder, value: draft.roleKey, "aria-describedby": problem ? hintId : undefined, "aria-invalid": problem && draft.roleKey !== "" ? true : undefined, onChange: (event) => void ac.actions.updateDraft({ roleKey: event.target.value }) }), _jsx("p", { className: "fs-muted", children: ac.copy.roleKeyHint })] })),
         };
     },
 });
@@ -453,13 +472,15 @@ const RoleNameField = part("role-name-field", {
     displayName: "RoleNameField",
     className: "fs-rbac__field",
     use: (ac, props) => {
+        const hintId = useContext(SaveHintId).id;
         const draft = openDraft(ac);
         if (!draft)
             return null;
+        const problem = draft.problem === "name";
         return {
             // An account role keeps its name.
             state: { disabled: draft.account },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx("label", { className: "fs-label", htmlFor: "fs-rbac-name", children: ac.copy.roleName }), _jsx("input", { id: "fs-rbac-name", className: "fs-input", placeholder: ac.copy.roleNamePlaceholder, value: draft.name, disabled: draft.account, onChange: (event) => void ac.actions.updateDraft({ name: event.target.value }) }), draft.account && (_jsx("p", { className: "fs-muted", children: ac.copy.accountRoleNameHint }))] })),
+            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx("label", { className: "fs-label", htmlFor: "fs-rbac-name", children: ac.copy.roleName }), _jsx("input", { id: "fs-rbac-name", className: "fs-input", placeholder: ac.copy.roleNamePlaceholder, value: draft.name, disabled: draft.account, "aria-describedby": problem ? hintId : undefined, "aria-invalid": problem && draft.mode === "edit" ? true : undefined, onChange: (event) => void ac.actions.updateDraft({ name: event.target.value }) }), draft.account && (_jsx("p", { className: "fs-muted", children: ac.copy.accountRoleNameHint }))] })),
         };
     },
 });
@@ -516,16 +537,23 @@ const SaveButton = part("save-button", {
     displayName: "SaveButton",
     className: "fs-btn fs-btn--cta fs-btn--sm",
     use: (ac, props) => {
+        const hintId = useContext(SaveHintId).id;
         const draft = openDraft(ac);
         if (!draft)
             return null;
         const disabled = busy(ac) || !draft.valid;
+        const pending = ac.pending?.action === "saveRole";
         return {
-            state: { disabled, pending: ac.pending?.action === "saveRole" },
+            state: { disabled, pending },
             props: {
                 type: "button",
-                disabled,
-                onClick: () => void ac.actions.saveRole(),
+                // Say why Save is unavailable instead of leaving a silent disabled
+                // button (WCAG 3.3.1).
+                "aria-describedby": draft.problem ? hintId : undefined,
+                ...pendingButtonProps(pending, disabled, (event) => {
+                    // A saved role closes the editor: focus goes to what remains.
+                    refocusAfterRemoval(event.currentTarget, ac.actions.saveRole());
+                }),
             },
             children: props.children ??
                 (busy(ac)
@@ -533,6 +561,31 @@ const SaveButton = part("save-button", {
                     : draft.mode === "create"
                         ? ac.copy.createRole
                         : ac.copy.saveChanges),
+        };
+    },
+});
+const SaveHint = part("save-hint", {
+    tag: "p",
+    displayName: "SaveHint",
+    className: "fs-muted fs-rbac__savehint",
+    use: (ac, props) => {
+        const hint = useContext(SaveHintId);
+        const { mounted } = hint;
+        useLayoutEffect(() => {
+            mounted(true);
+            return () => mounted(false);
+        }, [mounted]);
+        const draft = openDraft(ac);
+        if (!draft)
+            return null;
+        // On the page for as long as the editor is open, so each new problem is
+        // a change to a live region and is spoken (WCAG 4.1.3).
+        return {
+            state: { problem: draft.problem },
+            props: { id: hint.own, role: "status" },
+            children: draft.problem
+                ? (props.children ?? ac.copy.draftProblems[draft.problem])
+                : null,
         };
     },
 });
@@ -549,7 +602,10 @@ const CancelEditButton = part("cancel-edit-button", {
             props: {
                 type: "button",
                 disabled,
-                onClick: () => void ac.actions.cancelEdit(),
+                onClick: (event) => {
+                    refocusAfterRemoval(event.currentTarget);
+                    void ac.actions.cancelEdit();
+                },
             },
             children: props.children ?? ac.copy.cancel,
         };
@@ -565,7 +621,7 @@ const Editor = part("editor", {
             return null;
         return {
             state: { mode: draft.mode, kind: draft.account ? "account" : "custom" },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(EditorTitle, {}), _jsxs("div", { className: "fs-card__actions", children: [_jsx(RoleKeyField, {}), _jsx(RoleNameField, {})] }), _jsx(FullAccess, {}), _jsx(AccountPermissions, {}), ac.data.catalog.map((entry) => (_jsx(PermissionGroup, { subject: entry.subject }, entry.subject))), _jsxs("div", { className: "fs-card__actions", children: [_jsx(SaveButton, {}), _jsx(CancelEditButton, {})] })] })),
+            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(EditorTitle, {}), _jsxs("div", { className: "fs-card__actions", children: [_jsx(RoleKeyField, {}), _jsx(RoleNameField, {})] }), _jsx(FullAccess, {}), _jsx(AccountPermissions, {}), ac.data.catalog.map((entry) => (_jsx(PermissionGroup, { subject: entry.subject }, entry.subject))), _jsxs("div", { className: "fs-card__actions", children: [_jsx(SaveButton, {}), _jsx(CancelEditButton, {})] }), _jsx(SaveHint, {})] })),
         };
     },
 });
@@ -635,5 +691,6 @@ export const AccessControl = {
     AccountPermissions,
     PermissionGroup,
     SaveButton,
+    SaveHint,
     CancelEditButton,
 };

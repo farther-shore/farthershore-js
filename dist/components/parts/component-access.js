@@ -75,6 +75,8 @@ const LoadError = part("load-error", {
     use: ({ status, error, copy }, props) => status === "error" && error
         ? {
             state: { code: error.code },
+            // A failed load is announced (WCAG 4.1.3).
+            props: { role: "alert" },
             children: props.children ?? errorText(copy, error),
         }
         : null,

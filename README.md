@@ -3,7 +3,7 @@
 The **Farther Shore Frontend SDK** — the browser + React integration layer for
 your product's subscriber portal.
 
-> **Status: `0.53.0` (pre-1.0).** Pin the version you build against and read
+> **Status: `0.54.0` (pre-1.0).** Pin the version you build against and read
 > [`CHANGELOG.md`](./CHANGELOG.md) before upgrading.
 
 ```bash

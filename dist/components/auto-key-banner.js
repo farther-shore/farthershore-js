@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import { peekAutoApiKey, clearAutoApiKey } from "../auto-key.js";
 import { useFartherShore } from "../react/provider.js";
 import { cx } from "./_internal.js";
+import { refocusAfterRemoval } from "./parts/confirm-focus.js";
 /**
  * Shows the API key that was created automatically when a customer activated
  * a free plan, exactly once. It renders nothing when there is no new key, so
@@ -63,7 +64,8 @@ export function AutoKeyBanner({ className, title = "Your API key", } = {}) {
         : null;
     if (!secret)
         return null;
-    return (_jsxs("div", { className: cx("fs-secret", className), role: "status", "aria-live": "polite", children: [_jsxs("div", { className: "fs-secret__label", children: [title, " \u2014 copy it now, it is shown only once."] }), _jsx("code", { className: "fs-secret__value", children: secret }), _jsx("button", { type: "button", className: "fs-linkbtn fs-secret__dismiss", onClick: () => {
+    return (_jsxs("div", { className: cx("fs-secret", className), role: "status", "aria-live": "polite", children: [_jsxs("div", { className: "fs-secret__label", children: [title, " \u2014 copy it now, it is shown only once."] }), _jsx("code", { className: "fs-secret__value", children: secret }), _jsx("button", { type: "button", className: "fs-linkbtn fs-secret__dismiss", onClick: (event) => {
+                    refocusAfterRemoval(event.currentTarget);
                     clearAutoApiKey(context); // consume: shown once, never re-shown.
                     setReveal(null);
                 }, children: "Dismiss" })] }));

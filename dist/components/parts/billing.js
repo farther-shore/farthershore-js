@@ -29,6 +29,7 @@ import { SafeBoundary } from "../safe.js";
 import { FsSkeleton } from "../skeleton.js";
 import { useBillingSummaryFlow, } from "../use-billing-summary-flow.js";
 import { createPartFamily } from "./part.js";
+import { LoadingText } from "../loading-text.js";
 const family = createPartFamily({ displayName: "Billing", definition: billingSummaryParts });
 const { part } = family;
 // Tone → `fs-tag--*` modifier. Keeps the pure chip helper (label + tone) free
@@ -98,10 +99,9 @@ const Loading = part("loading", {
         ? {
             props: {
                 role: "status",
-                "aria-busy": "true",
                 "aria-label": billing.copy.loading,
             },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] })),
+            children: (_jsxs(_Fragment, { children: [_jsx(LoadingText, { children: billing.copy.loading }), props.children ?? (_jsxs(_Fragment, { children: [_jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" }), _jsx(FsSkeleton, { variant: "line" })] }))] })),
         }
         : null,
 });

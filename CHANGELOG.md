@@ -5,6 +5,14 @@ This project adheres to Semantic Versioning (pre-1.0: minors may break).
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-01
+
+- Loading sections are no longer marked busy while they load, so their loading text is announced; the team roster included.
+- A late answer (a save, removal or reload that finishes after the customer moved on) never moves focus away from where the customer now is, and checks its component is still mounted first. A confirmed removal leaves a customer who moved on where they are.
+- Role editor: the role key's hint and error name every rule the key must meet; a draft's problem is identified on its field and announced; an editor arranged without `SaveHint` no longer describes a hint that is not there.
+- A disabled `PermissionGate` is inert, with its reason outside the disabled content. `ResourcesPanel` without its provider throws a typed configuration error.
+- Range and decision filters are toggle buttons with a pressed state; the team load error alert sits inside its cell.
+
 ## [0.53.0] - 2026-12-01
 
 - Keyboard focus survives every inline confirm step (WCAG 2.4.3). Revoke and Rotate on keys and service accounts, Remove on members and usage limits, and Delete on roles now put focus on the confirm question when it opens, back on the button that opened it on Cancel, and on the row (or the next row, or the list's heading once the row is gone) when the action is done. An action that succeeded is announced in a polite status region beside the panel (one that failed, or that ended because access was withdrawn or the organization changed, is not): a `<span class="fs-sr-only" role="status" data-fs-confirm-status>` your stylesheet hides visually through `fs-sr-only`. A rotate lands on the new secret's Copy button, so the secret itself is not read aloud. New copy strings: `keyRevoked`, `keyRotated`, `serviceAccountRevoked`, `serviceAccountRotated` (API keys), `memberRemoved` (member roles), `roleDeleted` (access control) and `limitRemoved` (usage limits).

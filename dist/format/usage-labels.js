@@ -7,7 +7,7 @@
 // is a natural-language concern — a copy change here should never touch quota
 // or price derivation.
 //
-// Defects this fixes (stage, Pagewise portal, 2026-09-14): usage rows titled
+// Defects this fixes (stage, subscriber portal, 2026-09-14): usage rows titled
 // with the RAW measure keys `ocr_pages` and `pages`, sitting as peers of the
 // meter rows.
 /** Acronyms that stay upper-case when a key is humanized. Superset of the

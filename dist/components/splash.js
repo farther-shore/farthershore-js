@@ -13,6 +13,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // All styling — including the canvas color — comes from the host's
 // stylesheet via the .fs-boot-splash* class hooks.
 import { useState } from "react";
+import { LoadingText } from "./loading-text.js";
 function readSplashContext() {
     if (typeof document === "undefined") {
         return { iconUrl: null, name: null };
@@ -54,5 +55,5 @@ function readSplashContext() {
  */
 export function FsSplash() {
     const [{ iconUrl, name }] = useState(readSplashContext);
-    return (_jsx("div", { className: "fs-boot-splash", role: "status", "aria-label": "Loading", children: _jsxs("div", { className: "fs-boot-splash__pulse", children: [iconUrl ? (_jsx("img", { className: "fs-boot-splash__mark", src: iconUrl, alt: "" })) : name ? (_jsx("div", { className: "fs-boot-splash__monogram", "aria-hidden": true, children: Array.from(name.trim())[0]?.toUpperCase() ?? "" })) : (_jsx("div", { className: "fs-boot-splash__dot", "aria-hidden": true })), name ? _jsx("div", { className: "fs-boot-splash__name", children: name }) : null] }) }));
+    return (_jsxs("div", { className: "fs-boot-splash", role: "status", "aria-label": "Loading", children: [_jsx(LoadingText, { children: "Loading" }), _jsxs("div", { className: "fs-boot-splash__pulse", children: [iconUrl ? (_jsx("img", { className: "fs-boot-splash__mark", src: iconUrl, alt: "" })) : name ? (_jsx("div", { className: "fs-boot-splash__monogram", "aria-hidden": true, children: Array.from(name.trim())[0]?.toUpperCase() ?? "" })) : (_jsx("div", { className: "fs-boot-splash__dot", "aria-hidden": true })), name ? _jsx("div", { className: "fs-boot-splash__name", children: name }) : null] })] }));
 }
