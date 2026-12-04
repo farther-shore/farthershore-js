@@ -5,6 +5,12 @@ This project adheres to Semantic Versioning (pre-1.0: minors may break).
 
 ## [Unreleased]
 
+## [0.54.1] - 2026-12-04
+
+### Fixed
+
+- A malformed permission token now means nothing: a requirement such as `a:` (empty verb), `*:read` (starred subject) or the empty string is denied, and a malformed or non-string grant satisfies nothing. The same rule now holds in every SDK.
+
 ## [0.54.0] - 2026-12-01
 
 - Loading sections are no longer marked busy while they load, so their loading text is announced; the team roster included.

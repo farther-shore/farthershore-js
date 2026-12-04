@@ -10,7 +10,7 @@
  * @returns `true` when `permission` is a well-formed permission string.
  * @category Access
  */
-export declare function isValidPermissionRequirement(permission: string | null | undefined): permission is string;
+export declare function isValidPermissionRequirement(permission: unknown): permission is string;
 /**
  * Checks whether a set of granted permissions satisfies a required one. Use it
  * to hide UI the user cannot act on; the gateway still enforces permissions on

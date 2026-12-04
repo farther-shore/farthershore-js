@@ -35,8 +35,7 @@ export function isValidPermissionRequirement(permission) {
         return false;
     }
     const subject = permission.slice(0, separator);
-    const verb = permission.slice(separator + 1);
-    return subject.length > 0 && verb.length > 0;
+    return subject !== "*";
 }
 /**
  * Checks whether a set of granted permissions satisfies a required one. Use it
@@ -55,6 +54,8 @@ export function isValidPermissionRequirement(permission) {
  * @category Access
  */
 export function permissionSatisfies(required, granted) {
+    if (!isValidPermissionRequirement(required))
+        return false;
     if (granted.includes("*"))
         return true;
     if (granted.includes(required))
@@ -68,7 +69,8 @@ export function permissionSatisfies(required, granted) {
             return true;
         if (required.slice(idx + 1) === "*" && subject !== "*") {
             const prefix = `${subject}:`;
-            return granted.some((permission) => permission.startsWith(prefix));
+            return granted.some((permission) => isValidPermissionRequirement(permission) &&
+                permission.startsWith(prefix));
         }
     }
     return false;
