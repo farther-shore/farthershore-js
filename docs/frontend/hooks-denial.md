@@ -15,7 +15,7 @@ Read actual typed failures rather than predicting a successful request from UI s
 | [`useUpgrade()`](https://docs.farthershore.com/sdks/farthershore-js/use-upgrade.md)                                          | `UseUpgradeResult`: `loading` and `resolve(error)` for a suitable plan target.                                                       |
 | [`useLimitHandler()`](https://docs.farthershore.com/sdks/farthershore-js/use-limit-handler.md)                               | `{ report(error: LimitExceededError): void }`; no-op without an ancestor `FsLimitBoundary`.                                          |
 
-`useUpgrade.resolve` only offers applicable quota/spend plan remedies. Permission denial is an administrator/access issue. Rate/concurrency/adaptive limits usually need bounded wait, reduced work or queueing; capacity can require releasing an object. A plan upgrade is not a universal fix. Managed `LimitNotice`, `UpgradePrompt` and `FsLimitBoundary` provide presentation alternatives.
+`useUpgrade().resolve` only offers applicable quota/spend plan remedies. Permission denial is an administrator/access issue. Rate/concurrency/adaptive limits usually need bounded wait, reduced work or queueing; capacity can require releasing an object. A plan upgrade is not a universal fix. Managed `LimitNotice`, `UpgradePrompt` and `FsLimitBoundary` provide presentation alternatives.
 
 ## Observations expire
 
@@ -23,7 +23,7 @@ Rate budgets update after gateway responses, not continuously. A reset in the pa
 
 ## Bounded retries
 
-`retryWhileThrottled` is a root export for safe reactive retry. Supply explicit finite `maxAttempts` and `maxDelayMs` appropriate to the action; it honors typed retry semantics. This helper exposes no signal/deadline option; cancellation must be enforced by the operation itself and does not interrupt its internal sleep. Never retry arbitrary writes or permission/quota failures merely because a request failed. Preserve a final visible failure after the bounded attempt, and offer a manual action only when repeating is safe. The [near-limit recipe](https://docs.farthershore.com/cookbook/custom-limit-banner.md) combines advisory state with an actual caught denial.
+`retryWhileThrottled` is exported from the package root (`@farthershore/farthershore-js`) for safe reactive retry. Supply explicit finite `maxAttempts` and `maxDelayMs` appropriate to the action; it honors typed retry semantics. This helper exposes no signal/deadline option; cancellation must be enforced by the operation itself and does not interrupt its internal sleep. Never retry arbitrary writes or permission/quota failures merely because a request failed. Preserve a final visible failure after the bounded attempt, and offer a manual action only when repeating is safe. The [near-limit recipe](https://docs.farthershore.com/cookbook/custom-limit-banner.md) combines advisory state with an actual caught denial.
 
 ## Complete headless and Tailwind variants
 

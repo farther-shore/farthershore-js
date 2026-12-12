@@ -18,9 +18,9 @@ Import these hooks from `/react`; use the [component policy](./hooks-permissions
 
 ## Choose an offer
 
-Use `/me.availablePlans` for subscriber eligibility and `currentPlan`/pinned compiled identity for enrollment. `usePlans` is the catalog, not proof a customer can choose every plan. Send `compiledPlanId: plan.id`, never the display name or plan key. For explicit price consent, read `fs.plans.getPlanOffers()` and pass that offer's `offerFingerprint`. A stale price fails with `FartherShorePlanOfferChangedError`; refetch and re-present the new price rather than silently accepting it.
+Use `useMe().data.availablePlans` (from `/me`) for subscriber eligibility and `currentPlan`/pinned compiled identity for enrollment. `usePlans` is the catalog, not proof a customer can choose every plan. Send `compiledPlanId: plan.id`, never the display name or plan key. For explicit price consent, read `fs.plans.getPlanOffers()` and pass that offer's `offerFingerprint`. A stale price fails with `FartherShorePlanOfferChangedError`; refetch and re-present the new price rather than silently accepting it.
 
-`subscribe()` returns `{ url? , subscriber?, checkoutAttemptId?, autoApiKey?, autoApiKeyError? }`: paid checkout uses **url**. `startOnboarding()` uses **checkoutUrl**; omitting its plan asks for the declared zero-price plan. Free inline activation can succeed while initial key creation fails; preserve that partial-success error. Keep any returned secret transient.
+`subscribe()` returns `{ url?, subscriber?, checkoutAttemptId?, autoApiKey?, autoApiKeyError? }`: paid checkout uses `url`. `startOnboarding()` uses `checkoutUrl`; omitting its plan asks for the declared zero-price plan. Free inline activation can succeed while initial key creation fails; preserve that partial-success error. Keep any returned secret transient.
 
 ## Follow the actual billing result
 
@@ -30,7 +30,7 @@ Billing mutations generally initiate a refetch without waiting for its commitmen
 
 ## Reconcile checkout return
 
-Mount `useReconcileAfterCheckout({ enabled })` on the intended return route. It calls the public bounded reconciliation helper and adds `retry`. The hook owns its AbortController and stops its attempt on cleanup or disable; a caller-provided signal is overwritten, so do not rely on external-signal cancellation through this hook. Render `reconciling` while waiting; `finished` means the bounded attempt ended, while `settled` says the expected subscription reached settlement. A finished unsettled result is not active enrollment. Show error/retry and preserve the return context. The managed root also handles readiness; the hook is useful for explicit return-page presentation.
+Mount `useReconcileAfterCheckout({ enabled })` on the intended return route. It calls the public bounded reconciliation helper and adds `retry`. The hook owns its `AbortController` and stops its attempt on cleanup or disable; a caller-provided signal is overwritten, so do not rely on external-signal cancellation through this hook. Render `reconciling` while waiting; `finished` means the bounded attempt ended, while `settled` says the expected subscription reached settlement. A finished unsettled result is not active enrollment. Show error/retry and preserve the return context. The managed root also handles readiness; the hook is useful for explicit return-page presentation.
 
 ## Exact, permission-aware amounts
 

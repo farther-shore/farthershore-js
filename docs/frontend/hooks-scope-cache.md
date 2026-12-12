@@ -57,7 +57,7 @@ export function Forecast() {
 }
 ```
 
-`useFetch` calls `fs.integration(id).fetch`, never an arbitrary upstream URL. The integration must be declared and its secret configured outside browser code. It reacts to integration/path/method and serialized headers/query/body; its current key omits organization and some options, and its dependencies do not subscribe to organization selection. For organization-sensitive integration data, use an explicit `useReadScope` + `useAsync` wrapper with the full identity and appropriate request-scoped behavior, or remount under a scope key. Do not use a mounting read hook to replay a unsafe-to-repeat write.
+`useFetch` calls `fs.integration(id).fetch`, never an arbitrary upstream URL. The integration must be declared and its secret configured outside browser code. It reacts to integration/path/method and serialized headers/query/body; its current key omits organization and some options, and its dependencies do not subscribe to organization selection. For organization-sensitive integration data, use an explicit `useReadScope` + `useAsync` wrapper with the full identity and appropriate request-scoped behavior, or remount under a scope key. Do not use a mounting read hook to replay an unsafe-to-repeat write.
 
 React effects do not run during SSR. Bootstrap configuration is read lazily, but each server request still needs an isolated client and cache; never share subscriber credentials across requests. Start interactive managed auth in the browser and keep initial pending output consistent.
 

@@ -35,7 +35,7 @@ Do not allow an in-flight mutation from organization A to populate a screen now 
 
 `useResourceCap` looks up the current billing plan key in the latest catalog, so it can differ from a grandfathered subscriber's pinned entitlement. Use `useResourceUsage` or `useResourceLimitUsage` for the authoritative current count/cap. A counted inventory cap is not a pricing rule.
 
-For backend object reads, [useReadScope and useAsync](./hooks-scope-cache.md) with all scope/argument dependencies. For third-party named integrations use `useFetch` with its documented scope limitations. Neither surface replaces backend tenancy filtering or authoritative permission checks.
+For backend object reads, use [`useReadScope` and `useAsync`](./hooks-scope-cache.md) with all scope/argument dependencies. For third-party named integrations use `useFetch` with its documented scope limitations. Neither surface replaces backend tenancy filtering or authoritative permission checks.
 
 ## Complete headless and Tailwind variants
 

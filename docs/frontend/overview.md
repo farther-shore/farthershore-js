@@ -86,8 +86,7 @@ Platform routing and authentication are intentionally not part of custom hosted
 frontend configuration; the platform supplies them.
 
 `FartherShoreRoot` mounts the client provider, bootstrap gate, managed auth,
-customer-readiness and legal gates, error boundary, and environment badge. A
-customer can reach application children without a plan.
+customer-readiness and legal gates, error boundary, and environment badge.
 
 Signed-in customers can browse the portal without a plan. The root no longer
 renders a plan picker. On first entry, Farther Shore starts the customer on the
@@ -200,4 +199,4 @@ Use [managed components](./components.md) for complete standard journeys, and [p
 
 Keep consumption next to the task and money/access controls discoverable in settings. Preserve component policy, action permissions, loading/error/empty states, exactness and opaque disclosure when replacing a managed surface. A failed usage read is never a zero bill; checkout return is never immediate activation proof. See [access-aware UI](./access-aware-ui.md) and [testing](./testing.md).
 
-The six [custom UI recipes](https://docs.farthershore.com/cookbook/custom-pricing-table.md) cover pricing, usage, team, keys, limit feedback and navigation with public imports. [Auth](./auth.md) and [Variables](./variables.md) describe the separate session and secret boundaries.
+The six [custom UI recipes](https://docs.farthershore.com/cookbook/custom-pricing-table.md) cover pricing, usage, team, keys, limit feedback and navigation with public imports. See [Defaults, parts and flow hooks](./parts-and-flows.md) for composing managed parts, [Style your customer app](./styling.md) for CSS theme tokens, and [Auth](./auth.md) and [Variables](./variables.md) for session and secret boundaries.

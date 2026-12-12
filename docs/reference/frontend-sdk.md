@@ -108,7 +108,7 @@ Six common root error classes are FartherShoreError, FartherShoreApiError, Limit
 
 [Test utilities](../frontend/testing.md) support mock reads and explicit failing writes, plus separate auth fixtures. Mock success proves rendering, not hosted auth, pricing, enforcement or live settlement. Verify real signed-in preview journeys and organization switches before release.
 
-A hosted publish requires managed sign-in and the SDK floor named by FRONTEND_SDK_TOO_OLD. SDK 0.40 uses `EnvironmentInfo.billingMode` and `canManageBilling`; legal capability uses a nonempty immutable document index rather than legalBaseUrl. Docs data loads index/reference first and page source lazily. Review changes and pin current public APIs before upgrading; independent package versions are not interchangeable.
+A hosted publish requires managed sign-in and the SDK floor named by `FRONTEND_SDK_TOO_OLD`. SDK 0.40+ uses `EnvironmentInfo.billingMode` and `canManageBilling`; legal capability uses a nonempty immutable document index rather than `legalBaseUrl`. Docs data loads index/reference first and page source lazily. Review changes and pin current public APIs before upgrading; independent package versions are not interchangeable.
 
 ## Optional analytics consent
 

@@ -46,7 +46,7 @@ The root requires `client` and `children`. It composes provider, bootstrap, mana
 
 `FartherShoreProvider` from `/react` accepts client or config at runtime and children, and automatically mounts `OrganizationProvider`. A bare provider has no managed auth/readiness/recovery. `FsBootGate` needs a provider above it and children; it only resolves boot data. Use that lower layer only when deliberately supplying the missing capabilities.
 
-Root options include `splash`, resolve/crash renderers, `envBadge`, `skipAppShell`, `skipAuth`, `skipBootGate` and local sign-in configuration. On hosted portals, managed auth remains mandatory: skipAuth and local auth overrides do not replace it. `splash` controls the shared pre-app pending view. Bypassing bootstrap means children can mount before resolution; `useBoot` then needs an explicitly supplied BootCtx.
+Root options include `splash`, `renderError`/`renderCrash` renderers, `envBadge`, `skipAppShell`, `skipAuth`, `skipBootGate` and local sign-in configuration. On hosted portals, managed auth remains mandatory: `skipAuth` and local auth overrides do not replace it. `splash` controls the shared pre-app pending view. Bypassing bootstrap means children can mount before resolution; `useBoot` then needs an explicitly supplied `BootCtx`.
 
 ## Self-fetching surfaces
 
@@ -59,7 +59,7 @@ These can mount with no explicit data props under the proper managed context. Th
 | Personal credentials           | `ApiKeysPanel`; pass `choosePlanHref` for no-plan recovery.                                  |
 | Team and account settings      | `TeamPanel`, `FsAccessControl`, `FsNotificationPreferences`, `AuditLogTable`, `OrgSwitcher`. |
 | Lifecycle                      | `FsSubscriberStatus`, `TrialBanner`, `CancelSubscription`.                                   |
-| Documentation                  | `BusinessDocs`, legal document components with their required document kind.                 |
+| Documentation                  | `BusinessDocs`, `LegalIndex`, and `LegalDocument` (with its required `kind` prop).           |
 
 Signed-in customers can enter without a plan. The root does not render a plan picker; it can auto-enroll the declared free plan when available. Mount a plan route intentionally and link `FsChoosePlanPrompt href` and key `choosePlanHref` to it. Paused customers need recovery, not an invented purchase action. A catalog or checkout response alone is not enrollment proof.
 
@@ -84,10 +84,12 @@ Managed component policy ids self-gate where specified. Presentation primitives 
 
 `UsageCard` is recent usage, not a settled invoice. A snapshot may be bounded and `exact: false`. Use server bill preview for money, format decimal-string nanos exactly, and preserve transparent/opaque disclosure. Never infer a charge by multiplying sampled usage or an allowance label.
 
-For an actual denied request use `LimitNotice` or applicable `UpgradePrompt`; permission denial is access guidance. For a supported refill call `useBilling().addFunds`, follow checkoutUrl and reconcile the return. Do not expose funding on unsupported models.
-
-[React hooks](./react-hooks.md) support fully custom sections; [testing](./testing.md) covers errors, permissions, scope changes and disclosure.
+For an actual denied request use `LimitNotice` or applicable `UpgradePrompt`; permission denial is access guidance. For a supported refill call `useBilling().addFunds`, follow `checkoutUrl` and reconcile the return. Do not expose funding on unsupported models.
 
 ## Initial prepaid purchase and later refill
 
-Initial prepaid plan purchase is handled by `PlansTable` or `FsOnboardingPlanRail` through `fs.plans.subscribe()` / `fs.plans.startOnboarding()`. A later refill is a subscriber-owned refill control calling `fs.billing.addFunds({ amountCents })`; it is not a builder CLI purchase. Follow its checkoutUrl, then confirm funding after return. Render it only for the supported funding model and applicable payment permission. See [prepaid credits](https://docs.farthershore.com/cookbook/prepaid-credits.md#add-the-subscriber-refill-control).
+Initial prepaid plan purchase is handled by `PlansTable` or `FsOnboardingPlanRail` through `fs.plans.subscribe()` / `fs.plans.startOnboarding()`. A later refill is a subscriber-owned refill control calling `fs.billing.addFunds({ amountCents })`; it is not a builder CLI purchase. Follow its `checkoutUrl`, then confirm funding after return. Render it only for the supported funding model and applicable payment permission. See [prepaid credits](https://docs.farthershore.com/cookbook/prepaid-credits.md#add-the-subscriber-refill-control).
+
+## Next steps
+
+[React hooks](./react-hooks.md) support fully custom sections; [testing](./testing.md) covers errors, permissions, scope changes and disclosure.

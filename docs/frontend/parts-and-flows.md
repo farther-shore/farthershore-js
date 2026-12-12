@@ -190,7 +190,7 @@ The organization switcher's class hooks are `fs-org-switch*` (renamed from `app-
 
 ## What your customer app must include
 
-A customer app has to give your customers every piece your business needs. Two ideas decide which pieces those are:
+A customer app has to give your customers every piece your business needs. Five rules decide which pieces those are:
 
 - **What you sell decides what must be reachable.** A product that meters usage shows the customer's usage. A paid plan shows the plan the customer is on, a way to reach invoices and the payment method, and a way to cancel. A product customers call with API keys shows their keys. Because customers sign in, the app also lets them download their data, delete it, and choose which emails they get.
 - **Anything a customer can create, they can see and remove.** A control that creates an API key comes with the key list, and a key list comes with revoke. The same holds for service accounts, team invitations, team members, roles and usage limits.

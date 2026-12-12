@@ -4,7 +4,7 @@ Canonical URL: https://docs.farthershore.com/frontend/styling
 
 > Make the customer app look like your product: theme tokens, the stable class and data-slot hooks, and what is safe to change.
 
-The managed components in `@farthershore/farthershore-js` are headless: they render markup with stable class names and `data-*` attributes and ship no CSS. Every pixel of your customer app is plain CSS in `frontend/src/styles/`, and all of it is yours to change.
+The managed components in `@farthershore/farthershore-js` are headless: they render markup with stable class names and `data-*` attributes and ship no CSS. Every pixel of your customer app is plain CSS in `frontend/src/styles/` (plus `frontend/src/shell/shell.css`), and all of it is yours to change.
 
 ## Keep the standard app, or make it yours
 
@@ -17,12 +17,12 @@ Your product's name, logo and icon are not repository files. Set them with `fart
 
 ## Where the styles live
 
-| File                                          | What it holds                                                                                            |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `components.css`                              | Styles for the managed components (the `.fs-*` classes) and the theme tokens.                            |
-| `docs.css`                                    | Styles for the docs and legal pages (the `.fs-docs-*` classes).                                          |
-| `tokens.css`                                  | The standard app's look, loaded after `components.css` so its values win. Change tokens here to retheme. |
-| `public.css`, `authed.css`, `shell/shell.css` | Page and layout styles for the standard app's own pages. They are not part of the component contract.    |
+| File                                             | What it holds                                                                                                                                      |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `components.css`                                 | Styles for the managed components (the `.fs-*` classes) and the theme tokens.                                                                      |
+| `docs.css`                                       | Styles for the docs and legal pages (the `.fs-docs-*` classes).                                                                                    |
+| `tokens.css`                                     | The standard app's look, loaded after `components.css` so its values win. Change tokens here to retheme.                                           |
+| `public.css`, `authed.css`, `../shell/shell.css` | Page and layout styles for the standard app's own pages (`shell.css` lives in `frontend/src/shell/`). They are not part of the component contract. |
 
 The file split is a starting arrangement, not a requirement. What matters is load order: later-loaded rules win same-specificity ties.
 
@@ -30,15 +30,15 @@ The file split is a starting arrangement, not a requirement. What matters is loa
 
 One change to a token repaints every surface that uses it. The ones that change a look the most:
 
-| Token                                                    | Controls                                                  |
-| -------------------------------------------------------- | --------------------------------------------------------- |
-| `--color-brand`                                          | Brand marks, focus rings, and the default tab icon colour |
-| `--color-bg`, `--color-surface`                          | Page background and card fill                             |
-| `--color-ink`, `--color-muted`, `--color-line`           | Primary text, secondary text and hairline borders         |
-| `--color-cta-bg`, `--color-cta-ink`, `--color-cta-hover` | The primary action button                                 |
-| `--font-sans`, `--font-mono`                             | UI and code fonts                                         |
-| `--radius`, `--radius-sm`, `--radius-pill`               | Corner radii                                              |
-| `--text-*`, `--space-*`                                  | Type scale and spacing ramp                               |
+| Token                                                    | Controls                                                 |
+| -------------------------------------------------------- | -------------------------------------------------------- |
+| `--color-brand`                                          | Brand marks, focus rings, and the default tab icon color |
+| `--color-bg`, `--color-surface`                          | Page background and card fill                            |
+| `--color-ink`, `--color-muted`, `--color-line`           | Primary text, secondary text and hairline borders        |
+| `--color-cta-bg`, `--color-cta-ink`, `--color-cta-hover` | The primary action button                                |
+| `--font-sans`, `--font-mono`                             | UI and code fonts                                        |
+| `--radius`, `--radius-sm`, `--radius-pill`               | Corner radii                                             |
+| `--text-*`, `--space-*`                                  | Type scale and spacing ramp                              |
 
 There is no theme system in the SDK and no dark mode by default: the app uses one palette whatever the visitor's system setting. To add a variant, redeclare the tokens under a selector you own, such as a class you toggle on `<html>`, and render your own control.
 

@@ -89,7 +89,7 @@ export const DATA_ERASURE_MESSAGES = {
     request_failed: "Could not request deletion. Please try again.",
     status_unavailable: "Could not read deletion status. Reload this page to try again.",
     needs_attention: "Your request needs attention. Contact this site's support to resume it.",
-    sign_out_failed: "Your data was deleted. Please sign out of this site.",
+    sign_out_failed: "Your profile was removed and your activity is no longer linked to you. Any remaining analytics records are scheduled for deletion. Please sign out of this site.",
 };
 /** The platform's refusal codes, as this flow's stable codes. */
 const REFUSAL_CODES = {

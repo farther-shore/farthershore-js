@@ -74,11 +74,11 @@ The root supplies the client/provider, bootstrap, managed authentication, custom
 | Component policies and separate write permissions                      | [Permission hooks](./hooks-permissions.md)           |
 | Consent, documentation data and docs navigation                        | [Legal and docs](./hooks-legal-docs.md)              |
 
-The public API has 65 unique hooks across `/react`, `/components`, and `/components/docs-chrome`. Use the import path in each guide. Exact signatures are in the [React exports](https://docs.farthershore.com/generated/frontend-sdk/react.md), [component exports](https://docs.farthershore.com/generated/frontend-sdk/components.md), and [docs chrome exports](https://docs.farthershore.com/generated/frontend-sdk/components-docs-chrome.md). Import from package entrypoints only.
+Public hooks are split across `/react`, `/components`, and `/components/docs-chrome`. Use the import path in each guide. Exact signatures are in the [React exports](https://docs.farthershore.com/generated/frontend-sdk/react.md), [component exports](https://docs.farthershore.com/generated/frontend-sdk/components.md), and [docs chrome exports](https://docs.farthershore.com/generated/frontend-sdk/components-docs-chrome.md). Import from package entrypoints only.
 
 ## Preserve each result contract
 
-Most data hooks use `AsyncResult<T>`: `data`, `error`, `isLoading`, `isError`, `isSuccess`, `refetch`, `queryKey`. `data` starts as null. `isSuccess` is false for legitimate null results too; render no subscription or a missing resource after checking loading and error. `refetch()` resolves after a newer read commits and does not reject; inspect the new error state.
+Most data hooks use `AsyncResult<T>`: `data`, `error`, `isLoading`, `isError`, `isSuccess`, `refetch`, `queryKey`. `data` starts as `null`. `isSuccess` is `false` for legitimate `null` results too; render no subscription or a missing resource after checking loading and error. `refetch()` resolves after a newer read commits and does not reject; inspect the new error state.
 
 Other hooks deliberately differ: `usePinnedPlan()` returns only `{ plan }`; pinned usage and paginated audit use `loading`; rate/limit hooks return observations; legal/docs hooks have their own contracts. Do not spread one assumed loading/error shape across every hook.
 

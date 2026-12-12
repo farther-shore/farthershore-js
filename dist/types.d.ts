@@ -769,6 +769,8 @@ export interface MeterLabel {
 /** Identity → {@link MeterLabel} for every meter the business declares. */
 export type MeterLabels = Record<string, MeterLabel>;
 export interface UsageSnapshot {
+    /** Recent events include only requests that count toward usage. */
+    itemsScope?: "metered";
     summary: UsageSummary;
     /** Identity-keyed presentation for the `summary` keys (a renamed meter's
      *  history stays under its identity; this carries its current name).

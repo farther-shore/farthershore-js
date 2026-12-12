@@ -209,6 +209,7 @@ export function createUsageResource(ctx) {
                 summary: raw.summary,
                 meterLabels: normalizeMeterLabels(raw.meterLabels),
                 events: raw.items.map(toEvent),
+                itemsScope: raw.itemsScope,
                 billingBasis: raw.billingBasis,
                 exact: raw.exact,
                 sampledEvents: raw.sampledEvents,

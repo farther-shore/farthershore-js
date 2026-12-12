@@ -5,6 +5,11 @@ This project adheres to Semantic Versioning (pre-1.0: minors may break).
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-11
+
+- Usage snapshots now expose `itemsScope: "metered"` when recent events cover only requests that count toward usage.
+- If sign-out fails after profile removal, the message now explains that remaining analytics records are scheduled for deletion.
+
 ## [0.54.1] - 2026-12-04
 
 ### Fixed

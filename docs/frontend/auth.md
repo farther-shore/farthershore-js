@@ -4,25 +4,11 @@ Canonical URL: https://docs.farthershore.com/frontend/auth
 
 > Use the environment-selected subscriber auth strategy and gate application routes without owning token plumbing.
 
-The managed root selects the subscriber sign-in strategy from resolved environment data. Hosted sign-in, test-persona cookie sessions and local mock identity are different modes; none is a builder CLI credential or backend secret key.
+Sign-in on a hosted portal is platform-managed, not your frontend's. `<FartherShoreRoot>` resolves the subscriber sign-in strategy from the environment and always mounts the platform sign-in layer: `skipAuth`, local sign-in overrides, and mock mode are ignored on hosted portals, and only platform-issued subscriber sessions are accepted (separate from builder CLI login and backend secret keys).
 
-A hosted portal always uses platform-managed sign-in. Local `skipAuth`, local sign-in overrides and mock mode do not replace it. Your root mounts auth context but does not render a sign-in form implicitly: render `FsSignIn` or `FsSignInButton` for signed-out visitors, and keep protected product content inside auth/permission gates.
+`<FartherShoreRoot>` mounts the provider and auth context, but it does not render a sign-in form implicitly for signed-out visitors. A custom portal must render `<FsSignIn />` or `<FsSignInButton />` explicitly and keep protected product content inside auth and permission gates.
 
-Sign-in is the platform's, not your frontend's. On a portal the platform
-serves, `<FartherShoreRoot>` always mounts this sign-in layer: `skipAuth`, a local
-sign-in override and mock mode are ignored there, and the strategy
-always comes from the environment. There is no bring-your-own auth on a hosted
-portal: only sessions the platform issued are accepted, so a token your own
-code supplies cannot sign anyone in.
-
-These are subscriber sessions inside the hosted frontend. They are separate
-from builder CLI login and backend secret keys.
-
-`<FartherShoreRoot>` mounts the provider and auth context, but it does not render
-a sign-in surface for signed-out visitors. A custom portal must render a managed
-auth component explicitly and keep its application under the signed-in gate.
-
-Wait for `useFsAuth().loaded` and `authzLoaded` before protected custom UI. A session identity alone does not prove its permission projection is ready. The public hook contracts, including useFsSignIn and route guards, are covered in [client/auth hooks](./hooks-client-auth.md); the lifecycle and build requirements below still apply to a hook-driven frontend.
+Wait for `useFsAuth().loaded` and `authzLoaded` before protected custom UI. A session identity alone does not prove its permission projection is ready. The public hook contracts, including `useFsSignIn` and route guards, are covered in [client/auth hooks](./hooks-client-auth.md); the lifecycle and build requirements below still apply to a hook-driven frontend.
 
 ## Mount auth once
 
@@ -191,8 +177,8 @@ sign-out control.
 
 ## Local live preview as a persona
 
-While building the frontend, run the checkout itself against the real
-environment, already signed in, with hot reload (CLI 0.33.6+):
+While building the frontend, run your local frontend working tree against the real
+environment, already signed in, with hot reload:
 
 ```bash
 farthershore frontend dev --live --business my-business --env preview \

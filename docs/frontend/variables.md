@@ -86,8 +86,10 @@ Variables are resolved by name for the selected business environment:
 - business-wide variables are inherited by previews by reference;
 - an environment value overrides the business-wide value with the same name;
 - changing an environment value does not modify the business-wide value;
-- revoking an override keeps the name unavailable in that environment; deleting
-  the revoked or deleted override stays unavailable until a new value is set for that environment;
+- revoking an environment override makes the name unavailable in that environment,
+  and deleting that revoked override keeps it unavailable (rather than
+  re-inheriting the business-wide value) until a new value is set for that
+  environment;
 - rotating or deleting the business-wide source affects previews without
   copying secret values into them.
 
