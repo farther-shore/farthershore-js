@@ -2,7 +2,7 @@
 
 Canonical URL: https://docs.farthershore.com/frontend/hooks-identities
 
-> Handle personal secrets and governed service-account operations separately.
+> Display an API key secret once and check permissions separately for each service account action.
 
 Both hooks are exported from `/react` and use the active read scope. Gate the surface and each write separately before mounting protected reads. The API checks authority again.
 

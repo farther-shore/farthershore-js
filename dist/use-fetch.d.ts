@@ -3,11 +3,12 @@ import { type AsyncResult } from "./react/use-async.js";
 /** The resolved secure-fetch hook state — the ecosystem resource-hook shape. */
 export type UseFetchResult<T> = AsyncResult<T>;
 /**
- * Fetch through a named integration, reactively. Re-runs when the
- * integration id, path, or meaningful options change. The common case is one
- * line:
+ * Fetch data through a named integration. The hook repeats the request when
+ * the integration ID, path or request options change.
  *
- *   const { data, isLoading } = useFetch("weather", "/v1/forecast", {});
+ * ```ts
+ * const { data, isLoading } = useFetch("weather", "/v1/forecast", {});
+ * ```
  *
  * `select` maps the raw `Response` to `T` (default: `res.json()`). Pass a custom
  * `select` for non-JSON upstreams (`(res) => res.text()`).

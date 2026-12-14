@@ -2,7 +2,7 @@
 
 Canonical URL: https://docs.farthershore.com/frontend/components
 
-> Compose managed journeys and required-prop renderers inside a bespoke product.
+> Embed managed account and billing components in your own application and supply the props each component requires.
 
 The `/components` entrypoint supplies the managed root, account/access/commerce surfaces and presentation primitives. Use them inside your product's visual hierarchy: a document workspace can show a contextual allowance, a custom document editor and managed billing settings. The SDK ships no CSS entrypoint and no application router; the host owns layout, navigation, design tokens and styling of `.fs-*` and applicable `app-*` markup.
 

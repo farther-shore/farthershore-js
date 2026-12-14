@@ -2,7 +2,7 @@
 
 Canonical URL: https://docs.farthershore.com/frontend/hooks-permissions
 
-> Preserve managed component policy and separate action authority in custom UI.
+> Check who can view a screen and who can make changes before showing controls in a custom interface.
 
 Import these four hooks from `/components`. The underlying auth projection is supplied by the managed root, and must settle before private content appears.
 

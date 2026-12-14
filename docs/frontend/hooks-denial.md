@@ -2,7 +2,7 @@
 
 Canonical URL: https://docs.farthershore.com/frontend/hooks-denial
 
-> Give each authoritative denial a suitable remedy.
+> Use typed errors to explain why a request failed, show the customer a next step and decide when to retry.
 
 Read actual typed failures rather than predicting a successful request from UI state. Most hooks below import from `/react`; `useLimitHandler` imports from `/components`.
 

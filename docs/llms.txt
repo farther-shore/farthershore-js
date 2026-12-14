@@ -12,24 +12,24 @@
 ## Pages
 
 - [Access-aware product UI](./frontend/access-aware-ui.md): Keep identity, permission, commercial access and observed limits distinct.
-- [Auth and sessions](./frontend/auth.md): Use the environment-selected subscriber auth strategy and gate application routes without owning token plumbing.
-- [Root and data components](./frontend/components.md): Compose managed journeys and required-prop renderers inside a bespoke product.
-- [Custom component policies](./frontend/custom-components.md): Register product surfaces eagerly and preserve configurable rendering policy.
+- [Auth and sessions](./frontend/auth.md): Use hosted sign-in and protect application routes with the subscriber’s authentication state.
+- [Root and data components](./frontend/components.md): Embed managed account and billing components in your own application and supply the props each component requires.
+- [Custom component policies](./frontend/custom-components.md): Register your own components before rendering so the same visibility rules apply to custom and managed screens.
 - [Plans, billing and exact money](./frontend/hooks-billing-plans.md): Present eligible offers, follow checkout results and reconcile enrollment.
 - [Client, boot and auth hooks](./frontend/hooks-client-auth.md): Resolve the client and authentication state before showing protected product UI.
-- [Denial recovery hooks](./frontend/hooks-denial.md): Give each authoritative denial a suitable remedy.
-- [Keys and service identities](./frontend/hooks-identities.md): Handle personal secrets and governed service-account operations separately.
-- [Legal, docs and docs chrome hooks](./frontend/hooks-legal-docs.md): Use supported consent, lazy document data and route-aware documentation chrome.
-- [Permission hooks](./frontend/hooks-permissions.md): Preserve managed component policy and separate action authority in custom UI.
+- [Denial recovery hooks](./frontend/hooks-denial.md): Use typed errors to explain why a request failed, show the customer a next step and decide when to retry.
+- [Keys and service identities](./frontend/hooks-identities.md): Display an API key secret once and check permissions separately for each service account action.
+- [Legal, docs and docs chrome hooks](./frontend/hooks-legal-docs.md): Collect analytics consent, load legal documents on demand and keep documentation navigation in sync with the current route.
+- [Permission hooks](./frontend/hooks-permissions.md): Check who can view a screen and who can make changes before showing controls in a custom interface.
 - [Product objects and counted resources](./frontend/hooks-resources.md): Use declared resources and custom product routes without losing scope or state.
-- [Scope, cache and custom reads](./frontend/hooks-scope-cache.md): Keep organization identity in reads and external cache keys.
-- [Team, preferences and audit hooks](./frontend/hooks-team-audit.md): Compose membership and history while preserving target scope.
+- [Scope, cache and custom reads](./frontend/hooks-scope-cache.md): Refresh reads and isolate cached data when a customer switches organizations.
+- [Team, preferences and audit hooks](./frontend/hooks-team-audit.md): List team members, edit preferences and show audit history for the selected organization.
 - [Usage, allowances and limits](./frontend/hooks-usage-limits.md): Separate consumption snapshots, granted limits, stored preferences and observations.
 - [Frontend SDK and hosting](./frontend/overview.md): Build a managed subscriber portal, understand runtime configuration, and follow the Git-triggered release flow.
 - [Defaults, parts and flow hooks](./frontend/parts-and-flows.md): Use a managed surface as is, rearrange its parts, or build your own markup on its flow hook.
-- [Permission gates](./frontend/permission-gates.md): Resolve component policies and preserve separate write permissions.
+- [Permission gates](./frontend/permission-gates.md): Decide when to show a component and when to let a customer make changes.
 - [React hooks](./frontend/react-hooks.md): Build bespoke product screens with the public React bindings.
 - [Style your customer app](./frontend/styling.md): Make the customer app look like your product: theme tokens, the stable class and data-slot hooks, and what is safe to change.
-- [Test a custom frontend](./frontend/testing.md): Verify data states, scope, permissions and disclosure before real preview journeys.
+- [Test a custom frontend](./frontend/testing.md): Test loading, empty and error states, organization changes and restricted actions before running a preview.
 - [Variables](./frontend/variables.md): Every variable is a write-only secret unless its name starts with FS_PUBLIC_.
 - [@farthershore/farthershore-js](./reference/frontend-sdk.md): The browser client, public React hooks and managed component kit.

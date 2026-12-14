@@ -2,7 +2,7 @@
 
 Canonical URL: https://docs.farthershore.com/frontend/hooks-scope-cache
 
-> Keep organization identity in reads and external cache keys.
+> Refresh reads and isolate cached data when a customer switches organizations.
 
 Every organization-scoped custom read must use `useReadScope()` from `/react`. It returns `{ fs, businessId, organizationId }`; the organization id is reactive. A stable client reference alone cannot trigger a read when the customer switches workspace.
 

@@ -2,7 +2,7 @@
 
 Canonical URL: https://docs.farthershore.com/frontend/testing
 
-> Verify data states, scope, permissions and disclosure before real preview journeys.
+> Test loading, empty and error states, organization changes and restricted actions before running a preview.
 
 Use `@farthershore/farthershore-js/test-utils` to test presentation without real credentials. It exports `createMockFartherShoreClient`, `deepMergeClient`, `FartherShoreTestProvider`, `mockApiError`, `mockRateLimited`, `mockLimitExceeded`, required-surface and dependency-graph assertion helpers (`expectRequiredSurfaces`, `getRequiredSurfaceReport`, `collectProvidedNodes`, `expectDependenciesSatisfied`, `getDependencyReport` — see [the development report](./parts-and-flows.md#the-development-report)), plus supporting public types.
 

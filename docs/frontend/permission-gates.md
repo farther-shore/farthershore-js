@@ -2,7 +2,7 @@
 
 Canonical URL: https://docs.farthershore.com/frontend/permission-gates
 
-> Resolve component policies and preserve separate write permissions.
+> Decide when to show a component and when to let a customer make changes.
 
 Permission presentation answers who may see or act on a surface. Plan eligibility, subscription health and dynamic limits are separate axes. Every gate is UX: the actual gateway/backend request remains authoritative.
 

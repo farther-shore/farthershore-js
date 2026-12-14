@@ -2,7 +2,7 @@
 
 Canonical URL: https://docs.farthershore.com/frontend/hooks-legal-docs
 
-> Use supported consent, lazy document data and route-aware documentation chrome.
+> Collect analytics consent, load legal documents on demand and keep documentation navigation in sync with the current route.
 
 These hooks import from `/components`, except the seven chrome hooks are also available through `/components/docs-chrome`. They have specialized return contracts; none should be treated as a generic `AsyncResult`.
 

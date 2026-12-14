@@ -4,15 +4,15 @@ Canonical URL: https://docs.farthershore.com/frontend/overview
 
 > Build a managed subscriber portal, understand runtime configuration, and follow the Git-triggered release flow.
 
-`@farthershore/farthershore-js` connects a browser UI to Farther Shore platform
-state and to the business routes behind the gateway. The frontend never needs a
-backend origin, platform API address, business id, environment id, or auth endpoint in its
-source code when it is hosted by Farther Shore.
+Customers use your frontend to join a workspace, choose a plan and do the work they paid for. Choose how much of that experience you want to own.
 
-The business contract lives in `business/`; editable UI code lives in
-`frontend/`. Plans, routes, meters, and permissions are repository contract
-state. Navigation, page composition, CSS, and browser interactions belong to the
-frontend application.
+| Starting point           | First change                                             | Verification                                                                                              |
+| ------------------------ | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Standard customer portal | Keep the managed frontend and configure your product     | Sign in as a test customer and find the plan, billing and credentials screens that apply to your product. |
+| Branded portal           | [Combine managed and custom UI](https://docs.farthershore.com/cookbook/hybrid-portal.md) | Switch organizations. Check that customer data and available actions change together.                     |
+| Custom application       | Connect `@farthershore/farthershore-js` to your screens  | Test loading, missing access, failed requests and recovery alongside the successful path.                 |
+
+Send application requests through the gateway. Keep backend secrets and private origin configuration on the server. When you change what a customer can buy or do, update the business contract as well as the controls that explain it.
 
 ## Design the product journey
 
@@ -152,7 +152,7 @@ For a preview environment:
 
 ```bash
 farthershore frontend status my-business \
-  --env <environment-name-or-id> \
+  --env '<environment-name-or-id>' \
   --ref "$(git rev-parse HEAD)" \
   --wait \
   --timeout 900
@@ -176,7 +176,7 @@ Find a previously successful release id in `frontend status`, then reactivate
 it:
 
 ```bash
-farthershore frontend rollback my-business --release-id <release-id> --yes
+farthershore frontend rollback my-business --release-id '<release-id>' --yes
 ```
 
 For production, omitting `--env` changes the active hosted artifact and pins the

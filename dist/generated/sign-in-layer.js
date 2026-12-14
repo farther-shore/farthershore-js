@@ -15,6 +15,6 @@
 // single importer and the single use of each).
 // ---------------------------------------------------------------------------
 /** Build stamp of this SDK's managed sign-in layer. */
-export const SIGN_IN_LAYER_STAMP = "fs-sign-in-layer:0.55.1:ce47c0954f5941f8";
+export const SIGN_IN_LAYER_STAMP = "fs-sign-in-layer:0.55.2:21a6084412f97e13";
 /** Build stamp of this SDK's sign-in controls. */
-export const SIGN_IN_CONTROL_STAMP = "fs-sign-in-control:0.55.1:96c221a6fcf69a62";
+export const SIGN_IN_CONTROL_STAMP = "fs-sign-in-control:0.55.2:70fb008c2b7ed8c2";

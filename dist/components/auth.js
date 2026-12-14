@@ -157,8 +157,12 @@ export function AuthLoading({ children, }) {
  * `useFsAuth().signIn()` from a button. Must be used under
  * `<FartherShoreRoot>` / `<FsAuthProvider>`.
  *
- *     const { signIn, signUp } = useFsSignIn();
- *     <button type="button" onClick={signIn}>Log in</button>
+ * ```tsx
+ * function LoginButton() {
+ *   const { signIn } = useFsSignIn();
+ *   return <button type="button" onClick={signIn}>Log in</button>;
+ * }
+ * ```
  */
 export function useFsSignIn() {
     // Labels the hook in React DevTools — and carries the sign-in control

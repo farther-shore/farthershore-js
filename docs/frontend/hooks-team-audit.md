@@ -2,7 +2,7 @@
 
 Canonical URL: https://docs.farthershore.com/frontend/hooks-team-audit
 
-> Compose membership and history while preserving target scope.
+> List team members, edit preferences and show audit history for the selected organization.
 
 All hooks below import from `/react`. A roster row's `id` is a membership id; it is not the external identity-provider user id. Keep account/org roles distinct from product permission roles.
 

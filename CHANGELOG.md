@@ -5,6 +5,10 @@ This project adheres to Semantic Versioning (pre-1.0: minors may break).
 
 ## [Unreleased]
 
+## [0.55.2] - 2026-12-14
+
+- Clearer reference comments and examples for sign-in, data fetching, limit prompts and code group tabs. Behavior is unchanged.
+
 ## [0.55.1] - 2026-12-13
 
 - The 1-day, 7-day and 30-day usage ranges now cover exact elapsed durations across daylight saving time changes.

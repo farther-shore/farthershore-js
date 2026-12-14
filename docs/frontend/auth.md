@@ -2,7 +2,7 @@
 
 Canonical URL: https://docs.farthershore.com/frontend/auth
 
-> Use the environment-selected subscriber auth strategy and gate application routes without owning token plumbing.
+> Use hosted sign-in and protect application routes with the subscriber’s authentication state.
 
 Sign-in on a hosted portal is platform-managed, not your frontend's. `<FartherShoreRoot>` resolves the subscriber sign-in strategy from the environment and always mounts the platform sign-in layer: `skipAuth`, local sign-in overrides, and mock mode are ignored on hosted portals, and only platform-issued subscriber sessions are accepted (separate from builder CLI login and backend secret keys).
 
@@ -155,7 +155,7 @@ farthershore personas bootstrap my-business \
   --env preview \
   --plan starter
 
-farthershore personas login my-business <personaId> --env preview
+farthershore personas login my-business '<personaId>' --env preview
 ```
 
 `personas login` opens the platform-owned `/persona-sign-in` page on the hosted
@@ -182,7 +182,7 @@ environment, already signed in, with hot reload:
 
 ```bash
 farthershore frontend dev --live --business my-business --env preview \
-  --persona <personaId-or-name> --port 5173 --format json
+  --persona '<personaId-or-name>' --port 5173 --format json
 ```
 
 The CLI resolves the business, environment and persona, starts your local frontend, and opens a managed sign-in page on localhost. The browser receives a server-owned HttpOnly session cookie; no handoff secret, builder credential or browser bearer belongs in frontend configuration. Your product and integration calls use the selected preview environment, while hot reload remains available.

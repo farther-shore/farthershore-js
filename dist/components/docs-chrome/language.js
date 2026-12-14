@@ -393,9 +393,7 @@ export function parseCodeBlockInfo(info) {
     return { lang, title: lang && title ? title : null };
 }
 /**
- * The tab for one code block — the ONE rule every docs reader (the product
- * docs `<CodeGroup>` parser, the platform docs page and its coverage scan)
- * uses:
+ * Choose a label and language for a code block in a `<CodeGroup>`.
  *
  * - a titled block (```` ```golang Go ````) is labelled by its title and
  *   carries its written language as `rawLang`, which alone decides its

@@ -2,7 +2,7 @@
 
 Canonical URL: https://docs.farthershore.com/frontend/custom-components
 
-> Register product surfaces eagerly and preserve configurable rendering policy.
+> Register your own components before rendering so the same visibility rules apply to custom and managed screens.
 
 A custom report/document surface can participate in the same component-policy system as managed cards. The registration controls presentation; the business program still declares permission vocabulary and route enforcement, and the subscriber organization grants real roles.
 

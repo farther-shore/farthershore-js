@@ -8,8 +8,8 @@ export interface LimitHandler {
     report(error: LimitLike): void;
 }
 /**
- * The global limit handler. `report(err)` surfaces the boundary's prompt; with
- * no boundary mounted it's a no-op, so wiring a `catch` to it is always safe:
+ * Use `report(err)` to show the limit boundary's prompt from a `catch` block.
+ * If no boundary is mounted, the call does nothing.
  *
  * @example
  * ```ts

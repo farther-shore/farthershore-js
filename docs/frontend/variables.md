@@ -162,7 +162,7 @@ it up on its own.
 Monitor the mutation and any resulting build:
 
 ```bash
-farthershore variables status my-business <operation-id> --format json
+farthershore variables status my-business '<operation-id>' --format json
 farthershore frontend status my-business --wait
 ```
 

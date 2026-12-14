@@ -129,8 +129,12 @@ export interface FsSignInControls {
  * `useFsAuth().signIn()` from a button. Must be used under
  * `<FartherShoreRoot>` / `<FsAuthProvider>`.
  *
- *     const { signIn, signUp } = useFsSignIn();
- *     <button type="button" onClick={signIn}>Log in</button>
+ * ```tsx
+ * function LoginButton() {
+ *   const { signIn } = useFsSignIn();
+ *   return <button type="button" onClick={signIn}>Log in</button>;
+ * }
+ * ```
  */
 export declare function useFsSignIn(): FsSignInControls;
 /**

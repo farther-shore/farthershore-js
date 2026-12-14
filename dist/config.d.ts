@@ -200,8 +200,8 @@ export interface ClientContext {
      *  never throws. Reading this property is what performs the lazy window
      *  read; never read it at module scope or client-construction time. */
     readonly coreUrl: string;
-    /** Portal host identifying the product/env to Core. LAZY — see {@link
-     *  coreUrl}; defaults to `location.host` in the browser, read on access. */
+    /** Identifies the product and environment. Reads `location.host` on access
+     *  when no explicit portal host is configured in the browser. */
     readonly portalHost: string | null;
     businessId: string | null;
     environmentId: string | null;
