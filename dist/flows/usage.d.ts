@@ -137,7 +137,8 @@ export declare const USAGE_TIME_RANGES: readonly UsageTimeRange[];
 export declare function isUsageTimeRange(value: unknown): value is UsageTimeRange;
 /**
  * The bounds to read usage for a time range. `period` sends none, so the
- * platform windows to the current billing period; a trailing range ends now.
+ * platform windows to the current billing period. Trailing 1d/7d/30d presets
+ * are elapsed durations of 24/168/720 hours ending now, independent of DST.
  *
  * @param range - The time range.
  * @param now - The end of a trailing range. Defaults to the current time.

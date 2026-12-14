@@ -159,7 +159,8 @@ export function isUsageTimeRange(value) {
 }
 /**
  * The bounds to read usage for a time range. `period` sends none, so the
- * platform windows to the current billing period; a trailing range ends now.
+ * platform windows to the current billing period. Trailing 1d/7d/30d presets
+ * are elapsed durations of 24/168/720 hours ending now, independent of DST.
  *
  * @param range - The time range.
  * @param now - The end of a trailing range. Defaults to the current time.
@@ -167,18 +168,8 @@ export function isUsageTimeRange(value) {
 export function usageRangeBounds(range, now = new Date()) {
     if (range === "period")
         return undefined;
-    const from = new Date(now);
-    switch (range) {
-        case "1d":
-            from.setHours(from.getHours() - 24);
-            break;
-        case "7d":
-            from.setDate(from.getDate() - 7);
-            break;
-        case "30d":
-            from.setDate(from.getDate() - 30);
-            break;
-    }
+    const days = { "1d": 1, "7d": 7, "30d": 30 }[range];
+    const from = new Date(now.getTime() - days * 86_400_000);
     return { from: from.toISOString(), to: now.toISOString() };
 }
 /** Short month-and-day label (e.g. "Sep 1"), or the input on a bad date. */
@@ -200,15 +191,8 @@ export function usageRangeLabel(range, periodStart, periodEnd, copy = usageCopy)
             return `${from} - ${to}`;
         return from && !to ? copy.since(from) : copy.currentPeriod;
     }
-    const now = new Date();
-    const from = new Date(now);
-    if (range === "1d")
-        from.setDate(from.getDate() - 1);
-    if (range === "7d")
-        from.setDate(from.getDate() - 7);
-    if (range === "30d")
-        from.setDate(from.getDate() - 30);
-    return `${formatRangeDate(from)} - ${formatRangeDate(now)}`;
+    const bounds = usageRangeBounds(range);
+    return `${formatRangeDate(bounds.from)} - ${formatRangeDate(bounds.to)}`;
 }
 /** An event's time for the table (e.g. "Sep 2, 4:42 PM"). */
 export function formatEventTime(ts) {
