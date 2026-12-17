@@ -118,6 +118,7 @@ function defaultContext() {
         environmentId: null,
         organizationId: null,
         organizationListeners: new Set(),
+        identityVersion: 0,
         readCache: new Map(),
         readCacheListeners: new Set(),
         gatewayUrl: null,

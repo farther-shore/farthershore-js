@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { onReadChanged, } from "../flows/kit/resource-signal.js";
 import { FartherShoreAbortError } from "../errors/index.js";
 import { useOptionalFartherShore } from "./client-context.js";
 /** @internal Test seam for proving generations remain distinct beyond the
@@ -19,11 +20,18 @@ export function _nextAsyncGenerationForTest(current) {
  *  does not derive it from `deps` (deps often carry non-serializable values
  *  like the client instance), so each hook builds its own. */
 export function useAsync(fn, deps, queryKey) {
+    return useResourceRead(({ signal }) => fn(signal), deps, queryKey);
+}
+export function useResourceRead(fn, deps, queryKey, resource) {
+    const fs = useOptionalFartherShore();
+    const fresh = useRef(false);
+    const identity = fs?.context.identityVersion;
+    const scope = [fs, identity, ...deps];
     const [state, setState] = useState({
         data: null,
         loading: true,
         error: null,
-        scopeDeps: deps,
+        scopeDeps: scope,
     });
     // BigInt keeps batched refetch invalidations distinct without rollover.
     const [refetchNonce, setRefetchNonce] = useState(0n);
@@ -33,10 +41,6 @@ export function useAsync(fn, deps, queryKey) {
     useEffect(() => {
         fnRef.current = fn;
     });
-    // Optional by design — `useAsync` is a standalone primitive that must keep
-    // working outside a provider (bare-hook tests, provider-less trees). It just
-    // gains cache-invalidation refetch when a client is in scope.
-    const fs = useOptionalFartherShore();
     // W4 — GENERATION-BOUND refetch waiters.
     //
     // Every fetch-effect run gets a monotonically increasing generation
@@ -59,7 +63,10 @@ export function useAsync(fn, deps, queryKey) {
     const mounted = useRef(true);
     const pendingUnmount = useRef(null);
     useEffect(() => {
-        const scopeDeps = deps;
+        const scopeDeps = scope;
+        const current = () => active && identity === fs?.context.identityVersion;
+        if (identity !== fs?.context.identityVersion)
+            return;
         const gen = _nextAsyncGenerationForTest(runGen.current);
         runGen.current = gen;
         let active = true;
@@ -70,10 +77,12 @@ export function useAsync(fn, deps, queryKey) {
             error: null,
             scopeDeps,
         }));
+        const options = { signal: controller.signal, fresh: fresh.current };
+        fresh.current = false;
         fnRef
-            .current(controller.signal)
+            .current(options)
             .then((data) => {
-            if (active) {
+            if (current()) {
                 // Batched with setCommittedGen: waiters release from the
                 // commit-phase effect AFTER this snapshot is committed.
                 setState({
@@ -93,7 +102,7 @@ export function useAsync(fn, deps, queryKey) {
             // waiters: the replacement run settles them).
             if (e instanceof FartherShoreAbortError)
                 return;
-            if (active) {
+            if (current()) {
                 setState({
                     data: null,
                     loading: false,
@@ -107,7 +116,7 @@ export function useAsync(fn, deps, queryKey) {
             active = false;
             controller.abort();
         };
-    }, [...deps, refetchNonce]);
+    }, [...scope, refetchNonce]);
     // COMMIT-PHASE waiter release: runs after React has committed the snapshot
     // the generation produced. Only waiters whose registration PRECEDES the
     // committed run (afterGen < committedGen) release; the rest keep waiting
@@ -162,17 +171,26 @@ export function useAsync(fn, deps, queryKey) {
     useEffect(() => {
         if (!fs)
             return;
-        return fs.readCache.subscribe(() => {
+        const wake = () => {
             if (mounted.current)
                 setRefetchNonce(_nextAsyncGenerationForTest);
-        });
-    }, [fs]);
-    const refetch = useCallback(() => {
+        };
+        if (identity !== fs.context.identityVersion)
+            wake();
+        const unsubscribe = fs.readCache.subscribe(wake);
+        const stop = resource && onReadChanged(fs.context, resource, wake);
+        return () => {
+            unsubscribe();
+            stop?.();
+        };
+    }, [fs, identity, resource]);
+    const refetch = useCallback((options) => {
         // Post-unmount: nothing will run (setNonce on an unmounted component is a
         // no-op) — resolve immediately rather than registering a waiter that can
         // never be released.
         if (!mounted.current)
             return Promise.resolve();
+        fresh.current = options?.fresh ?? true;
         const promise = new Promise((resolve) => {
             refetchWaiters.current.push({ afterGen: runGen.current, resolve });
         });
@@ -183,7 +201,7 @@ export function useAsync(fn, deps, queryKey) {
     // after render, so the stored state still belongs to the previous scope for
     // one render; mask it synchronously or a newly-selected organization can
     // momentarily receive UI authorized by the old organization's snapshot.
-    const visibleState = sameDependencies(state.scopeDeps, deps)
+    const visibleState = sameDependencies(state.scopeDeps, scope)
         ? state
         : { data: null, loading: true, error: null };
     return useMemo(() => ({

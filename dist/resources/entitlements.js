@@ -19,10 +19,10 @@ function entitlementMaps(context) {
 }
 export function createEntitlementsResource(input) {
     const { ctx } = input;
-    async function snapshot() {
-        return entitlementMaps(await input.me());
+    async function snapshot(options) {
+        return entitlementMaps(await input.me(options));
     }
-    async function resourceLimitUsage() {
+    async function resourceLimitUsage(options) {
         const businessId = requireBusinessId(ctx);
         // Read-through cached (cache.ts) like the other /me reads, so a hover
         // prefetch + the hook's own read share one round-trip. The cache owns the
@@ -30,17 +30,17 @@ export function createEntitlementsResource(input) {
         // SHARED read (one unmount must not poison the entry for everyone else);
         // the short TTL bounds staleness instead. A signed-out / no-subscription
         // caller degrades to an empty map (never throws).
-        return cachedRead(ctx, ["entitlements.resourceLimitUsage", businessId], () => coreFetch(ctx, {
+        return cachedRead(ctx, ["resourceLimitUsage", businessId], () => coreFetch(ctx, {
             method: "GET",
             path: mePath(businessId, "/resource-limit-usage"),
             recoverAuth: false, // best-effort: 401 → empty map, no re-auth loop
-        })
+        }), options)
             .then((raw) => raw ?? {})
             .catch((err) => {
             if (isAuthOrMissing(err))
                 return {};
             throw err;
-        }));
+        });
     }
     const entitlements = {
         snapshot,

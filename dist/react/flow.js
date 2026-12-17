@@ -67,9 +67,10 @@ const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffe
  */
 export function useScopedFlow(external, create, access) {
     const { fs, businessId, organizationId } = useReadScope();
+    const identity = fs?.context?.identityVersion;
     const owned = useMemo(() => external ? null : create({ fs, businessId, organizationId, access }), 
     // `access` seeds the new flow; later changes are pushed below.
-    [external, create, fs, businessId, organizationId]);
+    [external, create, fs, businessId, organizationId, identity]);
     useBeforePaint(() => {
         owned?.setAccess(access);
     }, [owned, access]);

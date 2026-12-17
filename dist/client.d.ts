@@ -58,9 +58,9 @@ export interface FartherShoreClient {
     /** Install/replace a live token source resolved per request (short-lived
      *  session tokens). `<FartherShoreRoot>` wires this automatically for
      *  managed sign-in; pass null to uninstall. Re-asserting the function already
-     *  installed is a no-op (cached reads are kept). When the signed-in
-     *  IDENTITY changes behind a provider — a new function or the same one —
-     *  call `invalidate()`. */
+     *  installed is a no-op (cached reads are kept). When a different ACCOUNT
+     *  signs in behind a provider — a new function or the same one — call
+     *  `invalidate({ accountChanged: true })`. */
     setTokenProvider(provider: (() => string | null | Promise<string | null>) | null): void;
     /** Rescope subsequent API calls to an owning org (the multi-org
      *  subscription-context switcher) — sets the `x-fs-organization-id` header.
@@ -89,7 +89,11 @@ export interface FartherShoreClient {
      *  the next `me()` / list call goes to the network. Use after an out-of-band
      *  state change the SDK can't observe — e.g. polling `me()` for webhook lag to
      *  settle after returning from checkout (see `reconcileAfterCheckout`). */
-    invalidate(): void;
+    invalidate(options?: {
+        /** A different person is signed in: also forget the workspace choice and
+         *  any one-time key on screen, and discard answers still on their way. */
+        accountChanged?: boolean;
+    }): void;
     /** The last `X-RateLimit-*` snapshot observed on any `fs.route` gateway call,
      *  with a subscribe primitive — the external store the SDK's rate-limit UI
      *  reads (W8.5). `get()` is null until the first gateway response carried the

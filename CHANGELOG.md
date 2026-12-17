@@ -5,6 +5,14 @@ This project adheres to Semantic Versioning (pre-1.0: minors may break).
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-16
+
+- Components share matching reads, refresh affected data after writes, and discard pending results when accounts change. Explicit refetches always request fresh data.
+- Aborting one caller's `signal` no longer cancels a read that other components share.
+- Permission checks keep their last answer while permissions refresh, so gated screens stay mounted.
+- When a different account signs in behind a token provider, call `invalidate({ accountChanged: true })`. It forgets the last account's workspace choice and one-time key, and discards its pending results.
+- Renewing the same person's session token keeps a one-time key on screen.
+
 ## [0.55.2] - 2026-12-14
 
 - Clearer reference comments and examples for sign-in, data fetching, limit prompts and code group tabs. Behavior is unchanged.

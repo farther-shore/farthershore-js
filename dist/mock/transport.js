@@ -330,6 +330,13 @@ async function handleMeEndpoint(method, suffix, init) {
             ],
         });
     }
+    if (method === "GET" && suffix === "/resource-limit-usage")
+        return json({
+            api_keys: {
+                current: activeKeys().filter((key) => key.status === "ACTIVE").length,
+                limit: 10,
+            },
+        });
     if (method === "GET" && suffix === "/usage")
         return json(mockUsage);
     if (method === "GET" && suffix === "/bill-preview") {

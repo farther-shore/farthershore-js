@@ -1,9 +1,9 @@
 import { coreFetch, getGatewayContextToken } from "../http.js";
-import { bustReadCache, bustReadCacheAndWake } from "../cache.js";
+import { assertIdentity, bustEntitlementCaches, bustReadCache, changeIdentity, } from "../cache.js";
 import { resolveToken } from "../config.js";
 import { FartherShoreApiError } from "../errors/index.js";
-import { persistOrganizationId, hasUnconfirmedOrganizationSelection, reconcileOrganizationIdentity, clearOrganizationSelection, } from "../organization.js";
-import { mePath, requireBusinessId } from "./_shared.js";
+import { persistOrganizationId, hasUnconfirmedOrganizationSelection, observedSignedOut, reconcileOrganizationIdentity, clearOrganizationSelection, } from "../organization.js";
+import { readAccount, mePath, requireBusinessId } from "./_shared.js";
 function personaAuthSession(value) {
     if (!value || typeof value !== "object")
         return null;
@@ -53,27 +53,34 @@ export function createAuthResource(ctx) {
     return {
         async getSession(opts) {
             const businessId = requireBusinessId(ctx);
+            const generation = ctx.identityVersion;
             const token = await resolveToken(ctx);
+            assertIdentity(ctx, generation);
             // A test-user session bearer is opaque (no readable subject); its owner
             // is the authenticated user the response names, reconciled below.
             const subject = bearerSubject(token);
+            // Before the request, so a new account never sends the last one's workspace.
             if (subject)
                 reconcileOrganizationIdentity(ctx, subject);
+            const requestIdentity = ctx.identityVersion;
+            const requestOrg = ctx.organizationId;
             try {
-                const raw = await coreFetch(ctx, {
+                const raw = await readAccount(ctx, "me", {
                     method: "GET",
                     path: mePath(businessId),
                     // Identity discovery must not inherit quarantined workspace routing.
                     organizationId: hasUnconfirmedOrganizationSelection(ctx)
                         ? null
                         : undefined,
-                    signal: opts?.signal,
                     // A signed-out visitor's first cookie-bearing read can legitimately
                     // be a 401. Only sessions proven by an earlier authenticated request
                     // participate in managed recovery.
                     recoverAuth: false,
-                }, { token });
+                }, 
+                // Another tab can swap the cookie behind us; a bearer is ours to change.
+                token ? opts : { ...opts, fresh: true }, { token });
                 const authSession = personaAuthSession(raw.authSession);
+                assertIdentity(ctx, requestIdentity);
                 // Core returns `authSession` only to cookie callers; a bearer caller
                 // (an opaque `fsps_` session) is identified by its own seat instead.
                 const responseUserId = authSession?.userId ??
@@ -82,7 +89,10 @@ export function createAuthResource(ctx) {
                     (responseUserId || hasUnconfirmedOrganizationSelection(ctx))) {
                     reconcileOrganizationIdentity(ctx, responseUserId);
                 }
-                if (authSession && ctx.organizationId !== authSession.organizationId) {
+                if (authSession &&
+                    // Not when the workspace was chosen while this was on its way.
+                    ctx.organizationId === requestOrg &&
+                    ctx.organizationId !== authSession.organizationId) {
                     ctx.organizationId = authSession.organizationId;
                     ctx.organizationSelection = authSession.organizationId;
                     ctx.organizationSelectionRestored = false;
@@ -104,11 +114,19 @@ export function createAuthResource(ctx) {
                 return { authenticated: true, subscriber, authSession };
             }
             catch (err) {
-                if (err instanceof FartherShoreApiError &&
-                    (err.status === 401 || (err.status === 403 && !token))) {
-                    reconcileOrganizationIdentity(ctx, null);
+                const refused = err instanceof FartherShoreApiError &&
+                    (err.status === 401 || (err.status === 403 && !token));
+                // A caller beside this one may have reported the same refusal first.
+                if (!(refused && !subject && observedSignedOut(ctx)))
+                    assertIdentity(ctx, requestIdentity, requestOrg);
+                if (refused) {
+                    // A refused bearer still names the same account: calling that a new
+                    // identity would wake this reader and repeat the refusal forever.
+                    if (!subject)
+                        reconcileOrganizationIdentity(ctx, null);
                     ctx.browserSessionAuthenticated = false;
                     ctx.gatewayContextToken = null;
+                    bustReadCache(ctx);
                     return {
                         authenticated: false,
                         subscriber: null,
@@ -122,24 +140,31 @@ export function createAuthResource(ctx) {
             // The persona credential is HttpOnly, so JavaScript cannot fake a local
             // logout. Surface a failed revocation instead of showing signed-out while
             // the browser still holds a valid cookie.
+            const generation = ctx.identityVersion;
             await coreFetch(ctx, {
                 method: "POST",
                 path: "/portal/auth/persona-logout",
                 organizationId: null,
             });
+            assertIdentity(ctx, generation);
             clearOrganizationSelection(ctx);
             ctx.sessionToken = null;
-            ctx.browserSessionAuthenticated = false;
-            ctx.gatewayContextToken = null;
-            bustReadCacheAndWake(ctx);
+            changeIdentity(ctx);
         },
         setToken(token) {
+            if (ctx.sessionToken === token)
+                return;
+            ctx.managedRecoveryLatched = false;
             if (token === null)
                 clearOrganizationSelection(ctx);
+            const person = bearerSubject(token);
+            const renewed = person !== null && person === bearerSubject(ctx.sessionToken);
             ctx.sessionToken = token;
-            ctx.browserSessionAuthenticated = false;
-            ctx.gatewayContextToken = null;
-            bustReadCacheAndWake(ctx);
+            // A renewed session is the same person: their one-time key stays.
+            if (renewed)
+                bustEntitlementCaches(ctx);
+            else
+                changeIdentity(ctx);
         },
         gatewayContextToken(opts) {
             return getGatewayContextToken(ctx, opts);

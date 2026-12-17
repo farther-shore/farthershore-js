@@ -177,8 +177,8 @@ export declare const ApiKeys: {
         children?: ReactNode;
         render?: import("./part.js").PartRender<{
             status: import("./part.js").PartStateValue;
-            kind: import("./part.js").PartStateValue;
             pending: import("./part.js").PartStateValue;
+            kind: import("./part.js").PartStateValue;
             confirming: import("./part.js").PartStateValue;
         }> | undefined;
     } & import("react").RefAttributes<HTMLElement>>;
@@ -322,8 +322,8 @@ export declare const ApiKeys: {
     } & {
         children?: ReactNode;
         render?: import("./part.js").PartRender<{
-            state: import("./part.js").PartStateValue;
             pending: import("./part.js").PartStateValue;
+            state: import("./part.js").PartStateValue;
             confirming: import("./part.js").PartStateValue;
         }> | undefined;
     } & import("react").RefAttributes<HTMLElement>>;

@@ -143,7 +143,7 @@ function usagePolicyLabel(trafficClass, customerBillable) {
     return "Non-billable usage";
 }
 export function createUsageResource(ctx) {
-    async function fetchUsage(range, includeEvents = true) {
+    async function fetchUsage(range, includeEvents = true, options) {
         // Read-through cached per range (cache.ts): summary/events/snapshot all
         // share it, and a hover-prefetch warms the page's exact request. The
         // cache owns the fetch lifecycle (no per-caller AbortSignal).
@@ -168,7 +168,7 @@ export function createUsageResource(ctx) {
                 to: range?.to,
                 ...(includeEvents ? {} : { events: "false" }),
             },
-        }));
+        }), options);
     }
     function toEvent(i) {
         const dimensions = eventDimensions(i);
@@ -195,7 +195,7 @@ export function createUsageResource(ctx) {
             return (await fetchUsage(range)).items.map(toEvent);
         },
         async snapshot(range, opts) {
-            const raw = await fetchUsage(range, opts?.includeEvents !== false);
+            const raw = await fetchUsage(range, opts?.includeEvents !== false, opts);
             if (typeof raw.exact !== "boolean" ||
                 typeof raw.sampledEvents !== "number" ||
                 !("periodStart" in raw) ||

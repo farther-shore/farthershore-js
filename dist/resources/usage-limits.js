@@ -1,7 +1,7 @@
-import { bustReadCache, cachedRead } from "../cache.js";
+import { cachedRead } from "../cache.js";
 import { FartherShoreError } from "../errors/index.js";
 import { coreFetch } from "../http.js";
-import { mePath, requireBusinessId } from "./_shared.js";
+import { mePath, requireBusinessId, writeAccount } from "./_shared.js";
 function expectUsageLimitPage(value) {
     const page = value;
     if (!page ||
@@ -32,7 +32,7 @@ export function createUsageLimitsResource(ctx) {
         async list(options = {}) {
             const businessId = requireBusinessId(ctx);
             return cachedRead(ctx, [
-                "usageLimits.list",
+                "usageLimits",
                 businessId,
                 String(options.limit ?? 100),
                 String(options.offset ?? 0),
@@ -43,36 +43,30 @@ export function createUsageLimitsResource(ctx) {
                     query: { limit: options.limit, offset: options.offset },
                 });
                 return expectUsageLimitPage(response);
-            });
+            }, options);
         },
         async create(input) {
             const businessId = requireBusinessId(ctx);
-            const result = await coreFetch(ctx, {
+            return writeAccount(ctx, "usageLimits", {
                 method: "POST",
                 path: mePath(businessId, "/usage-limits"),
                 body: input,
             });
-            bustReadCache(ctx);
-            return result;
         },
         async update(limitId, input) {
             const businessId = requireBusinessId(ctx);
-            const result = await coreFetch(ctx, {
+            return writeAccount(ctx, "usageLimits", {
                 method: "PUT",
                 path: mePath(businessId, `/usage-limits/${encodeURIComponent(limitId)}`),
                 body: input,
             });
-            bustReadCache(ctx);
-            return result;
         },
         async delete(limitId) {
             const businessId = requireBusinessId(ctx);
-            const result = await coreFetch(ctx, {
+            return writeAccount(ctx, "usageLimits", {
                 method: "DELETE",
                 path: mePath(businessId, `/usage-limits/${encodeURIComponent(limitId)}`),
             });
-            bustReadCache(ctx);
-            return result;
         },
     };
 }

@@ -1,5 +1,6 @@
 "use client";
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useResourceRead } from "../react/use-async.js";
 import { reconcileOrganizationIdentity } from "../organization.js";
 // Managed auth — the SDK owns the whole sign-in story so a host app never
 // writes auth glue. `<FartherShoreRoot>` mounts <FsAuthProvider> with the
@@ -513,6 +514,7 @@ function ClerkAuthBridge({ clerk, signInUrl, signUpUrl, children, }) {
     useIsomorphicLayoutEffect(() => {
         if (!isLoaded || (isSignedIn && clerkUserId === null))
             return;
+        const generation = fs.context.identityVersion;
         reconcileOrganizationIdentity(fs.context, clerkUserId);
         const prev = prevUserIdRef.current;
         prevUserIdRef.current = clerkUserId;
@@ -522,7 +524,8 @@ function ClerkAuthBridge({ clerk, signInUrl, signUpUrl, children, }) {
             return;
         // Entitlements move with the identity too — full invalidate, not a bare
         // read-cache bust.
-        fs.invalidate();
+        if (generation === fs.context.identityVersion)
+            fs.invalidate();
     }, [fs, isLoaded, isSignedIn, clerkUserId]);
     const value = useMemo(() => ({
         strategy: "hosted",
@@ -737,6 +740,15 @@ function PersonaAuth({ children }) {
     // user id (the payment gate re-held the app on every switch).
     const liveAuthSession = session.data?.authSession ?? null;
     const [settledAuthSession, setSettledAuthSession] = useState(null);
+    const [identity, setIdentity] = useState(fs.context.identityVersion);
+    if (identity !== fs.context.identityVersion) {
+        setIdentity(fs.context.identityVersion);
+        // Someone else: unknown until their own session read lands, never
+        // "signed out" in between.
+        setSettled(false);
+        setSettledSignedIn(false);
+        setSettledAuthSession(null);
+    }
     if (!session.isLoading && settledAuthSession !== liveAuthSession) {
         setSettledAuthSession(liveAuthSession);
     }
@@ -839,7 +851,7 @@ function PersonaAuth({ children }) {
     };
     const value = useMemo(() => ({
         strategy: "test-personas",
-        loaded: settled,
+        loaded: settled || revoked,
         pendingSsoRedirect: false,
         signedIn,
         signIn: personaSignIn,
@@ -1030,104 +1042,8 @@ function FsAuthzBridge({ children }) {
     // what /me resolves, so it re-keys the read.
     const organizationId = useReactiveOrganizationId();
     const signedIn = Boolean(base?.loaded && base.signedIn);
-    // Wave 5 — cache-wake epoch: `bustReadCacheAndWake` (identity change,
-    // entitlement move, role edit refetch) bumps it, re-running the /me read so
-    // permission + component-policy state is LIVE — every gate below re-renders
-    // with the fresh claim instead of riding a stale one.
-    const [wakeEpoch, setWakeEpoch] = useState(0);
-    useEffect(() => fs.readCache.subscribe(() => setWakeEpoch((e) => e + 1)), [fs]);
-    const authzScopeKey = JSON.stringify([
-        signedIn,
-        Boolean(base?.loaded),
-        organizationId,
-        wakeEpoch,
-    ]);
-    const [authz, setAuthz] = useState({
-        scopeKey: null,
-        roles: [],
-        permissions: [],
-        unassignedProductPermissions: [],
-        componentPolicies: [],
-        planChoiceAllowed: false,
-        loaded: false,
-    });
-    // Scope changes must deny in the render that observes the new org/cache
-    // epoch. Waiting for the effect below would commit one frame with the old
-    // claim. A mismatched snapshot is therefore synchronously treated as empty
-    // and unsettled (or settled signed-out once base auth has loaded).
-    const currentAuthz = authz.scopeKey === authzScopeKey
-        ? authz
-        : {
-            scopeKey: authzScopeKey,
-            roles: [],
-            permissions: [],
-            unassignedProductPermissions: [],
-            componentPolicies: [],
-            planChoiceAllowed: false,
-            loaded: !signedIn && Boolean(base?.loaded),
-        };
-    useEffect(() => {
-        if (!signedIn) {
-            // Signed out (or auth still loading): deny-defaults. They are SETTLED
-            // (authzLoaded) only once the auth layer itself has loaded — before
-            // that we genuinely don't know who the viewer is.
-            setAuthz({
-                scopeKey: authzScopeKey,
-                roles: [],
-                permissions: [],
-                unassignedProductPermissions: [],
-                componentPolicies: [],
-                planChoiceAllowed: false,
-                loaded: Boolean(base?.loaded),
-            });
-            return;
-        }
-        let alive = true;
-        void fs
-            .me()
-            .then((me) => {
-            if (!alive)
-                return;
-            setAuthz({
-                scopeKey: authzScopeKey,
-                roles: me?.roles ?? [],
-                permissions: me?.permissions ?? [],
-                unassignedProductPermissions: me?.unassignedProductPermissions ?? [],
-                componentPolicies: me?.componentAccessPolicies ?? [],
-                planChoiceAllowed: canChoosePlan(me?.subscriber),
-                loaded: true,
-            });
-        })
-            .catch(() => {
-            // Best-effort: an unreadable /me locks in the deny-by-default slice.
-            if (alive)
-                setAuthz({
-                    scopeKey: authzScopeKey,
-                    roles: [],
-                    permissions: [],
-                    unassignedProductPermissions: [],
-                    componentPolicies: [],
-                    planChoiceAllowed: false,
-                    loaded: true,
-                });
-        });
-        return () => {
-            alive = false;
-        };
-    }, [fs, signedIn, organizationId, base?.loaded, wakeEpoch, authzScopeKey]);
-    const value = useMemo(() => base
-        ? {
-            ...base,
-            roles: currentAuthz.roles,
-            permissions: currentAuthz.permissions,
-            // The unified grammar check (UA-1): `*` / `<subject>:*` / exact.
-            hasPermission: (key) => permissionSatisfies(key, currentAuthz.permissions) ||
-                permissionSatisfies(key, currentAuthz.unassignedProductPermissions),
-            componentPolicies: currentAuthz.componentPolicies,
-            planChoiceAllowed: currentAuthz.planChoiceAllowed,
-            authzLoaded: currentAuthz.loaded,
-        }
-        : null, [base, currentAuthz]);
+    const me = useResourceRead((options) => (signedIn ? fs.me(options) : Promise.resolve(null)), [fs, signedIn, organizationId], ["me", fs.context.businessId, organizationId], "me");
+    const value = useAuthz(base, me);
     if (!value)
         return _jsx(_Fragment, { children: children });
     return _jsx(AuthCtx.Provider, { value: value, children: children });
@@ -1165,29 +1081,31 @@ function FsAuthzBridge({ children }) {
 export function RequestScopedFsAuth({ organizationId, children, }) {
     const base = useOptionalFsAuth();
     const me = useMe({ organizationId });
-    const value = useMemo(() => {
+    const value = useAuthz(base, me);
+    return _jsx(AuthCtx.Provider, { value: value, children: children });
+}
+function useAuthz(base, me) {
+    return useMemo(() => {
         if (!base)
             return null;
-        const permissions = me.data?.permissions ?? [];
-        const unassignedProductPermissions = me.data?.unassignedProductPermissions ?? [];
+        // Kept while a refresh is out, so a gated screen never unmounts under the
+        // viewer. A new account or workspace clears `me.data` in the same render.
+        const claims = base.signedIn ? me.data : null;
+        const permissions = claims?.permissions ?? [];
+        const unassignedProductPermissions = claims?.unassignedProductPermissions ?? [];
         return {
             ...base,
-            roles: me.data?.roles ?? [],
+            roles: claims?.roles ?? [],
             permissions,
             hasPermission: (key) => permissionSatisfies(key, permissions) ||
                 permissionSatisfies(key, unassignedProductPermissions),
-            componentPolicies: me.data?.componentAccessPolicies ?? [],
-            planChoiceAllowed: base.loaded &&
-                base.signedIn &&
-                !me.isLoading &&
-                !me.error &&
-                canChoosePlan(me.data?.subscriber),
+            componentPolicies: claims?.componentAccessPolicies ?? [],
+            planChoiceAllowed: base.loaded && base.signedIn && canChoosePlan(claims?.subscriber),
             // An unreadable scoped `/me` is a settled deny-by-default result. Do not
             // inherit a claim from the selected workspace while this one is pending.
-            authzLoaded: base.loaded && (!base.signedIn || !me.isLoading),
+            authzLoaded: base.loaded && (!base.signedIn || claims !== null || !me.isLoading),
         };
     }, [base, me.data, me.isLoading]);
-    return _jsx(AuthCtx.Provider, { value: value, children: children });
 }
 /** Carries the managed sign-in layer's build stamp. Provided ONLY by
  *  {@link FsAuthProvider}: publishing a portal requires the stamp in its built

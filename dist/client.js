@@ -13,7 +13,7 @@
 import { buildContext, isMockMode, stripPlatformOverrides, } from "./config.js";
 import { resolveBootstrap } from "./bootstrap.js";
 import { FartherShoreNotReadyError } from "./errors/index.js";
-import { bustReadCache, bustReadCacheAndWake, bustEntitlementCaches, } from "./cache.js";
+import { bustReadCache, bustReadCacheAndWake, changeIdentity, bustEntitlementCaches, } from "./cache.js";
 import { coreFetch } from "./http.js";
 import { createManagedIntegration, } from "./integrations.js";
 import { createBusinessResource, } from "./resources/business.js";
@@ -27,7 +27,7 @@ import { createAccountSurface, } from "./resources/account.js";
 import { createEntitlementsResource, } from "./resources/entitlements.js";
 import { createRouteResource } from "./resources/route.js";
 import { createResourcesResource, } from "./resources/resources.js";
-import { persistOrganizationId, readPersistedOrganizationSelection, clearOrganizationSelection, restoreOrganizationSelection, } from "./organization.js";
+import { persistOrganizationId, readPersistedOrganizationSelection, clearOrganizationSelection, forgetObservedIdentity, restoreOrganizationSelection, } from "./organization.js";
 let mockModeBannerShown = false;
 function installMockTransport(ctx) {
     if (!mockModeBannerShown) {
@@ -125,7 +125,10 @@ export function createFartherShoreClientWithPlatformConfig(config = {}) {
     let cached = null;
     let inflight = null;
     let bootstrapRevision = 0;
-    function ensureBootstrap() {
+    function ensureBootstrap(options) {
+        // A resolve in flight is fresh enough, and others are waiting for it.
+        if (options?.fresh)
+            cached = null;
         if (cached)
             return Promise.resolve(cached);
         if (!inflight) {
@@ -177,35 +180,20 @@ export function createFartherShoreClientWithPlatformConfig(config = {}) {
         billPreview: () => warm(() => billing.getBillPreview()),
         balances: () => warm(() => billing.getBalances()),
     };
+    const auth = createAuthResource(ctx);
     return {
         context: ctx,
         bootstrap: ensureBootstrap,
         setApiKey(key) {
-            ctx.apiKey = key;
-            // A new credential may well be valid — let recovery fire again.
-            ctx.managedRecoveryLatched = false;
-        },
-        setSessionToken(token) {
-            // Same value → nothing changed → full no-op. Not an optimization: hosts
-            // legitimately re-assert the current token (render bodies, effects that
-            // re-run), and busting + waking on a no-op re-assert turns each one into
-            // a fleet-wide refetch burst. The 2026-07-29 stage portal outage was this
-            // amplification feeding core's per-IP rate limit.
-            if (token === ctx.sessionToken)
+            if (key === ctx.apiKey)
                 return;
-            if (token === null)
-                clearOrganizationSelection(ctx);
-            ctx.sessionToken = token;
+            ctx.apiKey = key;
+            // Not a new customer: the key they just created may still be on screen.
+            bustReadCacheAndWake(ctx);
             // A new credential may well be valid — let recovery fire again.
             ctx.managedRecoveryLatched = false;
-            ctx.gatewayContextToken = null;
-            // A genuinely new identity — never serve another session's reads, and
-            // WAKE the surfaces already showing the old one. A token arriving after a
-            // 401 (BYO-auth hosts resolve it asynchronously) is the case that
-            // matters: nothing else re-runs those reads, so a clear-only bust left
-            // the payment gate rendering its signed-out result all session.
-            bustReadCacheAndWake(ctx);
         },
+        setSessionToken: auth.setToken,
         setTokenProvider(provider) {
             // Closures can't be value-compared, so the wake keys on the INSTALL
             // TRANSITION instead: none→provider (the BYO "token source just became
@@ -223,10 +211,10 @@ export function createFartherShoreClientWithPlatformConfig(config = {}) {
             //
             // CONTRACT: any provider change that moves the IDENTITY — including an
             // account switch behind the SAME installed function — must be
-            // accompanied by `invalidate()`. The client cannot see inside the
-            // closure, so the CALLER signals real replacement. The managed Clerk
-            // bridge does this (it watches the resolved user id and invalidates on
-            // change); a BYO host swapping accounts owes the same call.
+            // accompanied by `invalidate({ accountChanged: true })`. The client
+            // cannot see inside the closure, so the CALLER signals real
+            // replacement. The managed Clerk bridge watches the resolved user id
+            // itself; a BYO host swapping accounts owes this call.
             if (provider === ctx.tokenProvider)
                 return;
             const hadProvider = ctx.tokenProvider != null;
@@ -236,7 +224,9 @@ export function createFartherShoreClientWithPlatformConfig(config = {}) {
             ctx.managedRecoveryLatched = false;
             ctx.gatewayContextToken = null;
             if (hadProvider !== hasProvider) {
-                bustReadCacheAndWake(ctx);
+                // Not a new customer: the managed bridge also does this on a remount,
+                // when the key they just created may not have been shown yet.
+                bustEntitlementCaches(ctx);
             }
             else if (hasProvider) {
                 // Re-install: keep the pre-0.23.0 semantics exactly — drop cached
@@ -283,11 +273,19 @@ export function createFartherShoreClientWithPlatformConfig(config = {}) {
         setOnUnauthorized(handler) {
             ctx.onUnauthorizedManaged = handler ?? undefined;
         },
-        invalidate() {
+        invalidate(options) {
             // Bust the read cache AND the gateway context token: an out-of-band state
             // change (e.g. a Stripe webhook landing during checkout reconciliation)
             // can move both the subscriber detail and what the edge grants.
-            bustEntitlementCaches(ctx);
+            // Not an identity change unless told: checkout polls this while a new
+            // customer's one-time key is on screen.
+            if (options?.accountChanged) {
+                forgetObservedIdentity(ctx);
+                clearOrganizationSelection(ctx);
+                changeIdentity(ctx);
+            }
+            else
+                bustEntitlementCaches(ctx);
             bootstrapRevision += 1;
             cached = null;
             inflight = null;
@@ -313,7 +311,7 @@ export function createFartherShoreClientWithPlatformConfig(config = {}) {
             },
         },
         business: createBusinessResource(ensureBootstrap),
-        auth: createAuthResource(ctx),
+        auth,
         keys,
         usage,
         usageLimits,

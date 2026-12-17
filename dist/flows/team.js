@@ -20,6 +20,7 @@
 // Three actions may be in flight at once, one per lane: the invite form, a
 // roster row, and the role definitions. They were independent before this
 // flow existed and a customer may start one while another is still saving.
+import { readOptions } from "../cache.js";
 import { deleteRoleIntent, openRoleIntent, saveRoleIntent, } from "../components/team-role-intent.js";
 import { FartherShoreApiError, toPublicMessage } from "../errors/index.js";
 import { memberLabel } from "../member-label.js";
@@ -411,6 +412,8 @@ const LOAD_FALLBACK = "We couldn't load your team. Please try again.";
 /* ── Implementation ────────────────────────────────────────────── */
 /** The resource name readers of the team share (see kit/resource-signal). */
 export const TEAM_RESOURCE = "team";
+/** Pending invitations: the roster itself is unchanged by one. */
+export const INVITES_RESOURCE = "invites";
 // The roster and the role definitions are also shown by the access flows
 // (member roles, the role editor), which share these two names: a change made
 // in either place refreshes the other.
@@ -855,12 +858,12 @@ export function createTeamFlow(options) {
         },
     });
     /* ── reads ─────────────────────────────────────────────────── */
-    function loadTeam(runtime = rt) {
+    function loadTeam(runtime = rt, fresh = false) {
         if (!hasMembers(sections))
             return Promise.resolve();
         runtime.update({ teamLoading: true, teamError: null });
         return runtime
-            .read("team", (signal) => fs.team.list({ signal }), (team) => ({ team, teamLoading: false, teamError: null }), (error) => ({
+            .read("team", (signal) => fs.team.list(readOptions(signal, fresh)), (team) => ({ team, teamLoading: false, teamError: null }), (error) => ({
             team: null,
             teamLoading: false,
             teamError: {
@@ -868,12 +871,12 @@ export function createTeamFlow(options) {
                 message: toPublicMessage(error, LOAD_FALLBACK),
             },
         }))
-            .then(syncInvites);
+            .then(() => syncInvites(fresh));
     }
-    function loadRoles(runtime = rt) {
+    function loadRoles(runtime = rt, fresh = false) {
         runtime.update({ rolesLoading: true });
         return runtime
-            .read("roles", (signal) => fs.team.roles.list({ signal }), (roles) => ({
+            .read("roles", (signal) => fs.team.roles.list(readOptions(signal, fresh)), (roles) => ({
             roles,
             rolesLoading: false,
             rolesFailure: null,
@@ -885,24 +888,25 @@ export function createTeamFlow(options) {
             rolesFailure: isHiddenError(error) ? "hidden" : "error",
             callerCleared: false,
         }))
-            .then(syncInvites);
+            .then(() => syncInvites(fresh));
     }
     /** Re-read the caller's standing after a role write. Until it lands the
      *  roster offers nothing: the write may have changed what they may do. */
-    function refreshCaller() {
+    function refreshCaller(fresh = false) {
         rt.update({ callerCleared: true });
         syncInvites();
-        return loadRoles();
+        return loadRoles(rt, fresh);
     }
-    function loadProduct(runtime = rt) {
+    function loadProduct(runtime = rt, fresh = false) {
         if (!hasRoles(sections))
             return Promise.resolve();
         runtime.update({ productLoading: true });
         return runtime.read("product", async (signal) => {
-            const settings = await fs.rbac.settings.get({ signal });
+            const options = readOptions(signal, fresh);
+            const settings = await fs.rbac.settings.get(options);
             const [catalog, roles] = await Promise.all([
-                fs.rbac.catalog({ signal }),
-                fs.rbac.roles.list({ signal }),
+                fs.rbac.catalog(options),
+                fs.rbac.roles.list(options),
             ]);
             return {
                 settings,
@@ -929,8 +933,8 @@ export function createTeamFlow(options) {
             ? {}
             : { roleMode: null, rolesNotice: ROLE_GONE };
     }
-    function loadInvites() {
-        return rt.read("invites", (signal) => fs.team.invites.list({ signal }), (invites) => ({ invites, invitesError: null }), (error) => ({
+    function loadInvites(fresh = false) {
+        return rt.read("invites", (signal) => fs.team.invites.list(readOptions(signal, fresh)), (invites) => ({ invites, invitesError: null }), (error) => ({
             invites: [],
             invitesError: {
                 code: "load_failed",
@@ -939,7 +943,7 @@ export function createTeamFlow(options) {
         }));
     }
     /** Invitations are read only while the viewer may invite. */
-    function syncInvites() {
+    function syncInvites(fresh = false) {
         if (!hasInvites(sections) || !rt.isActive())
             return;
         const want = rt.getSnapshot().can.invite;
@@ -948,34 +952,39 @@ export function createTeamFlow(options) {
         invitesWanted = want;
         if (want) {
             rt.update({ invites: [], invitesError: null });
-            void loadInvites();
+            void loadInvites(fresh);
         }
     }
     /* ── change notification ───────────────────────────────────── */
-    function refreshAll() {
+    function refreshAll(fresh = false) {
         if (!rt.isActive())
             return;
         if (hasMembers(sections)) {
-            void loadTeam();
-            void refreshCaller();
+            void loadTeam(rt, fresh);
+            void refreshCaller(fresh);
         }
         else if (hasRoles(sections))
-            void loadRoles();
+            void loadRoles(rt, fresh);
         if (hasRoles(sections))
-            void loadProduct();
+            void loadProduct(rt, fresh);
         if (sections === "invites") {
             // The invitations card re-reads the list another surface changed,
             // and the caller's standing with it.
             if (rt.getSnapshot().can.invite)
-                void loadInvites();
-            void loadRoles();
+                void loadInvites(fresh);
+            void loadRoles(rt, fresh);
         }
     }
     const onOtherChange = () => refreshAll();
+    const onInvitesChange = () => {
+        if (rt.isActive() && invitesWanted)
+            void loadInvites();
+    };
     const stops = [
         onResourceChanged(fs, TEAM_RESOURCE, onOtherChange),
         onResourceChanged(fs, TEAM_MEMBERS_RESOURCE, onOtherChange),
         onResourceChanged(fs, ACCESS_ROLES_RESOURCE, onOtherChange),
+        onResourceChanged(fs, INVITES_RESOURCE, onInvitesChange),
     ];
     const stopListening = () => {
         for (const stop of stops)
@@ -1105,7 +1114,7 @@ export function createTeamFlow(options) {
             // on the latest version.
             if (isRevisionConflict(error)) {
                 rt.update({ roleMode: null });
-                await loadRoles();
+                await loadRoles(rt, true);
                 if (!op.live())
                     return failed(rolesError);
             }
@@ -1156,7 +1165,7 @@ export function createTeamFlow(options) {
                 return;
             toast("members", `Revoked the invite for ${invite.email}`);
             // Other flows on this client list the invitation too.
-            notifyResourceChanged(fs, TEAM_RESOURCE, onOtherChange);
+            notifyResourceChanged(fs, INVITES_RESOURCE, onInvitesChange);
         });
     }
     async function doDeleteRole() {
@@ -1258,7 +1267,7 @@ export function createTeamFlow(options) {
                 if (!op.live())
                     return failed(FLOW_ERRORS.disposed);
                 toast("members", `Invite sent to ${value}`);
-                notifyResourceChanged(fs, TEAM_RESOURCE, onOtherChange);
+                notifyResourceChanged(fs, INVITES_RESOURCE, onInvitesChange);
                 return succeeded;
             }
             catch (error) {
@@ -1547,7 +1556,7 @@ export function createTeamFlow(options) {
         async refresh() {
             if (rt.view().disposed)
                 return failed(FLOW_ERRORS.disposed);
-            refreshAll();
+            refreshAll(true);
             return succeeded;
         },
     };

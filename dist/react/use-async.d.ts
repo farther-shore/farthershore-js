@@ -1,3 +1,4 @@
+import { type ReadSignal } from "../flows/kit/resource-signal.js";
 export interface AsyncState<T> {
     data: T | null;
     loading: boolean;
@@ -49,3 +50,17 @@ export declare function _nextAsyncGenerationForTest(current: bigint): bigint;
  *  does not derive it from `deps` (deps often carry non-serializable values
  *  like the client instance), so each hook builds its own. */
 export declare function useAsync<T>(fn: (signal: AbortSignal) => Promise<T>, deps: readonly unknown[], queryKey: readonly unknown[]): AsyncResult<T>;
+export declare function useResourceRead<T>(fn: (options: {
+    signal: AbortSignal;
+    fresh: boolean;
+}) => Promise<T>, deps: readonly unknown[], queryKey: readonly unknown[], resource?: ReadSignal): {
+    data: T | null;
+    error: Error | null;
+    isLoading: boolean;
+    isError: boolean;
+    isSuccess: boolean;
+    refetch: (options?: {
+        fresh: boolean;
+    }) => Promise<void>;
+    queryKey: readonly unknown[];
+};

@@ -1,7 +1,7 @@
 import { coreFetch } from "../http.js";
-import { bustReadCache, cachedRead } from "../cache.js";
+import { cachedRead } from "../cache.js";
 import { FartherShoreError } from "../errors/index.js";
-import { mePath, requireBusinessId } from "./_shared.js";
+import { mePath, requireBusinessId, writeAccount } from "./_shared.js";
 function mapKey(k) {
     return {
         id: k.id,
@@ -51,22 +51,22 @@ function requireServiceAccountUpdate(input) {
 }
 export function createKeysResource(ctx) {
     return {
-        async list() {
+        async list(options) {
             // Read-through cached (cache.ts): a hover-prefetch and the page's own
             // hook share one request. The cache owns the fetch lifecycle, so the
             // caller's AbortSignal is deliberately not threaded through.
             const businessId = requireBusinessId(ctx);
-            return cachedRead(ctx, ["keys.list", businessId], async () => {
+            return cachedRead(ctx, ["apiKeys", businessId], async () => {
                 const raw = await coreFetch(ctx, {
                     method: "GET",
                     path: mePath(businessId, "/api-keys"),
                 });
                 return raw.map(mapKey);
-            });
+            }, options);
         },
         async create(input = {}) {
             const businessId = requireBusinessId(ctx);
-            const raw = await coreFetch(ctx, {
+            const raw = await writeAccount(ctx, "apiKeys", {
                 method: "POST",
                 path: mePath(businessId, "/api-keys"),
                 body: {
@@ -78,31 +78,29 @@ export function createKeysResource(ctx) {
                     memberId: input.memberId,
                 },
             });
-            bustReadCache(ctx);
             return withSecret(raw);
         },
         async revoke(keyId) {
             const businessId = requireBusinessId(ctx);
-            await coreFetch(ctx, {
+            await writeAccount(ctx, "apiKeys", {
                 method: "DELETE",
                 path: mePath(businessId, `/api-keys/${encodeURIComponent(keyId)}`),
             });
-            bustReadCache(ctx);
         },
         async rotate(keyId) {
             const businessId = requireBusinessId(ctx);
-            const raw = await coreFetch(ctx, {
+            const raw = await writeAccount(ctx, "apiKeys", {
                 method: "POST",
                 path: mePath(businessId, `/api-keys/${encodeURIComponent(keyId)}/rotate`),
             });
-            bustReadCache(ctx);
             return withSecret(raw);
         },
         serviceAccounts: {
             async list(options = {}) {
                 const businessId = requireBusinessId(ctx);
                 return cachedRead(ctx, [
-                    "keys.serviceAccounts.list",
+                    "serviceAccounts",
+                    "accounts",
                     businessId,
                     String(options.limit ?? 100),
                     String(options.offset ?? 0),
@@ -111,15 +109,14 @@ export function createKeysResource(ctx) {
                         method: "GET",
                         path: mePath(businessId, "/service-accounts"),
                         query: { limit: options.limit, offset: options.offset },
-                        signal: options.signal,
                     });
                     return expectPage(response, "Service-account list");
-                });
+                }, options);
             },
             async create(input) {
                 const businessId = requireBusinessId(ctx);
                 requireRequestedPermissions(input.requestedPermissions);
-                const result = await coreFetch(ctx, {
+                return writeAccount(ctx, "serviceAccounts", {
                     method: "POST",
                     path: mePath(businessId, "/service-accounts"),
                     body: {
@@ -129,13 +126,11 @@ export function createKeysResource(ctx) {
                         usageLimit: input.usageLimit,
                     },
                 });
-                bustReadCache(ctx);
-                return result;
             },
             async update(serviceAccountId, input) {
                 const businessId = requireBusinessId(ctx);
                 requireServiceAccountUpdate(input);
-                const result = await coreFetch(ctx, {
+                return writeAccount(ctx, "serviceAccounts", {
                     method: "PATCH",
                     path: mePath(businessId, `/service-accounts/${encodeURIComponent(serviceAccountId)}`),
                     body: {
@@ -143,33 +138,29 @@ export function createKeysResource(ctx) {
                         usageLimit: input.usageLimit,
                     },
                 });
-                bustReadCache(ctx);
-                return result;
             },
             async rotate(serviceAccountId) {
                 const businessId = requireBusinessId(ctx);
-                const result = await coreFetch(ctx, {
+                return writeAccount(ctx, "serviceAccounts", {
                     method: "POST",
                     path: mePath(businessId, `/service-accounts/${encodeURIComponent(serviceAccountId)}/rotate`),
                     body: {},
                 });
-                bustReadCache(ctx);
-                return result;
             },
             async revoke(serviceAccountId) {
                 const businessId = requireBusinessId(ctx);
-                await coreFetch(ctx, {
+                await writeAccount(ctx, "serviceAccounts", {
                     method: "POST",
                     path: mePath(businessId, `/service-accounts/${encodeURIComponent(serviceAccountId)}/revoke`),
                     body: {},
                 });
-                bustReadCache(ctx);
             },
             approvals: {
                 async list(options = {}) {
                     const businessId = requireBusinessId(ctx);
                     return cachedRead(ctx, [
-                        "keys.serviceAccounts.approvals.list",
+                        "serviceAccounts",
+                        "approvals",
                         businessId,
                         String(options.limit ?? 100),
                         String(options.offset ?? 0),
@@ -178,30 +169,25 @@ export function createKeysResource(ctx) {
                             method: "GET",
                             path: mePath(businessId, "/service-account-approvals"),
                             query: { limit: options.limit, offset: options.offset },
-                            signal: options.signal,
                         });
                         return expectPage(response, "Service-account approval list");
-                    });
+                    }, options);
                 },
                 async approve(approvalId, input = {}) {
                     const businessId = requireBusinessId(ctx);
-                    const result = await coreFetch(ctx, {
+                    return writeAccount(ctx, "serviceAccounts", {
                         method: "POST",
                         path: mePath(businessId, `/service-account-approvals/${encodeURIComponent(approvalId)}/approve`),
                         body: { grantedPermissions: input.grantedPermissions },
                     });
-                    bustReadCache(ctx);
-                    return result;
                 },
                 async deny(approvalId) {
                     const businessId = requireBusinessId(ctx);
-                    const result = await coreFetch(ctx, {
+                    return writeAccount(ctx, "serviceAccounts", {
                         method: "POST",
                         path: mePath(businessId, `/service-account-approvals/${encodeURIComponent(approvalId)}/deny`),
                         body: {},
                     });
-                    bustReadCache(ctx);
-                    return result;
                 },
             },
         },

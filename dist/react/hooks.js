@@ -1,117 +1,89 @@
 "use client";
-// Thin hooks over the client — each is a data-fetch (useAsync) plus, where it
+// Thin hooks over the client — each is a data-fetch (useResourceRead) plus, where it
 // makes sense, the matching mutations (so a component never reaches for the raw
 // client). All routing/auth still lives in the SDK.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, } from "react";
 import { FartherShoreApiError, } from "../errors/index.js";
 import { buildPinnedMeterUsageRows, } from "../format/catalog-display.js";
-import { API_KEYS_RESOURCE } from "../flows/api-keys.js";
-import { notifyResourceChanged, onResourceChanged, } from "../flows/kit/resource-signal.js";
+import { onReadChanged } from "../flows/kit/resource-signal.js";
 import { useFartherShore } from "./provider.js";
 import { useReadScope } from "./scope.js";
-import { useAsync } from "./use-async.js";
+import { useResourceRead } from "./use-async.js";
 export function useBootstrap() {
     const fs = useFartherShore();
-    return useAsync(() => fs.bootstrap(), [fs], ["bootstrap", fs.context.businessId]);
+    return useResourceRead(fs.bootstrap, [fs], ["bootstrap", fs.context.businessId]);
 }
 export function useBusiness() {
     const fs = useFartherShore();
-    return useAsync(() => fs.business.get(), [fs], ["business", fs.context.businessId]);
+    return useResourceRead(fs.business.get, [fs], ["business", fs.context.businessId]);
 }
 /** The product's declared counted-resource catalog (W5.1) — name + label +
  *  scope + per-plan cap. Resolved from `bootstrap()`, so it joins the memoized
  *  resolve round-trip (no extra fetch). */
 export function useDeclaredResources() {
     const fs = useFartherShore();
-    return useAsync(() => fs.business.resources(), [fs], ["declaredResources", fs.context.businessId]);
+    return useResourceRead(fs.business.resources, [fs], ["declaredResources", fs.context.businessId]);
 }
 export function useSession() {
     const { fs, businessId, organizationId } = useReadScope();
-    const state = useAsync((signal) => fs.auth.getSession({ signal }), [fs, businessId, organizationId], ["session", businessId, organizationId]);
+    const state = useResourceRead((options) => fs.auth.getSession(options), [fs, businessId, organizationId], ["session", businessId, organizationId], "me");
     return {
         ...state,
-        async signOut() {
-            await fs.auth.signOut();
-            state.refetch();
-        },
+        signOut: fs.auth.signOut,
     };
 }
 export function useApiKeys() {
     const { fs, businessId, organizationId } = useReadScope();
-    const state = useAsync((signal) => fs.keys.list({ signal }), [fs, businessId, organizationId], ["apiKeys", businessId, organizationId]);
-    // Stay in step with the other readers of the key list on this client (a
-    // keys flow, another `useApiKeys`): refetch when one of them changes it, and
-    // tell them when this hook does.
-    const { refetch } = state;
-    const onOtherChange = useCallback(() => void refetch(), [refetch]);
-    useEffect(() => onResourceChanged(fs, API_KEYS_RESOURCE, onOtherChange), [fs, onOtherChange]);
-    const changed = () => {
-        state.refetch();
-        notifyResourceChanged(fs, API_KEYS_RESOURCE, onOtherChange);
-    };
+    const state = useResourceRead((options) => fs.keys.list(options), [fs, businessId, organizationId], ["apiKeys", businessId, organizationId], "apiKeys");
     return {
         ...state,
-        async create(input) {
-            const key = await fs.keys.create(input);
-            changed();
-            return key;
-        },
-        async revoke(keyId) {
-            await fs.keys.revoke(keyId);
-            changed();
-        },
-        async rotate(keyId) {
-            const key = await fs.keys.rotate(keyId);
-            changed();
-            return key;
-        },
+        create: fs.keys.create,
+        revoke: fs.keys.revoke,
+        rotate: fs.keys.rotate,
     };
 }
 export function useServiceAccounts(options) {
     const { fs, businessId, organizationId } = useReadScope();
     const enabled = options?.enabled ?? true;
-    const state = useAsync(async () => {
+    const state = useResourceRead(async (options) => {
         if (!enabled)
             return { accounts: [], approvals: [] };
         const [accountsPage, approvalsPage] = await Promise.all([
-            fs.keys.serviceAccounts.list(),
-            fs.keys.serviceAccounts.approvals.list(),
+            fs.keys.serviceAccounts.list(options),
+            fs.keys.serviceAccounts.approvals.list(options),
         ]);
         return { accounts: accountsPage.data, approvals: approvalsPage.data };
-    }, [fs, businessId, organizationId, enabled], ["serviceAccounts", businessId, organizationId, enabled]);
-    async function mutate(operation) {
-        const result = await operation();
-        state.refetch();
-        return result;
-    }
+    }, [fs, businessId, organizationId, enabled], ["serviceAccounts", businessId, organizationId, enabled], "serviceAccounts");
+    const { create, update, rotate, revoke, approvals } = fs.keys.serviceAccounts;
     return {
         ...state,
-        create: (input) => mutate(() => fs.keys.serviceAccounts.create(input)),
-        update: (serviceAccountId, input) => mutate(() => fs.keys.serviceAccounts.update(serviceAccountId, input)),
-        rotate: (serviceAccountId) => mutate(() => fs.keys.serviceAccounts.rotate(serviceAccountId)),
-        revoke: (serviceAccountId) => mutate(() => fs.keys.serviceAccounts.revoke(serviceAccountId)),
-        approve: (approvalId, input) => mutate(() => fs.keys.serviceAccounts.approvals.approve(approvalId, input)),
-        deny: (approvalId) => mutate(() => fs.keys.serviceAccounts.approvals.deny(approvalId)),
+        create,
+        update,
+        rotate,
+        revoke,
+        approve: approvals.approve,
+        deny: approvals.deny,
     };
 }
 export function useUsageLimits() {
     const { fs, businessId, organizationId } = useReadScope();
-    const state = useAsync(async (signal) => {
-        let page = await fs.usageLimits.list({ signal });
+    const state = useResourceRead(async (options) => {
+        let page = await fs.usageLimits.list(options);
         const rows = [...page.data];
         while (page.pagination.hasMore) {
             page = await fs.usageLimits.list({
-                signal,
+                ...options,
                 limit: page.pagination.limit,
                 offset: page.pagination.offset + page.pagination.limit,
             });
             rows.push(...page.data);
         }
         return rows;
-    }, [fs, businessId, organizationId], ["usageLimits", businessId, organizationId]);
+    }, [fs, businessId, organizationId], ["usageLimits", businessId, organizationId], "usageLimits");
     async function mutate(operation) {
         const result = await operation();
-        await state.refetch();
+        // Joins the read the write already started, and waits for it to land.
+        await state.refetch({ fresh: false });
         return result;
     }
     return {
@@ -127,7 +99,7 @@ export function useUsage(range) {
     const { fs, businessId, organizationId } = useReadScope();
     // One round-trip via snapshot() — summary + events + billingBasis together —
     // instead of two separate calls, and it carries the basis the UI needs.
-    return useAsync((signal) => fs.usage.snapshot(range, { signal }), [fs, businessId, organizationId, range?.from, range?.to], [
+    return useResourceRead((options) => fs.usage.snapshot(range, options), [fs, businessId, organizationId, range?.from, range?.to], [
         "usage",
         businessId,
         organizationId,
@@ -146,7 +118,7 @@ export function useUsage(range) {
  */
 export function useUsageSummary(range) {
     const { fs, businessId, organizationId } = useReadScope();
-    return useAsync((signal) => fs.usage.snapshot(range, { signal, includeEvents: false }), [fs, businessId, organizationId, range?.from, range?.to], [
+    return useResourceRead((options) => fs.usage.snapshot(range, { ...options, includeEvents: false }), [fs, businessId, organizationId, range?.from, range?.to], [
         "usage-summary",
         businessId,
         organizationId,
@@ -161,27 +133,14 @@ export function useUsagePolicy(range) {
 }
 export function useBilling() {
     const { fs, businessId, organizationId } = useReadScope();
-    const state = useAsync((signal) => fs.billing.subscription({ signal }), [fs, businessId, organizationId], ["billing", businessId, organizationId]);
+    const state = useResourceRead((options) => fs.billing.subscription(options), [fs, businessId, organizationId], ["billing", businessId, organizationId]);
     return {
         ...state,
         openBillingPortal: (input) => fs.billing.openBillingPortal(input),
-        async cancel(input) {
-            const res = await fs.billing.cancelSubscription(input);
-            state.refetch();
-            return res;
-        },
-        addFunds: (input) => fs.billing.addFunds(input),
-        async restore() {
-            const res = await fs.billing.restoreSubscription();
-            state.refetch();
-            return res;
-        },
-        async changePlan(input) {
-            const res = await fs.billing.changePlan(input);
-            if (!res.checkoutUrl && !res.portalRedirect)
-                state.refetch();
-            return res;
-        },
+        cancel: fs.billing.cancelSubscription,
+        addFunds: fs.billing.addFunds,
+        restore: fs.billing.restoreSubscription,
+        changePlan: fs.billing.changePlan,
     };
 }
 /**
@@ -198,7 +157,7 @@ export function useBilling() {
  */
 export function useBillPreview() {
     const { fs, businessId, organizationId } = useReadScope();
-    return useAsync((signal) => fs.billing.getBillPreview({ signal }), [fs, businessId, organizationId], ["billPreview", businessId, organizationId]);
+    return useResourceRead((options) => fs.billing.getBillPreview(options), [fs, businessId, organizationId], ["billPreview", businessId, organizationId]);
 }
 /**
  * The signed-in subscriber's usage-unit balances (`GET /me/balance`) — one per
@@ -211,11 +170,11 @@ export function useBillPreview() {
  */
 export function useBalances() {
     const { fs, businessId, organizationId } = useReadScope();
-    return useAsync((signal) => fs.billing.getBalances({ signal }), [fs, businessId, organizationId], ["balances", businessId, organizationId]);
+    return useResourceRead((options) => fs.billing.getBalances(options), [fs, businessId, organizationId], ["balances", businessId, organizationId]);
 }
 export function usePlans() {
     const fs = useFartherShore();
-    const state = useAsync(() => fs.plans.list(), [fs], ["plans", fs.context.businessId]);
+    const state = useResourceRead(fs.plans.list, [fs], ["plans", fs.context.businessId]);
     return {
         ...state,
         subscribe: (input) => fs.plans.subscribe(input),
@@ -229,7 +188,7 @@ export function useMe(options) {
     const requestOrganizationId = options?.organizationId === undefined
         ? organizationId
         : options.organizationId;
-    return useAsync((signal) => fs.me({ signal, organizationId: options?.organizationId }), [fs, businessId, requestOrganizationId], ["me", businessId, requestOrganizationId]);
+    return useResourceRead((read) => fs.me({ ...read, organizationId: options?.organizationId }), [fs, businessId, requestOrganizationId], ["me", businessId, requestOrganizationId], "me");
 }
 export function usePinnedPlan() {
     const me = useMe();
@@ -272,22 +231,15 @@ export function usePinnedUsageRows(range) {
 /** Multi-org subscription contexts (the org switcher's data). */
 export function useSubscriptionContexts(strict = false) {
     const fs = useFartherShore();
-    return useAsync((signal) => fs.organizations.contexts({ signal, strict }), [fs, strict], ["subscriptionContexts", fs.context.businessId]);
+    return useResourceRead((options) => fs.organizations.contexts({ ...options, strict }), [fs, strict], ["subscriptionContexts", fs.context.businessId], "subscriptionContexts");
 }
 export function useTeam() {
     const { fs, businessId, organizationId } = useReadScope();
-    const state = useAsync((signal) => fs.team.list({ signal }), [fs, businessId, organizationId], ["team", businessId, organizationId]);
+    const state = useResourceRead((options) => fs.team.list(options), [fs, businessId, organizationId], ["team", businessId, organizationId], "team");
     return {
         ...state,
-        async remove(membershipId) {
-            await fs.team.remove(membershipId);
-            state.refetch();
-        },
-        async assignRoles(membershipId, roles) {
-            const m = await fs.team.assignRoles(membershipId, roles);
-            state.refetch();
-            return m;
-        },
+        remove: fs.team.remove,
+        assignRoles: fs.team.assignRoles,
     };
 }
 /** The subscriber's per-category notification preferences (opt-out model).
@@ -295,14 +247,10 @@ export function useTeam() {
  *  a read failure surfaces on `.error` (drives the page's error state). */
 export function useNotificationPreferences() {
     const { fs, businessId, organizationId } = useReadScope();
-    const state = useAsync((signal) => fs.notifications.preferences({ signal }), [fs, businessId, organizationId], ["notificationPreferences", businessId, organizationId]);
+    const state = useResourceRead((options) => fs.notifications.preferences(options), [fs, businessId, organizationId], ["notificationPreferences", businessId, organizationId], "notificationPreferences");
     return {
         ...state,
-        async update(patch) {
-            const next = await fs.notifications.updatePreferences(patch);
-            state.refetch();
-            return next;
-        },
+        update: fs.notifications.updatePreferences,
     };
 }
 /** Subscriber audit log, refetched when the (serialized) filters change — now
@@ -313,7 +261,7 @@ export function useAuditLogs(filters) {
     const requestOrganizationId = filters?.organizationId === undefined
         ? organizationId
         : filters.organizationId;
-    return useAsync((signal) => fs.auditLogs.list({ ...filters, signal }), [
+    return useResourceRead((options) => fs.auditLogs.list({ ...filters, ...options }), [
         fs,
         businessId,
         requestOrganizationId,
@@ -335,7 +283,7 @@ export function useAuditLogs(filters) {
         filters?.to ?? null,
         filters?.cursor ?? null,
         filters?.limit ?? null,
-    ]);
+    ], "auditLogs");
 }
 /**
  * Audit log with ACCUMULATING cursor pagination (W9.1d) — the "Load older" UX.
@@ -355,7 +303,9 @@ export function usePaginatedAuditLogs(filters) {
     // Serialize the non-cursor filters so a filter/org change re-keys the first
     // page (and clears the accumulation) without a new object identity per render
     // forcing a refetch.
+    const identity = fs?.context?.identityVersion;
     const filterKey = JSON.stringify([
+        identity,
         businessId,
         requestOrganizationId,
         filters?.action ?? null,
@@ -365,7 +315,8 @@ export function usePaginatedAuditLogs(filters) {
         filters?.to ?? null,
         filters?.limit ?? null,
     ]);
-    const [pages, setPages] = useState([]);
+    const [stored, setStored] = useState({ fs, key: filterKey, pages: [] });
+    const pages = stored.fs === fs && stored.key === filterKey ? stored.pages : [];
     const [loading, setLoading] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState(null);
@@ -376,10 +327,10 @@ export function usePaginatedAuditLogs(filters) {
         : null;
     const exhausted = pages.length > 0 && lastCursor === null;
     // A monotonically increasing token so a late response from a superseded
-    // filter/page never lands in state (the useAsync active-flag equivalent for
+    // filter/page never lands in state (the useResourceRead active-flag equivalent for
     // imperative loads).
     const reqRef = useRef(0);
-    const fetchPage = useCallback(async (cursor, append) => {
+    const fetchPage = useCallback(async (cursor, append, fresh = false) => {
         const token = ++reqRef.current;
         if (append)
             setLoadingMore(true);
@@ -387,17 +338,25 @@ export function usePaginatedAuditLogs(filters) {
             setLoading(true);
         setError(null);
         try {
-            const page = await fs.auditLogs.list({
+            const request = {
                 ...filters,
                 cursor,
-                // do not forward an outer cursor — pagination is owned here
-            });
-            if (token !== reqRef.current)
+                fresh,
+            };
+            const page = await fs.auditLogs.list(request);
+            if (token !== reqRef.current || identity !== fs.context.identityVersion)
                 return; // superseded
-            setPages((prev) => (append ? [...prev, page] : [page]));
+            setStored((prev) => ({
+                fs,
+                key: filterKey,
+                fresh,
+                pages: append && prev.fs === fs && prev.key === filterKey
+                    ? [...prev.pages, page]
+                    : [page],
+            }));
         }
         catch (e) {
-            if (token !== reqRef.current)
+            if (token !== reqRef.current || identity !== fs.context.identityVersion)
                 return;
             setError(e instanceof Error ? e : new Error(String(e)));
         }
@@ -410,15 +369,22 @@ export function usePaginatedAuditLogs(filters) {
         // filters is spread by value above; filterKey captures the meaningful
         // identity so we depend on it rather than the unstable object.
     }, [fs, filterKey]);
-    // First page on mount + whenever the filter/org key changes. Resets the
-    // accumulation.
     useEffect(() => {
-        setPages([]);
-        void fetchPage(undefined, false);
-        // `fetchPage` is intentionally omitted: it is keyed on the same `filterKey`,
-        // so depending on `filterKey` alone re-runs the first page on the meaningful
-        // change without an extra identity churn.
-    }, [filterKey]);
+        const reload = () => {
+            if (identity !== fs.context.identityVersion)
+                return;
+            setStored({ fs, key: filterKey, pages: [] });
+            void fetchPage(undefined, false);
+        };
+        reload();
+        const stop = onReadChanged(fs.context, "auditLogs", reload);
+        const unsubscribe = fs.readCache.subscribe(reload);
+        return () => {
+            reqRef.current++;
+            stop();
+            unsubscribe();
+        };
+    }, [fs, filterKey, fetchPage]);
     const items = useMemo(() => {
         const byId = new Map();
         for (const page of pages) {
@@ -432,12 +398,12 @@ export function usePaginatedAuditLogs(filters) {
     const loadMore = useCallback(() => {
         if (loading || loadingMore || exhausted || lastCursor == null)
             return;
-        void fetchPage(lastCursor, true);
-    }, [loading, loadingMore, exhausted, lastCursor, fetchPage]);
+        void fetchPage(lastCursor, true, stored.fresh);
+    }, [loading, loadingMore, exhausted, lastCursor, fetchPage, stored.fresh]);
     const reset = useCallback(() => {
-        setPages([]);
-        void fetchPage(undefined, false);
-    }, [fetchPage]);
+        setStored({ fs, key: filterKey, pages: [] });
+        void fetchPage(undefined, false, true);
+    }, [fetchPage, filterKey]);
     return {
         items,
         loading,
@@ -456,7 +422,7 @@ export function usePaginatedAuditLogs(filters) {
  */
 export function useEntitlements() {
     const { fs, businessId, organizationId } = useReadScope();
-    return useAsync(() => fs.entitlements.snapshot(), [fs, businessId, organizationId], ["entitlements", businessId, organizationId]);
+    return useResourceRead(fs.entitlements.snapshot, [fs, businessId, organizationId], ["entitlements", businessId, organizationId], "me");
 }
 /**
  * Per-resource `{ limit, current }` for the pinned plan — the "N of M"
@@ -467,9 +433,9 @@ export function useEntitlements() {
 export function useResourceLimitUsage() {
     const { fs, businessId, organizationId } = useReadScope();
     // No per-caller signal — the resource read-through cache owns the fetch
-    // lifecycle (like usePlans/useBootstrap); useAsync's active-flag guard makes
+    // lifecycle (like usePlans/useBootstrap); useResourceRead's active-flag guard makes
     // unmount safe without aborting a shared read.
-    return useAsync(() => fs.entitlements.resourceLimitUsage(), [fs, businessId, organizationId], ["resourceLimitUsage", businessId, organizationId]);
+    return useResourceRead(fs.entitlements.resourceLimitUsage, [fs, businessId, organizationId], ["resourceLimitUsage", businessId, organizationId], "resourceLimitUsage");
 }
 /**
  * The live `X-RateLimit-*` budget observed on the most recent `fs.route` gateway
@@ -497,7 +463,7 @@ export function useRouteRateLimit() {
  */
 export function useResourcesList(name) {
     const { fs, businessId, organizationId } = useReadScope();
-    const state = useAsync((signal) => fs.resources(name).list({ signal }), [fs, businessId, organizationId, name], ["resourcesList", businessId, organizationId, name]);
+    const state = useResourceRead((options) => fs.resources(name).list(options), [fs, businessId, organizationId, name], ["resourcesList", businessId, organizationId, name]);
     // A local optimistic overlay applied on top of the fetched list. Each entry
     // patches the corresponding record; the list re-derives from `state.data`
     // every render. A refetch does NOT automatically supersede the overlay — the
@@ -507,12 +473,13 @@ export function useResourcesList(name) {
     //      one org/resource never leak into another (B3);
     //   2) it PRUNES entries the refetched `state.data` already reflects, so a
     //      superseded optimistic upsert/removal can't permanently mask the server.
+    const identity = fs?.context?.identityVersion;
     const [overlay, setOverlay] = useState(() => ({ upserts: new Map(), removed: new Set() }));
     // B3 — reset the overlay when the read scope changes (same deps as the read).
     // A switch to another org or resource starts from a clean optimistic slate.
     useEffect(() => {
         setOverlay({ upserts: new Map(), removed: new Set() });
-    }, [businessId, organizationId, name]);
+    }, [fs, identity, businessId, organizationId, name]);
     // B3 — once a fresh server READ lands (state.data identity changes — NOT an
     // in-place optimistic mutation, which never touches state.data), the server is
     // authoritative for every id it returned. Drop overlay entries that read has
@@ -604,15 +571,15 @@ export function useResourcesList(name) {
  */
 export function useResource(name, id) {
     const { fs, businessId, organizationId } = useReadScope();
-    return useAsync((signal) => fs
+    return useResourceRead((options) => fs
         .resources(name)
-        .get(id, { signal })
+        .get(id, options)
         .catch((err) => {
         if (err instanceof FartherShoreApiError && err.status === 404) {
             return null;
         }
         throw err;
-    }), [fs, businessId, organizationId, name, id], ["resource", businessId, organizationId, name, id]);
+    }), [fs, businessId, organizationId, name, id], ["resource", businessId, organizationId, name, id], `resource:${name}`);
 }
 /**
  * Authoritative `{ count, cap }` usage for a product-declared resource (W5.2) —
@@ -621,5 +588,5 @@ export function useResource(name, id) {
  */
 export function useResourceUsage(name) {
     const { fs, businessId, organizationId } = useReadScope();
-    return useAsync((signal) => fs.resources(name).count({ signal }), [fs, businessId, organizationId, name], ["resourceUsage", businessId, organizationId, name]);
+    return useResourceRead((options) => fs.resources(name).count(options), [fs, businessId, organizationId, name], ["resourceUsage", businessId, organizationId, name], `resourceUsage:${name}`);
 }

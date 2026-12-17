@@ -5,6 +5,7 @@
 // invoicing; nothing here re-derives a rate, an allowance or a total. Usage
 // amounts are nano-unit STRINGS formatted bigint-exact, never parsed to
 // Number. An opaque plan carries shares only, so no amount can reach a part.
+import { readOptions } from "../cache.js";
 import { toPublicMessage } from "../errors/index.js";
 import { formatCents, formatDate, formatUsageNanos, planUsageUnit, } from "../format/catalog-display.js";
 import { clientScope, createFlowRuntime, defineActions, defineParts, failed, FLOW_ERRORS, resolveCan, succeeded, } from "./kit/index.js";
@@ -297,9 +298,9 @@ function derive(state, view) {
  */
 export function createBillPreviewFlow(options) {
     const { fs } = options;
-    const loadPreview = (rt) => {
+    const loadPreview = (rt, fresh = false) => {
         rt.update({ loading: true, error: null });
-        return rt.read("preview", (signal) => fs.billing.getBillPreview({ signal }), (preview) => ({ preview, loading: false, error: null }), (error) => ({
+        return rt.read("preview", (signal) => fs.billing.getBillPreview(readOptions(signal, fresh)), (preview) => ({ preview, loading: false, error: null }), (error) => ({
             loading: false,
             error: {
                 code: "load_failed",
@@ -336,7 +337,7 @@ export function createBillPreviewFlow(options) {
                 return failed(FLOW_ERRORS.notAllowed);
             if (!rt.isActive())
                 return failed(FLOW_ERRORS.notApplicable);
-            await loadPreview(rt);
+            await loadPreview(rt, true);
             const error = rt.state().error;
             return error ? failed(error) : succeeded;
         },

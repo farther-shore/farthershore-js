@@ -215,8 +215,7 @@ export interface ClientContext {
     organizationSelection?: string | null;
     /** Whether the initial selection came from browser storage, rather than host config. */
     organizationSelectionRestored?: boolean;
-    /** Workspace lists belong to one identity; replaced when its selection is cleared. */
-    organizationIdentityScope?: object;
+    identityVersion: number;
     /** Subscribers notified when the imperative organization scope changes. */
     organizationListeners: Set<() => void>;
     /** Read-through cache backing `fs.prefetch.*` (see cache.ts). */

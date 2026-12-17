@@ -1,85 +1,98 @@
-// Session-scoped read-through cache — the prefetch foundation.
-//
-// Reads backing the portal's hot pages share one short-lived entry per
-// (endpoint, args, org): an in-flight promise is joined (dedupe) and a fresh
-// value is reused within the TTL, so `fs.prefetch.*` fired on nav hover /
-// route intent makes the destination page's own hook ADOPT the same request
-// instead of issuing a second one. Failures are never cached (entries evict
-// on rejection), and every client mutation busts the whole cache — a small
-// read surface kept always-correct beats fine-grained invalidation here.
-//
-// Callers' AbortSignals deliberately do NOT cancel shared reads (one
-// unmounting component must not poison the entry for everyone else); the
-// short TTL bounds staleness instead.
+// Reads of one resource share a request while it is in flight and for a short
+// window after it succeeds. Failures are never cached, and one caller's abort
+// never cancels a read others are waiting for. A write drops every answer, and
+// what a read it overtook brings back is never remembered.
+import { clearAutoApiKey } from "./auto-key.js";
+import { FartherShoreAbortError } from "./errors/index.js";
+/** A different customer is signed in: drop everything the last one could see. */
+export function changeIdentity(ctx) {
+    ctx.identityVersion++;
+    clearAutoApiKey(ctx);
+    ctx.browserSessionAuthenticated = false;
+    ctx.gatewayContextTokenInflight = null;
+    bustEntitlementCaches(ctx);
+}
+export function assertIdentity(ctx, generation, organizationId = ctx.organizationId) {
+    if (ctx.identityVersion !== generation ||
+        ctx.organizationId !== organizationId)
+        throw new FartherShoreAbortError();
+}
 const READ_TTL_MS = 15_000;
-export function cachedRead(ctx, parts, fn) {
-    const key = [...parts, ctx.organizationId ?? ""].join("|");
-    const now = Date.now();
+export function readOptions(signal, fresh) {
+    return { signal, fresh };
+}
+export function cachedRead(ctx, parts, fn, options, 
+/** False for data the builder's own routes change without telling us: share
+ *  the request in flight, never its answer. */
+keep = true) {
+    const generation = ctx.identityVersion;
+    const key = JSON.stringify([generation, ctx.organizationId, ...parts]);
     const hit = ctx.readCache.get(key);
-    if (hit && now - hit.at < READ_TTL_MS)
+    if (!options?.fresh && hit && Date.now() - hit.at < READ_TTL_MS)
         return hit.promise;
-    const promise = fn();
-    ctx.readCache.set(key, { at: now, promise });
-    promise.catch(() => {
-        if (ctx.readCache.get(key)?.promise === promise) {
+    // Everyone waiting follows the newest request for these parts, if one was
+    // made since. An overtaken read never repeats itself: it may hold an old
+    // credential, and steady writes would keep it from ever finishing.
+    // They wait for that request only, not for whatever overtakes it in turn.
+    const newer = () => {
+        const current = ctx.readCache.get(key) ?? entry;
+        return current.request === request
+            ? undefined
+            : current.request.then((value) => {
+                assertIdentity(ctx, generation);
+                return value;
+            });
+    };
+    const request = fn();
+    const promise = request.then((value) => {
+        assertIdentity(ctx, generation);
+        const next = newer();
+        if (next)
+            return next;
+        entry.pending = false;
+        if (keep)
+            entry.at = Date.now();
+        else if (ctx.readCache.get(key) === entry)
             ctx.readCache.delete(key);
-        }
+        return value;
+    }, (error) => {
+        const next = newer();
+        if (next)
+            return next;
+        ctx.readCache.delete(key);
+        throw error;
     });
+    const entry = hit ?? {
+        at: 0,
+        request,
+        promise,
+        pending: true,
+    };
+    entry.at = Date.now();
+    entry.request = request;
+    entry.promise = promise;
+    entry.pending = true;
+    for (const [other, { at, pending }] of ctx.readCache)
+        if (!pending && Date.now() - at >= READ_TTL_MS)
+            ctx.readCache.delete(other);
+    ctx.readCache.set(key, entry);
     return promise;
 }
-/**
- * Drop every cached read — after any mutation, auth change, or org switch.
- *
- * Clearing ONLY. Mounted readers keep their current data until something else
- * re-runs them, which is correct for a resource mutation: the hook that
- * performed it refetches itself, and the rest of the screen did not change.
- * When the change is one no reader can see coming — a new identity, a moved
- * entitlement — use {@link bustReadCacheAndWake} instead.
- */
+/** Clear without waking: a workspace switch already re-keys scoped readers, so
+ *  waking them too would send every read twice. */
 export function bustReadCache(ctx) {
     ctx.readCache.clear();
 }
-/**
- * Drop every cached read AND wake every mounted reader so it refetches.
- *
- * For changes that invalidate what is ALREADY on screen rather than merely what
- * would be read next — a new session/identity, or a moved entitlement. Nothing
- * else re-runs those reads: the surfaces showing them did not initiate the
- * change and have no dep that moved, so without a wake they render pre-change
- * data for the rest of the session. Two shipped bugs came from exactly that: a
- * `setSessionToken()` landing after a 401 left the payment gate open (its `/me`
- * read had FAILED, and failures evict rather than cache — so there was no entry
- * to drop, only a live reader to poke), and sibling billing surfaces kept the
- * old plan after `changePlan()`.
- *
- * Listeners are woken unconditionally, never gated on the cache being
- * non-empty, precisely because the failed-read case leaves nothing cached.
- *
- * NOT for resource mutations. Waking every reader on a key/team/plan write also
- * re-runs unrelated reads, and a refetch that resolves the active org can
- * REMOUNT the subtree — which destroys component state a user still needs, e.g.
- * the one-time API-key secret held in `<ApiKeysPanel>`. Mutations bust and
- * refetch their own hook; that is enough.
- */
+/** Clear and re-run every mounted reader, including one whose read failed and
+ *  so left nothing cached. Not for resource writes: use `afterWrite`. */
 export function bustReadCacheAndWake(ctx) {
     bustReadCache(ctx);
     for (const listener of ctx.readCacheListeners)
         listener();
 }
-/**
- * Reset everything an ENTITLEMENT-MUTATING action invalidates (W6.3): the read
- * cache AND the cached short-lived gateway context token. A plan change /
- * cancel / restore / subscribe can change what the edge grants, so the
- * next feature call must re-mint a token reflecting the new entitlement instead
- * of riding the stale one. Use this (not bare {@link bustReadCache}) after any
- * mutation that can move the subscriber's entitlement.
- */
+/** After anything that can change what the customer may use. The token goes
+ *  first, so a woken read cannot ride the old one. */
 export function bustEntitlementCaches(ctx) {
-    // Token first, THEN clear+wake: the wake re-runs mounted reads, and one that
-    // raced ahead of this line would ride the very entitlement token it was just
-    // invalidated for.
     ctx.gatewayContextToken = null;
-    // Woken, not merely cleared: an entitlement move changes what surfaces the
-    // caller never touched are showing (the stale-plan-after-migrate bug).
     bustReadCacheAndWake(ctx);
 }

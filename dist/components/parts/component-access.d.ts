@@ -121,8 +121,8 @@ export declare const ComponentAccess: {
     } & {
         children?: ReactNode;
         render?: import("./part.js").PartRender<{
-            kind: import("./part.js").PartStateValue;
             pending: import("./part.js").PartStateValue;
+            kind: import("./part.js").PartStateValue;
             saved: import("./part.js").PartStateValue;
         }> | undefined;
     } & import("react").RefAttributes<HTMLElement>>;

@@ -7,6 +7,7 @@
 // moved here unchanged from the components so every surface derives the same
 // numbers the same way. Nothing here re-rates or re-derives a figure: rows come
 // from ../format/catalog-display, allowances are summed bigint-exact.
+import { readOptions } from "../cache.js";
 import { toPublicMessage } from "../errors/index.js";
 import { buildMeterUsageRows, buildPinnedMeterUsageRows, computeProgressBar, formatRateLimitText, formatUsageNanos, planUsageUnit, unitSuffix, usagePeriodLabel, } from "../format/catalog-display.js";
 import { formatMeasureBreakdown } from "../format/usage-labels.js";
@@ -527,10 +528,10 @@ export function createUsageFlow(options) {
         [key]: { ...rtState()[key], loading: false, error },
     });
     const begin = (rt, key) => rt.update((state) => ({ [key]: { ...state[key], loading: true } }));
-    const loadUsage = (rt) => {
+    const loadUsage = (rt, fresh = false) => {
         begin(rt, "usage");
         const bounds = usageRangeBounds(rt.state().range);
-        return rt.read("usage", (signal) => fs.usage.snapshot(bounds, { signal }), settle("usage"), fail("usage"));
+        return rt.read("usage", (signal) => fs.usage.snapshot(bounds, readOptions(signal, fresh)), settle("usage"), fail("usage"));
     };
     const loadAll = (runtime) => {
         void loadUsage(runtime);
@@ -625,7 +626,7 @@ export function createUsageFlow(options) {
                 return refused;
             if (!rt.isActive())
                 return failed(FLOW_ERRORS.notApplicable);
-            await loadUsage(rt);
+            await loadUsage(rt, true);
             return rt.state().usage.error
                 ? failed(firstError(rt.state()))
                 : succeeded;

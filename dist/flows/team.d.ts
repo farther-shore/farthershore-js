@@ -634,6 +634,8 @@ export interface CreateTeamFlowOptions {
 }
 /** The resource name readers of the team share (see kit/resource-signal). */
 export declare const TEAM_RESOURCE = "team";
+/** Pending invitations: the roster itself is unchanged by one. */
+export declare const INVITES_RESOURCE = "invites";
 /**
  * Create the team flow for one client and scope.
  *

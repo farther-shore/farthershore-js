@@ -4,6 +4,7 @@
 // Amounts are exact decimal strings formatted through ../format/unit-balance
 // and never parsed to Number. An opaque plan carries only the share used and
 // left, so no amount can reach a part.
+import { readOptions } from "../cache.js";
 import { toPublicMessage } from "../errors/index.js";
 import { absoluteBalance, formatBalanceShare, formatUnitBalance, isNegativeBalance, } from "../format/unit-balance.js";
 import { clientScope, createFlowRuntime, defineActions, defineParts, failed, FLOW_ERRORS, resolveCan, succeeded, } from "./kit/index.js";
@@ -170,9 +171,9 @@ function derive(state, view) {
  */
 export function createBalanceFlow(options) {
     const { fs } = options;
-    const loadBalances = (rt) => {
+    const loadBalances = (rt, fresh = false) => {
         rt.update({ loading: true, error: null });
-        return rt.read("balances", (signal) => fs.billing.getBalances({ signal }), (balances) => ({ balances, loading: false, error: null }), (error) => ({
+        return rt.read("balances", (signal) => fs.billing.getBalances(readOptions(signal, fresh)), (balances) => ({ balances, loading: false, error: null }), (error) => ({
             loading: false,
             error: {
                 code: "load_failed",
@@ -209,7 +210,7 @@ export function createBalanceFlow(options) {
                 return failed(FLOW_ERRORS.notAllowed);
             if (!rt.isActive())
                 return failed(FLOW_ERRORS.notApplicable);
-            await loadBalances(rt);
+            await loadBalances(rt, true);
             const error = rt.state().error;
             return error ? failed(error) : succeeded;
         },

@@ -27,7 +27,7 @@ import { createStore } from "./store.js";
 export function clientScope(client) {
     if (!client)
         return null;
-    return `${client.context?.businessId ?? ""}|${client.getOrganizationId?.() ?? ""}`;
+    return `${client.context?.identityVersion ?? 0}|${client.context?.businessId ?? ""}|${client.getOrganizationId?.() ?? ""}`;
 }
 export function createFlowRuntime(options) {
     let access = options.access;
@@ -105,7 +105,10 @@ export function createFlowRuntime(options) {
         }
     }
     const runtime = {
-        getSnapshot: store.getSnapshot,
+        getSnapshot() {
+            rescope();
+            return store.getSnapshot();
+        },
         subscribe(listener) {
             if (disposed)
                 return () => { };

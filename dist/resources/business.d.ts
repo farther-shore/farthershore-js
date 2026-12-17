@@ -1,3 +1,4 @@
+import type { ReadOptions } from "../cache.js";
 import type { Bootstrap, DeclaredResource, Business } from "../types.js";
 export interface BusinessResource {
     /** The business this frontend is running for (resolved via bootstrap). */
@@ -6,4 +7,4 @@ export interface BusinessResource {
      *  scope + per-plan cap. The same list `bootstrap()` resolves. */
     resources(): Promise<DeclaredResource[]>;
 }
-export declare function createBusinessResource(ensureBootstrap: () => Promise<Bootstrap>): BusinessResource;
+export declare function createBusinessResource(ensureBootstrap: (options?: ReadOptions) => Promise<Bootstrap>): BusinessResource;

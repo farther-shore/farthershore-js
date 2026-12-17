@@ -103,6 +103,7 @@ export function useOnboardingPlansFlow(options) {
     const latest = useRef({ input, access, start: options.startOnboarding });
     latest.current = { input, access, start: options.startOnboarding };
     const { fs, businessId, organizationId } = useOptionalReadScope();
+    const identity = fs?.context?.identityVersion;
     const flow = useMemo(() => createPlansFlow({
         input: latest.current.input,
         access: latest.current.access,
@@ -114,7 +115,7 @@ export function useOnboardingPlansFlow(options) {
         scope: () => clientScope(fs),
     }), 
     // One flow per organization: the old one is disposed on a switch.
-    [fs, businessId, organizationId]);
+    [fs, businessId, organizationId, identity]);
     useBeforePaint(() => {
         flow.setAccess(access);
     }, [flow, access]);

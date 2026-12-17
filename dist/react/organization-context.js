@@ -15,7 +15,7 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, } from "react";
 import { resolveSelectedOrganizationId } from "../organization.js";
 import { useFartherShore } from "./provider.js";
-import { useAsync } from "./use-async.js";
+import { useResourceRead } from "./use-async.js";
 import { DeferWorkspaceReadCtx, usePendingView } from "./mounted-context.js";
 const OrganizationContext = createContext(null);
 /**
@@ -65,7 +65,6 @@ export function OrganizationProvider({ children }) {
     // still changing "auto-select a workspace" into "use my default
     // subscription". An id-only external-store snapshot would miss that update.
     const clientOrganizationSelection = useSyncExternalStore(subscribeToOrganizationScope, () => fs.context.organizationSelection, () => fs.context.organizationSelection);
-    const organizationIdentityScope = useSyncExternalStore(subscribeToOrganizationScope, () => fs.context.organizationIdentityScope, () => fs.context.organizationIdentityScope);
     // The org list is org-INDEPENDENT (Core returns every context regardless of
     // the active scope), so ordinary workspace switches do not refetch it.
     // An identity reset must mask the old list synchronously: reconciling a
@@ -81,20 +80,15 @@ export function OrganizationProvider({ children }) {
     // remain valid sources, and ordinary providers keep their existing reads.
     const deferFirstRead = useContext(DeferWorkspaceReadCtx);
     const [readRequested, setReadRequested] = useState(!deferFirstRead);
-    const { data: contexts, isLoading: listLoading, error, refetch: refetchList, } = useAsync((signal) => readRequested &&
+    const { data: contexts, isLoading: listLoading, error, refetch: refetchList, } = useResourceRead((options) => readRequested &&
         (!deferFirstRead ||
             fs.context.mockMode ||
             fs.context.tokenProvider !== null ||
             fs.context.sessionToken !== null ||
             fs.context.getToken !== undefined ||
             fs.context.browserSessionAuthenticated)
-        ? fs.organizations.contexts({ signal, strict: true })
-        : Promise.resolve(null), [fs, readRequested, deferFirstRead, organizationIdentityScope], [
-        "subscriptionContexts",
-        fs.context.businessId,
-        readRequested,
-        organizationIdentityScope,
-    ]);
+        ? fs.organizations.contexts({ ...options, strict: true })
+        : Promise.resolve(null), [fs, readRequested, deferFirstRead], ["subscriptionContexts", fs.context.businessId, readRequested], "subscriptionContexts");
     const loading = readRequested && listLoading;
     const refetchOrganizations = useCallback(() => {
         setReadRequested(true);

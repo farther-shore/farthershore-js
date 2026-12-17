@@ -1,4 +1,9 @@
 "use client";
+// The single composed read scope every org-scoped data hook (built-in or
+// custom) should read from — one source for the client, the businessId, and
+// the reactive org id, so a custom hook can't accidentally build a queryKey
+// or dep array from a stale/partial scope.
+import { useSyncExternalStore } from "react";
 import { useFartherShore, useOptionalFartherShore } from "./provider.js";
 import { useReactiveOrganizationId } from "./organization-context.js";
 /**
@@ -29,6 +34,7 @@ import { useReactiveOrganizationId } from "./organization-context.js";
  */
 export function useReadScope() {
     const fs = useFartherShore();
+    useIdentityGeneration(fs);
     const organizationId = useReactiveOrganizationId();
     return { fs, businessId: fs.context.businessId, organizationId };
 }
@@ -42,6 +48,11 @@ export function useReadScope() {
  */
 export function useOptionalReadScope() {
     const fs = useOptionalFartherShore();
+    useIdentityGeneration(fs);
     const organizationId = useReactiveOrganizationId();
     return { fs, businessId: fs?.context.businessId ?? null, organizationId };
+}
+function useIdentityGeneration(fs) {
+    const generation = () => fs?.context.identityVersion;
+    return useSyncExternalStore(fs?.readCache.subscribe ?? (() => () => { }), generation, generation);
 }

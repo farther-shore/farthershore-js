@@ -3,6 +3,7 @@
 // agnostic (no React) so it can run at client boot, in the React provider, and
 // in tests identically. The React surface (`useOrganization`, `<OrgSwitcher>`)
 // is a thin layer on top (see react/organization-context.tsx).
+import { bustEntitlementCaches, changeIdentity } from "./cache.js";
 // ── Resolution ──────────────────────────────────────────────────────────────
 /**
  * Picks which organization is active from the signed-in user's subscription
@@ -174,7 +175,6 @@ export function clearOrganizationSelection(ctx) {
         /* best-effort */
     }
     pendingSelections.delete(ctx);
-    ctx.organizationIdentityScope = {};
     ctx.organizationId = null;
     ctx.organizationSelection = undefined;
     ctx.organizationSelectionRestored = false;
@@ -184,13 +184,28 @@ export function clearOrganizationSelection(ctx) {
 }
 /** Managed identity changes also cover account switches without a logout. */
 const observedIdentity = new WeakMap();
+/** The host says someone else is here: whoever is seen next is not a change. */
+export function forgetObservedIdentity(ctx) {
+    observedIdentity.delete(ctx);
+}
+/** The last look at this client found no one signed in. */
+export function observedSignedOut(ctx) {
+    return observedIdentity.get(ctx) === null;
+}
 export function reconcileOrganizationIdentity(ctx, userId) {
     if (observedIdentity.has(ctx) && observedIdentity.get(ctx) === userId)
         return;
     const previous = observedIdentity.get(ctx);
     observedIdentity.set(ctx, userId);
-    if (previous !== undefined && previous !== userId)
+    if (previous !== undefined) {
         clearOrganizationSelection(ctx);
+        // Signing in from signed-out displaces no one: a key this person is
+        // already creating is theirs to see.
+        if (previous === null)
+            bustEntitlementCaches(ctx);
+        else
+            changeIdentity(ctx);
+    }
     try {
         if (ctx.organizationSelectionRestored &&
             (!userId || pendingSelections.get(ctx)?.owner !== userId)) {

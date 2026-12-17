@@ -29,5 +29,7 @@ export interface EntitlementsResource {
 }
 export declare function createEntitlementsResource(input: {
     ctx: ClientContext;
-    me: () => Promise<SubscriberContext | null>;
+    me: (options?: {
+        signal?: AbortSignal;
+    }) => Promise<SubscriberContext | null>;
 }): EntitlementsResource;

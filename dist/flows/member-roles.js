@@ -7,6 +7,7 @@
 // the platform's own answer about the caller: their own seat, an owner of the
 // organization and the last owner are never offered for a change or removal,
 // and nobody is offered a role with permissions they cannot grant.
+import { readOptions } from "../cache.js";
 import { toPublicMessage } from "../errors/index.js";
 import { memberLabel } from "../member-label.js";
 import { ACCESS_ROLES_RESOURCE, BUILT_IN_TEAM_ROLE_NAMES, callerAuthority, callerCan, canGrantAll, createMutations, sameOptions, seatActions, TEAM_MEMBERS_RESOURCE, teamRoleErrorMessage, } from "./access-shared.js";
@@ -272,9 +273,9 @@ export function createMemberRolesFlow(input) {
             access: view.level,
         };
     }
-    const loadTeam = (runtime) => {
+    const loadTeam = (runtime, fresh = false) => {
         runtime.update({ teamLoading: true, teamError: null });
-        return runtime.read("team", (signal) => fs.team.list({ signal }), (team) => ({ team, teamLoading: false, teamError: null }), (error) => ({
+        return runtime.read("team", (signal) => fs.team.list(readOptions(signal, fresh)), (team) => ({ team, teamLoading: false, teamError: null }), (error) => ({
             team: null,
             teamLoading: false,
             teamError: {
@@ -283,7 +284,7 @@ export function createMemberRolesFlow(input) {
             },
         }));
     };
-    const loadCaller = (runtime) => runtime.read("caller", (signal) => fs.team.roles.list({ signal }), (teamRoles) => ({ teamRoles }), 
+    const loadCaller = (runtime, fresh = false) => runtime.read("caller", (signal) => fs.team.roles.list(readOptions(signal, fresh)), (teamRoles) => ({ teamRoles }), 
     // Unknown authority offers nothing.
     () => ({ teamRoles: null }));
     const rt = createFlowRuntime({
@@ -309,11 +310,11 @@ export function createMemberRolesFlow(input) {
         return ((offered ?? true) &&
             (roles === null || callerCan(roles, ACTION_PERMISSIONS[action])));
     });
-    const reload = () => {
+    const reload = (fresh = false) => {
         if (!rt.isActive())
             return;
-        void loadTeam(rt);
-        void loadCaller(rt);
+        void loadTeam(rt, fresh);
+        void loadCaller(rt, fresh);
     };
     const stopListening = [
         onResourceChanged(fs, TEAM_MEMBERS_RESOURCE, reload),
@@ -420,7 +421,7 @@ export function createMemberRolesFlow(input) {
                 return failed(FLOW_ERRORS.disposed);
             if (!rt.getSnapshot().can.refresh)
                 return failed(FLOW_ERRORS.notAllowed);
-            reload();
+            reload(true);
             return succeeded;
         },
         async dismissError() {

@@ -317,10 +317,10 @@ export function mapUnitBalances(raw) {
 }
 export function createBillingResource(ctx) {
     return {
-        async subscription() {
+        async subscription(options) {
             // Read-through cached (cache.ts) — see keys.list for the contract.
             const businessId = requireBusinessId(ctx);
-            return cachedRead(ctx, ["billing.subscription", businessId], async () => {
+            return cachedRead(ctx, ["billing", businessId], async () => {
                 const raw = await coreFetch(ctx, {
                     method: "GET",
                     path: mePath(businessId, "/subscription"),
@@ -328,7 +328,7 @@ export function createBillingResource(ctx) {
                 if (!raw)
                     return null;
                 return mapSubscription(raw);
-            });
+            }, options);
         },
         async openBillingPortal(input = {}) {
             const businessId = requireBusinessId(ctx);
@@ -443,25 +443,25 @@ export function createBillingResource(ctx) {
                 raw,
             };
         },
-        async getBillPreview() {
+        async getBillPreview(options) {
             const businessId = requireBusinessId(ctx);
-            return cachedRead(ctx, ["billing.billPreview", businessId], async () => {
+            return cachedRead(ctx, ["billPreview", businessId], async () => {
                 const raw = await coreFetch(ctx, {
                     method: "GET",
                     path: mePath(businessId, "/bill-preview"),
                 });
                 return mapBillPreview(raw);
-            });
+            }, options);
         },
-        async getBalances() {
+        async getBalances(options) {
             const businessId = requireBusinessId(ctx);
-            return cachedRead(ctx, ["billing.balances", businessId], async () => {
+            return cachedRead(ctx, ["balances", businessId], async () => {
                 const raw = await coreFetch(ctx, {
                     method: "GET",
                     path: mePath(businessId, "/balance"),
                 });
                 return mapUnitBalances(raw);
-            });
+            }, options);
         },
     };
 }

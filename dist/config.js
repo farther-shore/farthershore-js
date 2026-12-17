@@ -262,6 +262,7 @@ export function buildContext(config) {
         get portalHost() {
             return resolvePortalHost(config);
         },
+        identityVersion: 0,
         readCache: new Map(),
         businessId: config.businessId ?? readRuntimeConfig()?.businessId ?? null,
         environmentId: config.environmentId ?? null,

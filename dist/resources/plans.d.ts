@@ -1,3 +1,4 @@
+import type { ReadOptions } from "../cache.js";
 import { type ClientContext } from "../config.js";
 import type { AutoApiKeyError, Bootstrap, OnboardingResult, Plan } from "../types.js";
 /** Input to `subscribe()`. `compiledPlanId` is the `Plan.id` (immutable
@@ -93,4 +94,4 @@ export interface PlansResource {
      *  `autoApiKey` (drives the auto-created-key banner). */
     startOnboarding(input?: StartOnboardingInput): Promise<OnboardingResult>;
 }
-export declare function createPlansResource(ctx: ClientContext, ensureBootstrap: () => Promise<Bootstrap>): PlansResource;
+export declare function createPlansResource(ctx: ClientContext, ensureBootstrap: (options?: ReadOptions) => Promise<Bootstrap>): PlansResource;

@@ -12,8 +12,7 @@
 //   remove()   DELETE /me/team-roles/:roleKey      → { deleted, reassignedMemberCount }
 //   assign()   PATCH  /me/team/:membershipId       { teamRole }
 import { FartherShoreApiError } from "../errors/index.js";
-import { coreFetch } from "../http.js";
-import { mePath, requireBusinessId } from "./_shared.js";
+import { readAccount, mePath, requireBusinessId, writeAccount, } from "./_shared.js";
 function strings(value) {
     return Array.isArray(value)
         ? value.filter((item) => typeof item === "string")
@@ -102,17 +101,16 @@ export function createTeamRolesResource(ctx) {
     return {
         async list(opts) {
             const businessId = requireBusinessId(ctx);
-            const raw = await coreFetch(ctx, {
+            const raw = await readAccount(ctx, "teamRoles", {
                 method: "GET",
                 path: mePath(businessId, "/team-roles"),
-                signal: opts?.signal,
                 recoverAuth: false,
-            });
+            }, opts);
             return parseTeamRoles(raw);
         },
         async create(input) {
             const businessId = requireBusinessId(ctx);
-            const raw = await coreFetch(ctx, {
+            const raw = await writeAccount(ctx, "teamRoles", {
                 method: "POST",
                 path: mePath(businessId, "/team-roles"),
                 body: {
@@ -125,7 +123,7 @@ export function createTeamRolesResource(ctx) {
         },
         async update(key, input) {
             const businessId = requireBusinessId(ctx);
-            const raw = await coreFetch(ctx, {
+            const raw = await writeAccount(ctx, "teamRoles", {
                 method: "PATCH",
                 path: rolePath(businessId, key),
                 body: {
@@ -140,7 +138,7 @@ export function createTeamRolesResource(ctx) {
         },
         async remove(key, input) {
             const businessId = requireBusinessId(ctx);
-            const raw = record(await coreFetch(ctx, {
+            const raw = record(await writeAccount(ctx, "teamRoles", {
                 method: "DELETE",
                 path: rolePath(businessId, key),
                 body: { expectedRevision: input.expectedRevision },
@@ -158,7 +156,7 @@ export function createTeamRolesResource(ctx) {
         },
         async assign(membershipId, teamRole) {
             const businessId = requireBusinessId(ctx);
-            return coreFetch(ctx, {
+            return writeAccount(ctx, "membership", {
                 method: "PATCH",
                 path: mePath(businessId, `/team/${encodeURIComponent(membershipId)}`),
                 body: { teamRole },

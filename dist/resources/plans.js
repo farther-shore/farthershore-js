@@ -8,7 +8,7 @@
 // endpoint `/portal/businesses/:businessId/me/checkout-session`, the same route the
 // SSR portal uses.
 import { coreFetch } from "../http.js";
-import { bustEntitlementCaches } from "../cache.js";
+import { assertIdentity, bustEntitlementCaches } from "../cache.js";
 import { storeAutoApiKey } from "../auto-key.js";
 import { requireBusinessId, mePath } from "./_shared.js";
 import { mapPlan } from "../bootstrap.js";
@@ -41,8 +41,8 @@ raw) {
 }
 export function createPlansResource(ctx, ensureBootstrap) {
     return {
-        async list() {
-            return (await ensureBootstrap()).plans;
+        async list(options) {
+            return (await ensureBootstrap(options)).plans;
         },
         async getPlanOffers() {
             const businessId = requireBusinessId(ctx);
@@ -61,6 +61,7 @@ export function createPlansResource(ctx, ensureBootstrap) {
         },
         async subscribe(input) {
             const businessId = requireBusinessId(ctx);
+            const generation = ctx.identityVersion;
             const scope = { businessId, environmentId: ctx.environmentId };
             const raw = await coreFetch(ctx, {
                 method: "POST",
@@ -86,6 +87,7 @@ export function createPlansResource(ctx, ensureBootstrap) {
             // re-runs every mounted read, which re-renders the page that asked. That
             // ended the plan flow's operation before it could follow the link, so
             // "Upgrade" spun and stayed on the billing page.
+            assertIdentity(ctx, generation);
             if (!raw.url)
                 bustEntitlementCaches(ctx);
             const scheduledTransition = scheduledTransitionOf(raw.subscription);
@@ -112,6 +114,7 @@ export function createPlansResource(ctx, ensureBootstrap) {
         },
         async startOnboarding(input = {}) {
             const businessId = requireBusinessId(ctx);
+            const generation = ctx.identityVersion;
             const scope = { businessId, environmentId: ctx.environmentId };
             const raw = await coreFetch(ctx, {
                 method: "POST",
@@ -128,6 +131,7 @@ export function createPlansResource(ctx, ensureBootstrap) {
                 },
             });
             const autoApiKey = raw?.autoApiKey ?? null;
+            assertIdentity(ctx, generation);
             bustEntitlementCaches(ctx);
             // M6 — auto-stash for <AutoKeyBanner/> (the onboarding path, symmetric with
             // subscribe()). normalizeAutoApiKey inside the store handles the

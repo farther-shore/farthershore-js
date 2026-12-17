@@ -8,6 +8,7 @@
 // changes nothing, so every action only needs the flow to be open: what the
 // viewer may see is decided by the `audit_log` access setting before the flow
 // opens.
+import { onReadChanged } from "./kit/resource-signal.js";
 import { downloadCsv, rowsToCsv } from "../csv.js";
 import { toPublicMessage } from "../errors/index.js";
 import { clientScope, createFlowRuntime, defineActions, defineParts, failed, FLOW_ERRORS, resolveCan, succeeded, } from "./kit/index.js";
@@ -298,6 +299,10 @@ export function createAuditLogFlow(options, internals = {}) {
         // read again, and an answer still on its way is never shown.
         scope: () => clientScope(fs),
     });
+    const stop = onReadChanged(fs.context, "auditLogs", () => {
+        if (rt.isActive())
+            restart(rt);
+    });
     function refuse(action) {
         if (rt.view().disposed)
             return failed(FLOW_ERRORS.disposed);
@@ -361,7 +366,10 @@ export function createAuditLogFlow(options, internals = {}) {
             requestOrganizationId = next.requestOrganizationId;
             restart(rt);
         },
-        dispose: rt.dispose,
+        dispose() {
+            stop();
+            rt.dispose();
+        },
         actions,
         scope: Object.freeze({
             businessId: options.businessId,

@@ -15,7 +15,7 @@ import { jsxs as _jsxs, jsx as _jsx } from "react/jsx-runtime";
 // so the store is internal and this banner is the only consumer.
 import { useEffect, useState } from "react";
 import { peekAutoApiKey, clearAutoApiKey } from "../auto-key.js";
-import { useFartherShore } from "../react/provider.js";
+import { useReadScope } from "../react/scope.js";
 import { cx } from "./_internal.js";
 import { refocusAfterRemoval } from "./parts/confirm-focus.js";
 /**
@@ -46,20 +46,17 @@ import { refocusAfterRemoval } from "./parts/confirm-focus.js";
 export function AutoKeyBanner({ className, title = "Your API key", } = {}) {
     // Peek (do NOT clear) on mount so a StrictMode double-render / remount can't
     // consume the one showing. Clearing is the explicit dismiss step below.
-    const { context } = useFartherShore();
-    const { businessId, environmentId } = context;
+    const { fs: { context }, } = useReadScope();
     const [reveal, setReveal] = useState(null);
     useEffect(() => {
-        setReveal({
-            context,
-            businessId,
-            environmentId,
-            secret: peekAutoApiKey(context),
-        });
-    }, [context, businessId, environmentId]);
-    const secret = reveal?.context === context &&
-        reveal.businessId === businessId &&
-        reveal.environmentId === environmentId
+        setReveal({ context, secret: peekAutoApiKey(context) });
+    }, [
+        context,
+        context.businessId,
+        context.environmentId,
+        context.identityVersion,
+    ]);
+    const secret = reveal?.context === context && reveal.secret === peekAutoApiKey(context)
         ? reveal.secret
         : null;
     if (!secret)

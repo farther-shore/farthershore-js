@@ -98,8 +98,8 @@ export declare const UsageLimits: {
         children?: ReactNode;
         render?: import("./part.js").PartRender<{
             scope: import("./part.js").PartStateValue;
-            mode: import("./part.js").PartStateValue;
             pending: import("./part.js").PartStateValue;
+            mode: import("./part.js").PartStateValue;
             editing: import("./part.js").PartStateValue;
         }> | undefined;
     } & import("react").RefAttributes<HTMLElement>>;

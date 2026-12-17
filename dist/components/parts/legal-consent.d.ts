@@ -111,8 +111,8 @@ export declare const LegalConsent: {
     SubmitButton: import("react").ForwardRefExoticComponent<Omit<Omit<import("react").DetailedHTMLProps<import("react").ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref">, "children"> & Record<never, never> & {
         children?: ReactNode;
         render?: import("./part.js").PartRender<{
-            action: import("./part.js").PartStateValue;
             pending: import("./part.js").PartStateValue;
+            action: import("./part.js").PartStateValue;
             disabled: import("./part.js").PartStateValue;
         }> | undefined;
     } & import("react").RefAttributes<HTMLElement>>;

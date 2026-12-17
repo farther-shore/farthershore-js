@@ -64,6 +64,7 @@ export declare function clientScope(client: {
     getOrganizationId?: () => string | null;
     context?: {
         businessId?: string | null;
+        identityVersion?: number;
     };
 } | null | undefined): string | null;
 export interface FlowRuntime<State, Snapshot> {

@@ -68,4 +68,8 @@ export declare function restoreOrganizationSelection(ctx: ClientContext): void;
 export declare function hasUnconfirmedOrganizationSelection(ctx: ClientContext): boolean;
 /** Discard the previous authentication lifetime's workspace and saved intent. */
 export declare function clearOrganizationSelection(ctx: ClientContext): void;
+/** The host says someone else is here: whoever is seen next is not a change. */
+export declare function forgetObservedIdentity(ctx: ClientContext): void;
+/** The last look at this client found no one signed in. */
+export declare function observedSignedOut(ctx: ClientContext): boolean;
 export declare function reconcileOrganizationIdentity(ctx: ClientContext, userId: string | null): void;

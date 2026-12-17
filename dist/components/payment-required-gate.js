@@ -117,7 +117,7 @@ function PaymentRequiredGateImpl({ children }) {
     // we last knew. Holding on it unmounted the whole app, and everything in
     // it, for a round-trip; during checkout reconciliation that remount
     // restarted the reconcile loop below, which woke this read again.
-    const scopeKey = `${businessId ?? ""}|${organizationId ?? ""}|${userId ?? ""}`;
+    const scopeKey = `${fs.context.identityVersion}|${businessId ?? ""}|${organizationId ?? ""}|${userId ?? ""}`;
     const [decidedScope, setDecidedScope] = useState(null);
     if (readEnabled && !isLoading && decidedScope !== scopeKey) {
         setDecidedScope(scopeKey);

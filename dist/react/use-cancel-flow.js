@@ -17,6 +17,7 @@ const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffe
 export function useCancelFlowFor(billing, options = {}) {
     const access = usePlanFreeFlowAccess(null);
     const { fs, businessId, organizationId } = useOptionalReadScope();
+    const identity = fs?.context?.identityVersion;
     const latest = useRef({ billing, access });
     latest.current = { billing, access };
     const owned = useMemo(() => options.flow
@@ -38,7 +39,7 @@ export function useCancelFlowFor(billing, options = {}) {
             scope: () => clientScope(fs),
         }), 
     // One flow per organization: the old one is disposed on a switch.
-    [options.flow, fs, businessId, organizationId]);
+    [options.flow, fs, businessId, organizationId, identity]);
     useBeforePaint(() => {
         owned?.setAccess(access);
     }, [owned, access]);

@@ -588,6 +588,14 @@ export function mockMe(state = mockState) {
     // Core's `member`: the caller's own seat, by the roster's identity.
     const self = state.teamMembers.find((m) => m.userExternalId === state.teamCaller.userExternalId);
     return {
+        authSession: {
+            kind: "test-persona",
+            personaId: "persona_acme",
+            userId: state.teamCaller.userExternalId,
+            organizationId: "org_acme",
+            displayName: "Acme Demo",
+            expiresAt: "2099-01-01T00:00:00.000Z",
+        },
         member: self ? { id: self.id, userExternalId: self.userExternalId } : null,
         subscriber: {
             id: "sub_acme_demo",

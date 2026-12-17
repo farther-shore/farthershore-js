@@ -1,3 +1,4 @@
+import { assertIdentity } from "./cache.js";
 import { hasUnconfirmedOrganizationSelection } from "./organization.js";
 // Transport. The two destinations the SDK owns — Core (platform APIs) and the
 // Gateway (builder features) — and the auth each one needs. Frontend code never
@@ -200,6 +201,8 @@ function isFreshGatewayContextToken(token, cacheKey) {
  *  Adds the consumer session bearer + the host/env/org scoping headers Core
  *  needs, and maps non-2xx to {@link FartherShoreApiError}. */
 export async function coreFetch(ctx, req, resolvedBearer) {
+    const generation = ctx.identityVersion;
+    const session = ctx.sessionToken;
     if (req.auth !== "none" &&
         req.organizationId === undefined &&
         hasUnconfirmedOrganizationSelection(ctx)) {
@@ -257,7 +260,10 @@ export async function coreFetch(ctx, req, resolvedBearer) {
             // own error (host names, DNS detail) stays on `cause`.
             throw new FartherShoreNetworkError(FS_PUBLIC_ERROR_COPY.connection, err);
         }
-        if (res.ok && req.auth !== "none" && !bearerAttached) {
+        if (generation === ctx.identityVersion &&
+            res.ok &&
+            req.auth !== "none" &&
+            !bearerAttached) {
             ctx.browserSessionAuthenticated = true;
         }
         if (res.status === 204)
@@ -270,7 +276,11 @@ export async function coreFetch(ctx, req, resolvedBearer) {
             apiErr.authed = authed;
             // A best-effort read (recoverAuth:false) tolerates its own 401 — don't let
             // the managed auth layer turn it into a futile re-auth redirect loop.
-            apiErr.recoverAuth = req.recoverAuth !== false;
+            // Nor may the last account's or token's refusal sign out this one.
+            apiErr.recoverAuth =
+                req.recoverAuth !== false &&
+                    generation === ctx.identityVersion &&
+                    session === ctx.sessionToken;
             throw apiErr;
         }
         return body;
@@ -307,7 +317,10 @@ export async function getGatewayContextToken(ctx, opts = {}) {
     if (hasUnconfirmedOrganizationSelection(ctx)) {
         throw new FartherShoreNotReadyError("Identity must be confirmed before using the saved organization selection.");
     }
+    const generation = ctx.identityVersion;
+    const { organizationId } = ctx;
     const sessionBearer = await resolveToken(ctx);
+    assertIdentity(ctx, generation, organizationId);
     const cacheKey = gatewayContextTokenCacheKey(ctx, sessionBearer);
     const cached = ctx.gatewayContextToken;
     if (!opts.refresh && cached && isFreshGatewayContextToken(cached, cacheKey)) {
@@ -336,6 +349,8 @@ export async function getGatewayContextToken(ctx, opts = {}) {
         // A successful cookie-only mint proves the browser session and flips the
         // marker in coreFetch. Cache under that post-response identity so the next
         // call reuses this token instead of paying for a redundant second mint.
+        // A token minted for the workspace they just left is nobody's now.
+        assertIdentity(ctx, generation, organizationId);
         const resolvedCacheKey = gatewayContextTokenCacheKey(ctx, sessionBearer);
         ctx.gatewayContextToken = { ...token, cacheKey: resolvedCacheKey };
         return token;

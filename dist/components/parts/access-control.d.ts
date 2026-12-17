@@ -133,8 +133,8 @@ export declare const AccessControl: {
     } & {
         children?: ReactNode;
         render?: import("./part.js").PartRender<{
-            kind: import("./part.js").PartStateValue;
             pending: import("./part.js").PartStateValue;
+            kind: import("./part.js").PartStateValue;
             confirming: import("./part.js").PartStateValue;
         }> | undefined;
     } & import("react").RefAttributes<HTMLElement>>;

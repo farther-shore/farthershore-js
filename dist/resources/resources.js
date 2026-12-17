@@ -4,6 +4,8 @@
 // the count + the record). A create at the cap throws LimitExceededError, which
 // the upgrade prompt consumes. `fs.keys`/`fs.billing` stay on the core portal
 // API — they are platform primitives, not product-declared resources.
+import { afterWrite } from "../flows/kit/resource-signal.js";
+import { cachedRead } from "../cache.js";
 import { coreFetch } from "../http.js";
 import { FartherShoreApiError } from "../errors/index.js";
 import { createRouteResource } from "./route.js";
@@ -56,35 +58,45 @@ function isAuthOrMissing(err) {
 }
 export function createResourcesResource(ctx, name) {
     const api = createRouteResource(ctx);
+    function read(id, init) {
+        const path = resourcePath(name, id);
+        if (init &&
+            Object.keys(init).some((key) => !["signal", "subjectId", "fresh"].includes(key)))
+            return api.get(path, withSubject(init));
+        return cachedRead(ctx, [
+            id === undefined ? "resourcesList" : "resource",
+            ctx.businessId,
+            path,
+            init?.subjectId,
+            ctx.apiKey,
+        ], () => api.get(path, withSubject({ subjectId: init?.subjectId })), init, false);
+    }
     return {
         async list(init) {
-            const body = await api.get(resourcePath(name), withSubject(init));
-            return field(body, "resources");
+            return field(await read(undefined, init), "resources");
         },
         async get(id, init) {
-            const body = await api.get(resourcePath(name, id), withSubject(init));
-            return field(body, "resource");
+            return field(await read(id, init), "resource");
         },
         async create(payload, init) {
-            const body = await api.post(resourcePath(name), payload, withSubject(init));
+            const body = await afterWrite(ctx, "resource", () => api.post(resourcePath(name), payload, withSubject(init)), name);
             return field(body, "resource");
         },
         async update(id, payload, init) {
-            const body = await api.patch(resourcePath(name, id), payload, withSubject(init));
+            const body = await afterWrite(ctx, "resource", () => api.patch(resourcePath(name, id), payload, withSubject(init)), name);
             return field(body, "resource");
         },
         async delete(id, init) {
-            await api.delete(resourcePath(name, id), withSubject(init));
+            await afterWrite(ctx, "resource", () => api.delete(resourcePath(name, id), withSubject(init)), name);
         },
         async count(init) {
             const businessId = requireBusinessId(ctx);
-            return coreFetch(ctx, {
+            return cachedRead(ctx, ["resourceUsage", businessId, name, init?.subjectId], () => coreFetch(ctx, {
                 method: "GET",
                 path: mePath(businessId, `/resources/${encodeURIComponent(name)}/count`),
                 query: init?.subjectId ? { subjectId: init.subjectId } : undefined,
-                signal: init?.signal,
                 recoverAuth: false, // best-effort: 401 → {count:0,cap:null}, no loop
-            })
+            }), init, false)
                 .then((raw) => ({
                 count: typeof raw?.count === "number" ? raw.count : 0,
                 cap: typeof raw?.cap === "number" ? raw.cap : null,
