@@ -24,6 +24,8 @@ formatNanos,
 // i18n date formatter — locale-aware; the money formatters above take an
 // optional { currency, locale }.
 formatDate, entitlementBullets, labelResourceLimitKey, synthesizePlanFeatures, synthesizePlanFeaturesLean, quotaLines, quotaForDimension, computeProgressBar, buildRateLimits, formatRateLimitText, isTokenBusiness, buildPrimaryUsage, buildDimensionBreakdown, buildMeterUsageRows, 
+// The catalog's meters, counted as the subscriber's own plan version counts them.
+metersAsPinned, 
 // Render usage rows from the subscriber's PINNED displayDims/rules (their
 // actual billing shape) instead of the latest catalog meter list.
 buildPinnedMeterUsageRows, 

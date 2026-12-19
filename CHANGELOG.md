@@ -5,6 +5,10 @@ This project adheres to Semantic Versioning (pre-1.0: minors may break).
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-18
+
+- `FsUsageLimits` and the usage-limits flow now accept a spend limit on the whole organization, as well as on one member or service account.
+
 ## [0.56.0] - 2026-12-16
 
 - Components share matching reads, refresh affected data after writes, and discard pending results when accounts change. Explicit refetches always request fresh data.

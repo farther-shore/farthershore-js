@@ -1,4 +1,4 @@
-import type { BillPreview, Meter, Plan, PlanFunding, PlanLimit, PricingAmount, PricingFamily, PricingRule, SubscriberPinnedRule, UsageBillingBasis, UsageUnit } from "../types.js";
+import type { BillPreview, Meter, Plan, PlanFunding, PlanLimit, PricingAmount, PricingFamily, PricingRule, SubscriberDetail, SubscriberPinnedRule, UsageBillingBasis, UsageUnit } from "../types.js";
 /**
  * The plan a new account should land on automatically, or `null` when the
  * business offers no free floor.
@@ -229,6 +229,12 @@ export declare function formatRateLimitText(plan: Plan | null, meters: Meter[]):
  * the summary keys are used directly.
  */
 export declare function buildMeterUsageRows(plan: Plan | null, summary: Record<string, number>, meters: Meter[], billingBasis?: UsageBillingBasis): MeterUsageRow[];
+/**
+ * The catalog's meters, counted as the subscriber's pinned plan counts them. A
+ * meter the pinned plan reads as `LATEST` stays known after the catalog drops
+ * it, so a sum of its readings is never shown as usage.
+ */
+export declare function metersAsPinned(meters: readonly Meter[], subscriber: Pick<SubscriberDetail, "meterAggregations"> | null): Meter[];
 /** The pinned-plan display surface from `GET /me` — the dimensions the
  *  subscriber's ACTUAL plan declares and its month-window quota rules. */
 export interface PinnedUsageDisplay {

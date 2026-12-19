@@ -27,6 +27,7 @@ function mapMeter(m) {
         // Never fall back to the identity for a renamed meter.
         display: m.display,
         ...(m.unit ? { unit: m.unit } : {}),
+        ...(m.aggregation ? { aggregation: m.aggregation } : {}),
     };
 }
 function mapBranding(p) {

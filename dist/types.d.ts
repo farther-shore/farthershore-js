@@ -25,6 +25,8 @@ export interface Meter {
     display: string;
     /** Optional unit suffix (e.g. "ms", "tokens"). */
     unit?: string;
+    /** How reports combine: `LATEST` keeps the newest reading, the others add up. */
+    aggregation?: "SUM" | "COUNT" | "LATEST";
 }
 export interface SellerIdentity {
     legalName: string;
@@ -643,6 +645,8 @@ export type UsageLimit = UsageLimitSubject & UsageLimitValue & {
     quantityDisplayKey: string;
     /** Human label for `quantity`. */
     quantityLabel: string;
+    /** Present when the limit is on the newest reading, not on the period's sum. */
+    aggregation?: "LATEST";
     mode: UsageLimitMode;
     period: "BILLING_PERIOD";
     /** Present only for NOTIFY rows. */
@@ -952,6 +956,8 @@ export interface SubscriberDetail {
     /** Per-dimension meter map (`dimension → unit`) on the subscriber's PINNED
      *  compiled plan — the billing shape the subscriber is actually on. */
     dimensions?: Record<string, number>;
+    /** How this subscriber's plan counts each meter; the catalog can differ. */
+    meterAggregations?: Record<string, NonNullable<Meter["aggregation"]>>;
     /** The ordered list of meter dimensions the usage tab should display,
      *  authored by the pinned plan. `rules[].d` indexes into this array. */
     displayDims?: string[];

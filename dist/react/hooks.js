@@ -4,7 +4,7 @@
 // client). All routing/auth still lives in the SDK.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, } from "react";
 import { FartherShoreApiError, } from "../errors/index.js";
-import { buildPinnedMeterUsageRows, } from "../format/catalog-display.js";
+import { buildPinnedMeterUsageRows, metersAsPinned, } from "../format/catalog-display.js";
 import { onReadChanged } from "../flows/kit/resource-signal.js";
 import { useFartherShore } from "./provider.js";
 import { useReadScope } from "./scope.js";
@@ -221,7 +221,7 @@ export function usePinnedUsageRows(range) {
     const meters = product.data?.meters ?? [];
     const rows = useMemo(() => buildPinnedMeterUsageRows(subscriber
         ? { displayDims: subscriber.displayDims, rules: subscriber.rules }
-        : null, summary, meters, billingBasis), [subscriber, summary, meters, billingBasis]);
+        : null, summary, metersAsPinned(meters, subscriber), billingBasis), [subscriber, summary, meters, billingBasis]);
     return {
         rows,
         loading: usage.isLoading || me.isLoading || product.isLoading,

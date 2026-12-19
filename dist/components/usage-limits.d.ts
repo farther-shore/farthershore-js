@@ -10,8 +10,8 @@ declare function FsUsageLimitsImpl({ className, title }?: FsUsageLimitsProps): i
  * Lets the customer's organization set its own usage limits: list, create,
  * edit and delete limits on a meter, for the whole organization, one member,
  * or one service account, each of which either blocks further usage or sends a
- * notification at a chosen percentage. A spend limit applies to one member or
- * service account and always blocks.
+ * notification at a chosen percentage. A spend limit always blocks. Usage your
+ * backend reports after the work can be limited for the whole organization only.
  *
  * Values cannot exceed the ceiling your plan allows. Members without
  * `usage_limit:read` see an access-denied notice, and the create, edit and

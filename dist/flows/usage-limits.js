@@ -315,9 +315,6 @@ function validateDraft(state) {
     if (draft.scope !== "ORG" && draft.subjectId.trim() === "") {
         return invalid("subjectId", `A ${scopeLabel(draft.scope).toLowerCase()} ID is required.`);
     }
-    if (draft.quantity === "spend" && draft.scope === "ORG") {
-        return invalid("scope", "A spend limit applies to one member or service account.");
-    }
     if (draft.quantity === "spend" && draft.mode !== "BLOCK") {
         return invalid("mode", "A spend limit must stop at the limit.");
     }
@@ -376,7 +373,10 @@ function derive(state, view) {
         data: {
             limits: open
                 ? (state.limits ?? []).map((limit) => {
-                    const used = limit.scope === "ORG" && limit.quantity !== "spend"
+                    // The summary adds readings up, so it says nothing about the newest.
+                    const used = limit.scope === "ORG" &&
+                        limit.quantity !== "spend" &&
+                        limit.aggregation !== "LATEST"
                         ? state.usageSummary?.[limit.quantity]
                         : undefined;
                     return {

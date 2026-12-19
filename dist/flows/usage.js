@@ -9,7 +9,7 @@
 // from ../format/catalog-display, allowances are summed bigint-exact.
 import { readOptions } from "../cache.js";
 import { toPublicMessage } from "../errors/index.js";
-import { buildMeterUsageRows, buildPinnedMeterUsageRows, computeProgressBar, formatRateLimitText, formatUsageNanos, planUsageUnit, unitSuffix, usagePeriodLabel, } from "../format/catalog-display.js";
+import { buildMeterUsageRows, buildPinnedMeterUsageRows, metersAsPinned, computeProgressBar, formatRateLimitText, formatUsageNanos, planUsageUnit, unitSuffix, usagePeriodLabel, } from "../format/catalog-display.js";
 import { formatMeasureBreakdown } from "../format/usage-labels.js";
 import { clientScope, createFlowRuntime, defineActions, defineParts, failed, FLOW_ERRORS, resolveCan, succeeded, } from "./kit/index.js";
 /* ── Actions ───────────────────────────────────────────────────── */
@@ -425,7 +425,7 @@ function eventsPage(events, size, index) {
 function dataFrom(state) {
     const usage = state.usage.value;
     const subscriber = state.me.value?.subscriber ?? null;
-    const meters = state.business.value?.meters ?? [];
+    const meters = metersAsPinned(state.business.value?.meters ?? [], subscriber);
     // The basis drives the Requests-vs-Usage row label: a pure per-call product
     // shows its `requests` total as an event COUNT ("Requests"); a weighted
     // product shows a unit SUM ("Usage").

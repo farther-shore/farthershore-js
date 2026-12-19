@@ -653,6 +653,9 @@ export function buildMeterUsageRows(plan, summary, meters, billingBasis) {
     }
     const rows = [];
     for (const meter of byKey.values()) {
+        // The summary adds readings up, which says nothing about the newest one.
+        if (meter.aggregation === "LATEST")
+            continue;
         const used = summary[meter.key] ?? 0;
         const quota = quotaForDimension(plan, meter.key);
         const unit = meter.unit ?? weightedUnitFor(meter.key, billingBasis);
@@ -681,6 +684,29 @@ export function buildMeterUsageRows(plan, summary, meters, billingBasis) {
         return b.used - a.used;
     });
     return rows;
+}
+/**
+ * The catalog's meters, counted as the subscriber's pinned plan counts them. A
+ * meter the pinned plan reads as `LATEST` stays known after the catalog drops
+ * it, so a sum of its readings is never shown as usage.
+ */
+export function metersAsPinned(meters, subscriber) {
+    const pinned = subscriber?.meterAggregations ?? {};
+    const known = new Set(meters.map(({ key }) => key));
+    const dropped = Object.keys(pinned).filter((key) => !known.has(key) && pinned[key] === "LATEST");
+    return [
+        ...meters.map((meter) => {
+            const aggregation = pinned[meter.key];
+            if (aggregation === undefined)
+                return meter;
+            return { ...meter, aggregation };
+        }),
+        ...dropped.map((key) => ({
+            key,
+            display: humanizeMeasureKey(key),
+            aggregation: "LATEST",
+        })),
+    ];
 }
 /**
  * Build usage rows from the subscriber's PINNED plan (`GET /me`'s
@@ -747,6 +773,8 @@ export function buildPinnedMeterUsageRows(pinned, summary, meters, billingBasis)
         if (quota == null && used <= 0)
             continue;
         const meter = byKey.get(key);
+        if (meter?.aggregation === "LATEST")
+            continue;
         const unit = meter?.unit ?? weightedUnitFor(key, billingBasis);
         rows.push({
             key,
