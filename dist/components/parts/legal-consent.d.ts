@@ -61,8 +61,8 @@ export declare const LegalConsent: {
         children?: ReactNode;
         render?: import("./part.js").PartRender<{
             action: import("./part.js").PartStateValue;
-            step: import("./part.js").PartStateValue;
             steps: import("./part.js").PartStateValue;
+            step: import("./part.js").PartStateValue;
         }> | undefined;
     } & import("react").RefAttributes<HTMLElement>>;
     Title: import("react").ForwardRefExoticComponent<Omit<Omit<import("react").DetailedHTMLProps<import("react").HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>, "ref">, "children"> & Record<never, never> & {

@@ -30,7 +30,9 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 // markdown flashing before the formatted page is what readers saw. Only when
 // the dependencies cannot load at all (a corrupted installation) does it
 // degrade to the raw source in a <pre className="fs-docs-md-fallback">.
-import { isValidElement, useEffect, useMemo, useState, } from "react";
+import { isValidElement, lazy, Suspense, useEffect, useMemo, useState, } from "react";
+import { FsSkeletonGroup } from "../skeleton.js";
+import { parseDocsVisual } from "../docs-visuals/model.js";
 import { FsErrorBoundary } from "../error-boundary.js";
 import { toPublicMessage } from "../../errors/index.js";
 import { useDocsNav } from "./navigation.js";
@@ -142,15 +144,23 @@ function plainFenceCode(children) {
         ? children
         : null;
 }
+const LazyVisual = lazy(async () => ({
+    default: (await import("../docs-visuals/visual.js")).DocsVisualView,
+}));
 /** Fenced ``` code block — monospace card with a copy affordance, its code
  *  highlighted for the language its info string names. */
 function FencedCodeBlock({ children }) {
     const { state, attempt, copy } = useCopyFeedback();
     const code = reactNodeToText(children).replace(/\n$/, "");
     const fenceCode = plainFenceCode(children);
-    return (_jsxs("div", { className: "fs-docs-fence", children: [_jsx("button", { type: "button", className: "fs-docs-fence-copy", "data-copied": state === "copied" || undefined, "data-copy-failed": state === "failed" || undefined, "aria-label": state === "failed" ? COPY_FAILED_LABEL : "Copy code", title: state === "failed" ? COPY_FAILED_LABEL : undefined, onClick: () => void copy(code), children: _jsx(CopyFeedbackIcon, { state: state }) }), _jsx(CopyStatus, { state: state, attempt: attempt, copied: "Code copied" }), _jsx("pre", { children: fenceCode ? (_jsx(DocsHighlightedCode, { code: reactNodeToText(fenceCode.props.children), language: fenceLanguageWord(fenceCode.props.className), ...(fenceCode.props.className
+    const language = fenceLanguageWord(fenceCode?.props.className);
+    const visual = language ? parseDocsVisual(language, code) : null;
+    const source = (_jsxs("div", { className: "fs-docs-fence", children: [_jsx("button", { type: "button", className: "fs-docs-fence-copy", "data-copied": state === "copied" || undefined, "data-copy-failed": state === "failed" || undefined, "aria-label": state === "failed" ? COPY_FAILED_LABEL : "Copy code", title: state === "failed" ? COPY_FAILED_LABEL : undefined, onClick: () => void copy(code), children: _jsx(CopyFeedbackIcon, { state: state }) }), _jsx(CopyStatus, { state: state, attempt: attempt, copied: "Code copied" }), _jsx("pre", { children: fenceCode ? (_jsx(DocsHighlightedCode, { code: reactNodeToText(fenceCode.props.children), language: language, ...(fenceCode.props.className
                         ? { className: fenceCode.props.className }
                         : {}) })) : (children) })] }));
+    if (!visual)
+        return source;
+    return (_jsx(FsErrorBoundary, { renderError: () => source, children: _jsx(Suspense, { fallback: _jsx(FsSkeletonGroup, { label: "Loading visual", lines: 4 }), children: _jsx(LazyVisual, { visual: visual }) }) }, code));
 }
 /** react-markdown hands every component its AST `node`; strip it so the
  *  rest-props spread stays valid DOM attributes. */

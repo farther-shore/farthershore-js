@@ -81,6 +81,16 @@ export function ConsentSteps() {
 
 Base URL/environment/host are resolved from bootstrap for managed docs. `retryKey` should change with navigation: an incomplete result retries once per new navigation rather than looping. Page-source null after load can mean failure/unavailable; these hooks do not supply a separate `error` field. Use explicit unavailable/retry presentation. `useBusinessDocsPage` returns the [documented result](https://docs.farthershore.com/generated/frontend-sdk/components.md); the host owns navigation, redirect, title and scroll effects. Standalone docs mode is public presentation, not a way to access protected subscriber data. `BusinessApiReference` requires a real OpenAPI `document`; it does not load one from an omitted prop.
 
+## Interactive figures
+
+`BusinessDocs` renders [visual code blocks](https://docs.farthershore.com/get-started/product-docs.md#add-an-interactive-diagram)
+from the page source. To use a figure on its own, import `DocsFlow`, `DocsJourney`
+or `DocsChart` from `@farthershore/farthershore-js/components/docs-visuals`.
+Use the template's `.fs-docs-visual` styles in `src/styles/docs.css` or supply
+your own. In a custom Markdown reader, pass the code block language and body to
+`parseDocsVisual`. Render a non-null result with `DocsVisualView` and preserve
+other blocks as code.
+
 ## Chrome state
 
 | Hook                                                                                   | Inputs and responsibility                                                                                                        |

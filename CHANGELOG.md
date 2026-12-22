@@ -5,6 +5,11 @@ This project adheres to Semantic Versioning (pre-1.0: minors may break).
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-12-22
+
+- Managed docs now render interactive flows, walkthroughs and bar charts from JSON code blocks. Agents can read the same data in published Markdown.
+- Import `DocsFlow`, `DocsJourney`, `DocsChart` and `parseDocsVisual` from `@farthershore/farthershore-js/components/docs-visuals` for custom pages.
+
 ## [0.57.0] - 2026-12-18
 
 - `FsUsageLimits` and the usage-limits flow now accept a spend limit on the whole organization, as well as on one member or service account.
