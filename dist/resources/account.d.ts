@@ -1,5 +1,5 @@
 import { type ClientContext } from "../config.js";
-import type { AccessRequest, AuditLogPage, ComponentAccessPolicyRow, NotificationPreferences, NotificationPreferencesPatch, RbacCatalogEntry, RbacRole, RbacSettings, LegalAcceptance, SubscriberContext, SubscriptionContextsResult, TeamInvitation, TeamInvitationAccepted, TeamInvitationCreated, TeamListResult, TeamMemberRoleUpdated, TeamMemberProductRolesUpdated, TeamRoleDefinition, TeamRoleDeleted, TeamRoles, CreateTeamRoleInput, UpdateTeamRoleInput } from "../types.js";
+import type { AccessRequest, OwnAccessRequests, AuditLogPage, ComponentAccessPolicyRow, NotificationPreferences, NotificationPreferencesPatch, RbacCatalogEntry, RbacRole, RbacSettings, LegalAcceptance, SubscriberContext, SubscriptionContextsResult, TeamInvitation, TeamInvitationAccepted, TeamInvitationCreated, TeamListResult, TeamMemberRoleUpdated, TeamMemberProductRolesUpdated, TeamRoleDefinition, TeamRoleDeleted, TeamRoles, CreateTeamRoleInput, UpdateTeamRoleInput } from "../types.js";
 export interface OrganizationsResource {
     /** The orgs through which the current user holds subscriptions to this
      *  product (B2B multi-org). Degrades to the empty shape on any error —
@@ -143,8 +143,7 @@ export interface RbacResource {
      * Permissions Kernel Wave 6 — per-subscriber component gate policies. An
      * org admin (team:manage_rbac) upserts one override row per component key;
      * `requiredPermission: null` clears the permission override back to the
-     * component's default. Throws the typed `FartherShoreApiError` — a 409
-     * `GOVERNED_BY_CHANGE_SET` means change control governs these rows.
+     * component's default. Throws the typed `FartherShoreApiError`.
      */
     componentPolicies: {
         /** Upsert the override row for one component key
@@ -163,15 +162,26 @@ export interface RbacResource {
     accessRequests: {
         /** File a request for a permission. Repeating it while a PENDING request
          *  for the same (requester, permission) is open returns that request
-         *  instead of filing another. Any authenticated member. */
+         *  instead of filing another; a new note replaces its note. Any authenticated member. */
         create(input: {
             permission: string;
             note?: string;
+            /** Ask in this organization instead of the selected one; `null` is the
+             *  member's default subscription. */
+            organizationId?: string | null;
         }): Promise<AccessRequest>;
         /** The request queue (OWNER/ADMIN): pending first, then resolved. */
         list(opts?: {
             signal?: AbortSignal;
         }): Promise<AccessRequest[]>;
+        /** The signed-in member's own requests, and the permissions they may ask
+         *  for. Any authenticated member. */
+        mine(opts?: {
+            signal?: AbortSignal;
+            /** Read this organization instead of the selected one; `null` is the
+             *  member's default subscription. */
+            organizationId?: string | null;
+        }): Promise<OwnAccessRequests>;
         /** Approve (grants the permission) or deny a pending request. */
         resolve(requestId: string, action: "approve" | "deny"): Promise<AccessRequest>;
     };

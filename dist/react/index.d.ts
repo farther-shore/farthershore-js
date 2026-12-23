@@ -49,6 +49,8 @@ export { useAccessControlFlow } from "./use-access-control-flow.js";
 export type { AccessControlFlowState, UseAccessControlFlowOptions, } from "./use-access-control-flow.js";
 export { useMemberRolesFlow } from "./use-member-roles-flow.js";
 export type { MemberRolesFlowState, UseMemberRolesFlowOptions, } from "./use-member-roles-flow.js";
+export { usePermissionRequest } from "./use-permission-request.js";
+export type { PermissionRequest, PermissionRequestStatus, } from "./use-permission-request.js";
 export { useRequestAccessFlow } from "./use-request-access-flow.js";
 export type { RequestAccessFlowState, UseRequestAccessFlowOptions, } from "./use-request-access-flow.js";
 export { useAccessRequestsInboxFlow } from "./use-access-requests-inbox-flow.js";

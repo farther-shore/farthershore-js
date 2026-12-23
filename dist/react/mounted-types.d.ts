@@ -45,7 +45,7 @@ export interface FsAuth {
     /** Per-subscriber ComponentAccessPolicy override rows from `GET /me`
      *  — consumed by the component-policy checks so `<PermissionGate
      *  component=…>` and self-gated SDK components apply the subscriber's
-     *  governed overrides. `[]` while loading / signed out / no overrides. */
+     *  overrides. `[]` while loading / signed out / no overrides. */
     componentPolicies: ComponentAccessPolicyRow[];
     /** Selected organization plan-choice projection; absent means denied. */
     planChoiceAllowed?: boolean;
@@ -57,4 +57,7 @@ export interface FsAuth {
      * `<PermissionGate>` consumes this so it never flickers.
      */
     authzLoaded: boolean;
+    /** Set only inside `RequestScopedFsAuth`: the organization these roles and
+     *  permissions belong to, `null` for the member's default subscription. */
+    organizationId?: string | null;
 }

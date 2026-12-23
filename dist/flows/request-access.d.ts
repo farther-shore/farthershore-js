@@ -77,9 +77,9 @@ export interface OwnAccessRequest {
     readonly status: string;
 }
 export interface RequestAccessData {
-    /** Every permission the business makes grantable, in catalog order. */
+    /** Every permission the member may ask for. */
     readonly permissions: readonly string[];
-    /** The viewer's own requests. Empty while the viewer is unknown. */
+    /** The viewer's own requests: open ones first, then answered ones. */
     readonly myRequests: readonly OwnAccessRequest[];
 }
 /**

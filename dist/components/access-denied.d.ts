@@ -17,43 +17,37 @@ export interface AccessDeniedProps {
     /** Extra context under the title (defaults to a role-based explanation). */
     description?: ReactNode;
     /**
-     * When provided, renders a "Request access" button. Resolve the promise to
-     * flip the button into a confirmation ("Request sent — an owner will
-     * review it."); reject to show a retryable error. Wire it to
-     * `fs.rbac.accessRequests.create(...)` or any custom flow.
+     * What the "Request access" button does. By default it asks the
+     * organization's owners and admins for `requiredPermission`, and shows that
+     * a request is open, or was denied, after a reload too. Pass a handler for your own flow:
+     * resolve to show the confirmation, reject to show a retryable error. Pass
+     * `null` for no button.
      */
-    onRequestAccess?: () => Promise<void> | void;
+    onRequestAccess?: (() => Promise<void> | void) | null;
     /** Appended to the root card. */
     className?: string;
 }
 /**
  * A card that tells a signed-in member they lack a permission, names the
- * permission, and can offer a "Request access" button. It is the default
+ * permission, and lets them ask for it with a "Request access" button. It is the default
  * arrangement of the `AccessDenial` parts. Use it as the
  * fallback for a permission gate, a route guard, or a whole page body.
  *
  * It never suggests upgrading: the member's plan allows the surface, their
  * role does not. For plan limits use `UpgradePrompt` instead.
  *
+ * The button appears when `requiredPermission` is given and an owner or admin
+ * can approve it. It is not shown when the business does not use roles.
+ *
  * @param props - The missing permission, copy overrides, and an optional
  *   request-access handler.
  * @category Access
  * @example Route-level deny with a request-access button
  * ```tsx
- * import type { FartherShoreClient } from "@farthershore/farthershore-js";
  * import { AccessDenied } from "@farthershore/farthershore-js/components";
  *
- * declare const fs: FartherShoreClient;
- *
  * export function AuditLogDenied() {
- *   return (
- *     <AccessDenied
- *       requiredPermission="audit_log:read"
- *       onRequestAccess={async () => {
- *         await fs.rbac.accessRequests.create({ permission: "audit_log:read" });
- *       }}
- *     />
- *   );
+ *   return <AccessDenied requiredPermission="audit_log:read" />;
  * }
  * ```
  */

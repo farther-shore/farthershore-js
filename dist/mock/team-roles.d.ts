@@ -24,7 +24,6 @@ export interface MockTeamState {
     teamProductRoles: Record<string, string[]>;
     rbacSettings: RbacSettings;
     nextTeamId: number;
-    mandatoryChangeControl: boolean;
 }
 /** Optional second argument to createMockFartherShoreClient enables team state.
  * Every privilege defaults closed; seed membership, roles and independent ownership. */
@@ -37,7 +36,6 @@ export interface MockTeamOptions {
     organizationOwnerUserIds?: string[];
     productRoles?: Record<string, string[]>;
     rbacSettings?: RbacSettings;
-    mandatoryChangeControl?: boolean;
 }
 export declare function createMockTeamState(options: MockTeamOptions): MockTeamState;
 export declare function createMockTeamResource(state: MockTeamState): TeamResource;

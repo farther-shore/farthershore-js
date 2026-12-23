@@ -32,7 +32,7 @@ export declare const DATA_FLOOR_COMPONENT_KEYS: readonly string[];
  *  carries none — the AND requirement its server-gated fetch imposes
  *  regardless of overrides. */
 export declare function dataFloorPermissionFor(componentId: string): string | null;
-/** FAITHFUL COPY of contracts/evolution `SENSITIVE_COMPONENT_KEYS`.
+/** FAITHFUL COPY of contracts `SENSITIVE_COMPONENT_KEYS`.
  *  The SDK cannot import contracts at runtime, so parity is pinned in test/. */
 export declare const SENSITIVE_COMPONENT_KEYS: readonly ["audit_log", "api_keys_panel", "team_panel"];
 /**

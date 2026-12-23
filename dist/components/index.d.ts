@@ -64,6 +64,8 @@ export { registerComponent, unregisterComponent } from "../component-policy.js";
 export type { ComponentRegistration } from "../component-policy.js";
 export { AccessDenied } from "./access-denied.js";
 export type { AccessDeniedProps } from "./access-denied.js";
+export { RequestAccessButton } from "./request-access-button.js";
+export type { RequestAccessButtonProps } from "./request-access-button.js";
 export { TeamPanel } from "./team-panel.js";
 export type { TeamPanelProps } from "./team-panel.js";
 export { FsUsageLimits } from "./usage-limits.js";

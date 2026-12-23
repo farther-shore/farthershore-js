@@ -32,6 +32,7 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 import { useContext, useId, useMemo, } from "react";
 import { useFsAuth, useOptionalFsAuth } from "./auth.js";
 import { AccessDenied } from "./access-denied.js";
+import { RequestAccessButton } from "./request-access-button.js";
 import { dataFloorPermissionFor, resolveComponentPolicy, } from "../component-policy.js";
 import { isValidPermissionRequirement } from "../permissions.js";
 import { PassedGateContext, PermissionReadOnlyContext, permissionActionAllowed, projectionGranted, usePermissionReadOnly, } from "../react/gate-context.js";
@@ -115,13 +116,14 @@ function GatePending() {
  *  keys), which only `inert` guarantees. Its form controls are also disabled
  *  by the fieldset. A named, disabled group outside the inert part states why
  *  it is unavailable, so assistive technology still learns it is there
- *  (audit M14: `inert` alone hid it without a word). */
-function DisabledGate({ permissions, children, }) {
+ *  (audit M14: `inert` alone hid it without a word), and offers to ask for
+ *  the missing permission. */
+function DisabledGate({ permissions, missing, children, }) {
     const reasonId = useId();
     const needed = permissions.join(", ");
     return (_jsxs("div", { role: "group", "aria-disabled": "true", "aria-labelledby": reasonId, children: [_jsx("p", { id: reasonId, className: "fs-muted fs-permission-disabled__reason", children: needed
                     ? `Unavailable: this needs the ${needed} permission.`
-                    : "Unavailable: you don't have permission to use this." }), _jsx("fieldset", { disabled: true, 
+                    : "Unavailable: you don't have permission to use this." }), missing ? _jsx(RequestAccessButton, { permission: missing }) : null, _jsx("fieldset", { disabled: true, 
                 // Set as a DOM attribute via ref, not JSX: React 18 drops
                 // boolean-valued unknown attributes (`inert` became a known prop only
                 // in React 19) and this package peers `^18 || ^19`.
@@ -258,8 +260,15 @@ export function PermissionGate({ permission, component, children, mode, fallback
         (!projected &&
             (effectiveMode === "disable" || effectiveMode === "readOnly")))
         effectiveMode = "denied";
+    // Name the requirement that ACTUALLY failed: with an AND-floor (data
+    // floor / sensitive) the singular resolved permission may be one the
+    // viewer already holds — showing it would hide the real missing grant
+    // (Codex #473).
+    const missing = auth === null
+        ? undefined
+        : effectiveRequiredPermissions.find((required) => !auth.hasPermission(required));
     if (effectiveMode === "disable") {
-        return pass(_jsx(DisabledGate, { permissions: effectiveRequiredPermissions, children: children }));
+        return pass(_jsx(DisabledGate, { permissions: effectiveRequiredPermissions, missing: missing, children: children }));
     }
     if (effectiveMode === "readOnly") {
         return pass(_jsx(PermissionReadOnlyContext.Provider, { value: true, children: children }));
@@ -267,13 +276,7 @@ export function PermissionGate({ permission, component, children, mode, fallback
     if (effectiveMode === "denied") {
         if (fallback !== undefined)
             return _jsx(_Fragment, { children: fallback });
-        // Name the requirement that ACTUALLY failed: with an AND-floor (data
-        // floor / sensitive) the singular resolved permission may be one the
-        // viewer already holds — showing it would hide the real missing grant
-        // (Codex #473).
-        const failedPermission = auth !== null
-            ? (effectiveRequiredPermissions.find((required) => !auth.hasPermission(required)) ?? effectivePermission)
-            : effectivePermission;
+        const failedPermission = missing ?? effectivePermission;
         return (_jsx(AccessDenied, { variant: "inline", ...(failedPermission ? { requiredPermission: failedPermission } : {}) }));
     }
     // hide — nothing, no placeholder: the layout reflows.

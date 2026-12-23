@@ -18,7 +18,7 @@ export declare const emailPreferencesActions: Readonly<{
             readonly category: {
                 readonly type: "string";
                 readonly required: true;
-                readonly description: "The notification category, such as `billing`.";
+                readonly description: "The notification category, such as `usage`.";
             };
             readonly enabled: {
                 readonly type: "boolean";
@@ -52,6 +52,8 @@ export interface EmailPreferencesCopy {
     /** The accessible name of the switch for all email. */
     allToggle: string;
     categoriesHeading: string;
+    /** Shown before the reason on a category that cannot be turned off. */
+    alwaysSent: string;
     /** Replace a category's label or description. */
     categories: Partial<Record<string, {
         label?: string;
@@ -63,16 +65,18 @@ export interface EmailPreferencesCopy {
 export declare const emailPreferencesCopy: EmailPreferencesCopy;
 /** Merge copy overrides onto the defaults. */
 export declare function resolveEmailPreferencesCopy(overrides?: Partial<EmailPreferencesCopy>): EmailPreferencesCopy;
-/** One notification category the customer can mute. */
+/** One notification category. */
 export interface EmailPreferenceCategory {
     readonly key: string;
     readonly label: string;
     readonly description: string;
-    /** Email for this category is sent (all email is on and it is not muted). */
+    /** Email for this category is sent: it is required, or it is not muted. */
     readonly enabled: boolean;
+    /** Why this email cannot be turned off; absent when the customer may mute it. */
+    readonly required?: string;
 }
 export interface EmailPreferencesData {
-    /** Email is on at all. Off means no category sends email. */
+    /** Optional email is on. Off means only required categories send email. */
     readonly allEmail: boolean;
     readonly categories: readonly EmailPreferenceCategory[];
 }

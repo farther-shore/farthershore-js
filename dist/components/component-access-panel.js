@@ -10,8 +10,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // from the public `ComponentAccess` parts and the `useComponentAccessFlow`
 // hook (enforced by __tests__/component-access-wiring.test.ts), so anything it
 // does a builder can do by arranging the same parts. The behavior — the
-// `team:manage_rbac` self-gate, the reads, saving, the change-control message
-// — lives in ../flows/component-access.ts.
+// `team:manage_rbac` self-gate, the reads and saving — lives
+// in ../flows/component-access.ts.
 //
 // ⚠️ UX ONLY: these policies drive the SDK's component-policy resolver; the
 // gateway's `permission` constraint remains the security boundary.

@@ -88,7 +88,7 @@ export declare function canGrantAll(authority: CallerAuthority, permissions: rea
 /** The team-role write a failure came from. */
 export type TeamRoleAction = "create" | "update" | "delete" | "assign" | "invite" | "remove" | "revoke" | "product";
 /** Pinned by test/team-role-errors.manifest.ts and a Core throw-site guard. */
-export declare const TEAM_ROLE_ERROR_CODES: readonly ["OWNER_ROLE_IMMUTABLE", "ROLE_VERSION_CONFLICT", "ACCOUNT_ROLE_PROTECTED", "GOVERNED_BY_CHANGE_SET", "RESOURCE_LIMIT_EXCEEDED", "CONFLICT", "FORBIDDEN", "NOT_FOUND", "VALIDATION_ERROR", "UNAUTHORIZED"];
+export declare const TEAM_ROLE_ERROR_CODES: readonly ["OWNER_ROLE_IMMUTABLE", "ROLE_VERSION_CONFLICT", "ACCOUNT_ROLE_PROTECTED", "RESOURCE_LIMIT_EXCEEDED", "CONFLICT", "FORBIDDEN", "NOT_FOUND", "VALIDATION_ERROR", "UNAUTHORIZED"];
 /** Classify known code/status pairs, never server message text.
  * Shared context and role services reuse generic codes; their copy must
  * cover those causes without asserting a specific server message. */

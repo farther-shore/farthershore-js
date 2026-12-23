@@ -97,7 +97,7 @@ function PreferenceEditor() {
           disabled={busy || action.disabled}
           onChange={(event) => void update(event.target.checked)}
         />{" "}
-        Mute all email
+        Mute all optional email
       </label>
       {error && <p role="alert">{error}</p>}
     </>

@@ -28,7 +28,7 @@ declare const CategoriesElement: import("react").ForwardRefExoticComponent<Omit<
     render?: import("./part.js").PartRender<{}> | undefined;
 } & import("react").RefAttributes<HTMLElement>>;
 type CategoryOwn = {
-    /** The notification category, such as `billing`. */
+    /** The notification category, such as `usage`. */
     category: string;
 };
 type ToggleOwn = {

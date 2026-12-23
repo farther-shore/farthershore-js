@@ -106,12 +106,6 @@ export const MOCK_TEAM_VOCABULARY = [
     "apikey:revoke",
     "apikey:rotate",
     "audit_log:read",
-    "change_set:apply",
-    "change_set:approve",
-    "change_set:cancel",
-    "change_set:propose",
-    "change_set:read",
-    "change_set:rollback",
     "invoice:download",
     "invoice:pay",
     "invoice:read",
@@ -148,7 +142,6 @@ export const MOCK_TEAM_PERMISSION_TITLES = {
     team: "Team",
     usage: "Usage",
     service_account: "Service accounts",
-    change_set: "Change proposals",
     notification: "Notifications",
     usage_limit: "Usage limits",
 };
@@ -157,8 +150,7 @@ const MOCK_ADMIN_PERMISSIONS = MOCK_TEAM_VOCABULARY.filter((p) => ![
     "team:remove_member",
     "usage_limit:delete",
 ].includes(p));
-const MOCK_MEMBER_PERMISSIONS = MOCK_TEAM_VOCABULARY.filter((p) => p.endsWith(":read") &&
-    !["service_account:read", "change_set:read"].includes(p));
+const MOCK_MEMBER_PERMISSIONS = MOCK_TEAM_VOCABULARY.filter((p) => p.endsWith(":read") && p !== "service_account:read");
 export const mockTeam = {
     ok: true,
     members: [
@@ -276,6 +268,7 @@ export function createMockState() {
             scheduledTransition: null,
             canManageBilling: true,
         },
+        accessRequests: [],
         notificationPreferences: {
             master: false,
             categories: {
@@ -312,7 +305,6 @@ export function createMockState() {
             viewer: ["projects:read"],
         },
         nextTeamId: 1,
-        mandatoryChangeControl: false,
         usageLimits: [],
         nextUsageLimitId: 1,
         teamRoles: [

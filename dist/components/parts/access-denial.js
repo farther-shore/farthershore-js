@@ -7,6 +7,7 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 //                      onRequestAccess={…}>  // no children: all of these
 //     <AccessDenial.Title />
 //     <AccessDenial.Body />            // what is missing and who can grant it
+//     <AccessDenial.Denied />          // when the last request was denied
 //     <AccessDenial.Actions>           // only while a request can be sent
 //       <AccessDenial.RequestButton /> // only with onRequestAccess
 //       <AccessDenial.Error />         // when it did not go through
@@ -26,6 +27,7 @@ export const accessDenialParts = defineParts("access-denial", {
     title: [],
     body: [],
     permission: [],
+    denied: [],
     actions: [],
     requestButton: ["pending"],
     sent: [],
@@ -39,6 +41,8 @@ export const accessDenialCopy = Object.freeze({
     request: "Request access",
     requesting: "Sending…",
     sent: "Request sent — an owner will review it.",
+    denied: "Your request was denied.",
+    askAgain: "Ask again",
     error: "Couldn't send the request — try again.",
 });
 const family = createPartFamily({ displayName: "AccessDenial", definition: accessDenialParts });
@@ -54,11 +58,11 @@ const RootElement = part("root", {
             state: { page, request: canRequest },
             className: page ? "fs-access-denied--page" : undefined,
             props: { role: "alert" },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(Title, {}), _jsx(Body, {}), _jsxs(Actions, { children: [_jsx(RequestButton, {}), _jsx(ErrorPart, {})] }), _jsx(Sent, {})] })),
+            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx(Title, {}), _jsx(Body, {}), _jsx(Denied, {}), _jsxs(Actions, { children: [_jsx(RequestButton, {}), _jsx(ErrorPart, {})] }), _jsx(Sent, {})] })),
         };
     },
 });
-const RootInner = forwardRef(function RootInner({ requiredPermission, onRequestAccess, copy, ...rest }, ref) {
+const RootInner = forwardRef(function RootInner({ requiredPermission, onRequestAccess, requested = false, denied = false, copy, ...rest }, ref) {
     const [request, setRequest] = useState("idle");
     // A second press before the first settles sends nothing more.
     const inFlight = useRef(false);
@@ -82,6 +86,12 @@ const RootInner = forwardRef(function RootInner({ requiredPermission, onRequestA
         landIfLost(root?.querySelector('[data-slot="access-denial-sent"]') ??
             root?.querySelector('[data-slot="access-denial-title"]'));
     }, [request]);
+    // Once `requested` reports the request, it decides what shows: a later
+    // denial must not stay hidden behind this one's confirmation.
+    useEffect(() => {
+        if (requested && request === "sent")
+            setRequest("idle");
+    }, [requested, request]);
     const requestAccess = (event) => {
         if (!onRequestAccess || inFlight.current)
             return;
@@ -104,7 +114,8 @@ const RootInner = forwardRef(function RootInner({ requiredPermission, onRequestA
     return (_jsx(family.Provider, { value: {
             requiredPermission: requiredPermission ?? null,
             canRequest: onRequestAccess !== undefined,
-            request,
+            request: requested ? "sent" : request,
+            denied: denied && !requested && request !== "sent",
             requestAccess,
             copy: { ...accessDenialCopy, ...copy },
         }, children: _jsx(RootElement, { ref: ref, ...rest }) }));
@@ -138,6 +149,13 @@ const Permission = part("permission", {
         ? { children: props.children ?? requiredPermission }
         : null,
 });
+/** That the last request was denied. */
+const Denied = part("denied", {
+    tag: "p",
+    displayName: "Denied",
+    className: "fs-access-denied__denied",
+    use: ({ denied, copy }, props) => denied ? { children: props.children ?? copy.denied } : null,
+});
 /** Holds the request button and its error. Renders nothing without
  *  `onRequestAccess` or once the request went through, so no empty box is
  *  left behind. */
@@ -152,7 +170,7 @@ const RequestButton = part("requestButton", {
     tag: "button",
     displayName: "RequestButton",
     className: "fs-btn fs-btn--outline fs-btn--sm",
-    use: ({ canRequest, request, requestAccess, copy }, props) => canRequest && request !== "sent"
+    use: ({ canRequest, request, denied, requestAccess, copy }, props) => canRequest && request !== "sent"
         ? {
             state: { pending: request === "sending" },
             props: {
@@ -160,7 +178,11 @@ const RequestButton = part("requestButton", {
                 "aria-busy": request === "sending" || undefined,
             },
             children: props.children ??
-                (request === "sending" ? copy.requesting : copy.request),
+                (request === "sending"
+                    ? copy.requesting
+                    : denied
+                        ? copy.askAgain
+                        : copy.request),
         }
         : null,
 });
@@ -204,6 +226,7 @@ export const AccessDenial = {
     Title,
     Body,
     Permission,
+    Denied,
     Actions,
     RequestButton,
     Sent,

@@ -145,7 +145,10 @@ const RequestSummary = part("request-summary", {
     use: (x, props) => {
         const request = useRowRequest(x, "RequestSummary");
         return (request && {
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx("code", { className: "fs-code-inline", children: request.requestedBy }), " ", x.copy.wants, " ", _jsx("code", { className: "fs-code-inline", children: request.permission }), request.note ? (_jsx("span", { className: "fs-muted fs-row__label", children: request.note })) : null] })),
+            children: props.children ?? (_jsxs(_Fragment, { children: [_jsx("strong", { children: request.requesterLabel }), request.requesterEmail &&
+                        request.requesterEmail !== request.requesterLabel
+                        ? ` (${request.requesterEmail})`
+                        : null, " ", x.copy.wants, " ", _jsx("code", { className: "fs-code-inline", children: request.permission }), request.note ? (_jsx("span", { className: "fs-muted fs-row__label", children: request.note })) : null] })),
         });
     },
 });

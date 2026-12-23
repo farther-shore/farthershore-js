@@ -29,7 +29,6 @@ export function createMockTeamState(options) {
         teamProductRoles: structuredClone(options.productRoles ?? {}),
         rbacSettings: structuredClone(options.rbacSettings ?? { enabled: false }),
         nextTeamId: 1,
-        mandatoryChangeControl: options.mandatoryChangeControl ?? false,
     };
 }
 function fail(status, code, message, details) {
@@ -93,11 +92,9 @@ function invitationDto(invitation) {
 // Keep tokens across transport requests without exposing the seeded row identity.
 const revisionTokens = new WeakMap();
 export function createMockTeamResource(state) {
-    const authorize = (permission, governed = false) => {
+    const authorize = (permission) => {
         if (!holds(callerAuthority().permissions, permission))
             fail(403, "FORBIDDEN", "You do not have permission to make this team change.");
-        if (governed && state.mandatoryChangeControl)
-            fail(409, "GOVERNED_BY_CHANGE_SET", "This organization requires role and permission changes to go through a governed change proposal. Direct edits are disabled.");
     };
     const ceiling = (requested, caller = callerAuthority()) => {
         const exceeds = requested.filter((permission) => !caller.grantable.includes(permission));
@@ -334,7 +331,6 @@ export function createMockTeamResource(state) {
                 if (problem)
                     invalid(problem);
                 const normalized = permissions(requested);
-                authorize("team:manage_rbac", true);
                 ceiling(normalized);
                 if (state.teamRoles.filter((r) => r.kind === "custom").length >=
                     MAX_CUSTOM_TEAM_ROLES)
@@ -373,7 +369,6 @@ export function createMockTeamResource(state) {
                 const normalized = input.permissions === undefined
                     ? undefined
                     : permissions(input.permissions);
-                authorize("team:manage_rbac", true);
                 const role = findRole(key);
                 checkRevision(role, input);
                 if (normalized !== undefined)
@@ -383,7 +378,7 @@ export function createMockTeamResource(state) {
                 if (normalized !== undefined) {
                     role.permissions = normalized;
                 }
-                role.version = role.version ? role.version + 1 : 2;
+                role.version = (role.version ?? 0) + 1;
                 return dto(role);
             },
             async remove(key, input) {
@@ -395,7 +390,6 @@ export function createMockTeamResource(state) {
                 const role = findRole(key);
                 if (role.kind === "builtin")
                     fail(409, "ACCOUNT_ROLE_PROTECTED", "Built-in roles cannot be deleted.");
-                authorize("team:manage_rbac", true);
                 checkRevision(role, input);
                 ceiling([...role.permissions, ...grant("member")]);
                 let reassignedMemberCount = 0;
@@ -420,7 +414,6 @@ export function createMockTeamResource(state) {
                 authorize("team:change_role");
                 const member = findMember(id);
                 checkOwner(ownerIds().has(member.userExternalId) || key === "owner");
-                authorize("team:change_role", true);
                 ceiling([...grant(member.teamRole), ...grant(key)]);
                 assertOwnerRemains(member, key);
                 member.teamRole = key;
@@ -538,8 +531,6 @@ export function createMockTeamResource(state) {
                     if (rank[invitation.role] > rank[member.role]) {
                         if (!holds(inviter.permissions, "team:change_role"))
                             fail(403, "FORBIDDEN", "You do not have permission to make this team change.");
-                        if (state.mandatoryChangeControl)
-                            fail(409, "GOVERNED_BY_CHANGE_SET", "This organization requires role and permission changes to go through a governed change proposal. Direct edits are disabled.");
                         const currentGrant = grant(member.teamRole);
                         if (currentGrant.some((p) => !inviter.grantable.includes(p)))
                             fail(409, "CONFLICT", "The role this invitation grants is no longer available. Ask for a new invitation.");

@@ -4,8 +4,7 @@
 // that already has a setting, and lets an organization admin choose, per
 // component, the permission a member needs and what a member without it sees
 // (`hide` / `disable` / `readOnly` / `denied`). Writes go through
-// `fs.rbac.componentPolicies.update()`; a 409 `GOVERNED_BY_CHANGE_SET` means
-// change control governs these rows and is reported as such.
+// `fs.rbac.componentPolicies.update()`.
 //
 // The whole flow is hidden — and reads nothing — unless the viewer may manage
 // roles (the host's `canManage`, else the member's own `team:manage_rbac`).
@@ -13,7 +12,7 @@
 // UX ONLY: these policies drive the SDK's component-policy resolver; the
 // gateway's permission check remains the security boundary.
 import { COMPONENT_GATE_MODES, DATA_FLOOR_COMPONENT_KEYS, isComponentGateMode, isCustomComponentKey, isSensitiveComponentKey, MANAGED_COMPONENT_DEFAULTS, resolveComponentPolicy, } from "../component-policy.js";
-import { FartherShoreApiError, toPublicMessage } from "../errors/index.js";
+import { toPublicMessage } from "../errors/index.js";
 import { COMPONENT_ACCESS_RESOURCE, isForbidden, isRolesUnused, MANAGE_ACCESS_PERMISSION, sameOptions, } from "./access-shared.js";
 import { createFlowRuntime, defineActions, defineParts, failed, FLOW_ERRORS, holds, notifyResourceChanged, onResourceChanged, resolveCan, succeeded, clientScope, } from "./kit/index.js";
 /* ── Actions ───────────────────────────────────────────────────── */
@@ -93,7 +92,6 @@ export const componentAccessCopy = Object.freeze({
     loadError: "Component access policies could not be loaded. Refresh to retry.",
     errors: Object.freeze({}),
 });
-const GOVERNED_MESSAGE = "Component access is governed by change control for this organization. Propose this change through a change set instead of editing it directly.";
 /** Merge copy overrides onto the defaults. */
 export function resolveComponentAccessCopy(overrides) {
     if (!overrides)
@@ -105,10 +103,6 @@ export function resolveComponentAccessCopy(overrides) {
     };
 }
 function saveError(error) {
-    if (error instanceof FartherShoreApiError &&
-        (error.code === "GOVERNED_BY_CHANGE_SET" || error.status === 409)) {
-        return { code: "governed", message: GOVERNED_MESSAGE };
-    }
     return {
         code: "save_failed",
         message: toPublicMessage(error, "Failed to save the component policy"),

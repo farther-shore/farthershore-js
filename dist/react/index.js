@@ -66,6 +66,7 @@ export { useCancelFlow } from "./use-cancel-flow.js";
 // no markup. The `AccessControl.*`, `MemberRoles.*`, … parts sit on them.
 export { useAccessControlFlow } from "./use-access-control-flow.js";
 export { useMemberRolesFlow } from "./use-member-roles-flow.js";
+export { usePermissionRequest } from "./use-permission-request.js";
 export { useRequestAccessFlow } from "./use-request-access-flow.js";
 export { useAccessRequestsInboxFlow } from "./use-access-requests-inbox-flow.js";
 export { useComponentAccessFlow } from "./use-component-access-flow.js";

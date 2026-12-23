@@ -3,8 +3,8 @@
  *  its request layer is — whatever chunk a bundler puts it in. Publishing
  *  reads it (apps/build-runner/frontend-sign-in-check.mjs); never spell the
  *  header name as its own literal anywhere in the SDK. */
-export declare const SDK_VERSION_ANNOTATION = "x-fs-sdk-version=0.58.0";
+export declare const SDK_VERSION_ANNOTATION = "x-fs-sdk-version=0.59.0";
 /** This SDK's published version (from package.json). */
 export declare const SDK_VERSION: string;
 /** Compat fingerprint over the canonical `@farthershore/contracts` DTO set. */
-export declare const CONTRACTS_FP = "607133163886d9dc";
+export declare const CONTRACTS_FP = "f53ddcbea94f9bdb";

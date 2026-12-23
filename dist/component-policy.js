@@ -5,7 +5,7 @@
 //
 //   (a) host/builder registration  — `registerComponent({...})`
 //   (b) subscriber ComponentAccessPolicy overlay — `GET /me`'s
-//       `componentAccessPolicies` rows (per-subscriber governed overrides)
+//       `componentAccessPolicies` rows (per-subscriber overrides)
 //   (c) managed defaults — a faithful, parity-tested copy of
 //       `@farthershore/contracts` `componentPermissionDefaults` (the shipped
 //       bundle stays contracts-free)
@@ -100,7 +100,7 @@ export function dataFloorPermissionFor(componentId) {
         return null;
     return MANAGED_COMPONENT_DEFAULTS[componentId]?.permission ?? null;
 }
-/** FAITHFUL COPY of contracts/evolution `SENSITIVE_COMPONENT_KEYS`.
+/** FAITHFUL COPY of contracts `SENSITIVE_COMPONENT_KEYS`.
  *  The SDK cannot import contracts at runtime, so parity is pinned in test/. */
 export const SENSITIVE_COMPONENT_KEYS = [
     "audit_log",

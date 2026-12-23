@@ -65,11 +65,12 @@ export interface PermissionGateProps {
      *  - `disable` — the subtree, genuinely inert, in a disabled `<fieldset>`:
      *    nothing in it can be operated by any input. A disabled group named by
      *    a stated reason ("Unavailable: this needs …") sits outside the inert
-     *    part, so assistive technology learns what is unavailable and why.
+     *    part, so assistive technology learns what is unavailable and why. A
+     *    "Request access" button beside it asks for the permission.
      *  - `readOnly` — the subtree in a read-only context;
      *    permission-aware components render non-editable views.
      *  - `denied` — the `fallback` node when given, else `<AccessDenied>`
-     *    naming the missing permission.
+     *    naming the missing permission, with a "Request access" button.
      * Defaults to the component policy's mode when `component` is given, else
      * `hide`.
      */

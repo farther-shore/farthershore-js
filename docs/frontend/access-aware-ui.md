@@ -41,7 +41,7 @@ The managed auth context has both loaded and authzLoaded; signed-in alone does n
 Only retry when the denial says the request is retry-safe, and cap the number
 of attempts. Retrying does not fix a quota, funds, or capacity limit.
 
-Catch typed errors from the SDK call. A `LimitExceededError` can drive `LimitNotice`; `useLimitState(error)` resolves its facet. `useUpgrade().resolve(error)` only recommends applicable quota/spend plans. A permission failure never becomes a paid upsell. Keep pending/error text near the task and preserve any requested change/retry delay. Do not erase the draft on a failed save.
+Catch typed errors from the SDK call. A `LimitExceededError` can drive `LimitNotice`; `useLimitState(error)` resolves its facet. `useUpgrade().resolve(error)` only recommends applicable quota/spend plans. A permission failure never becomes a paid upsell: offer [`RequestAccessButton`](./permission-gates.md) with the permission the error names. Keep pending/error text near the task and preserve any requested change/retry delay. Do not erase the draft on a failed save.
 
 `useLimitStatus`, `useRouteRateLimit` and `useRequestPrecheck` are advisory snapshots. Unknown/stale is not zero capacity. A zero remaining budget can persist after reset, so a live bounded cooldown must release any disabled retry. `retryWhileThrottled` only repeats classified retry-safe failures and should have finite attempts/waits.
 

@@ -1,4 +1,4 @@
-import type { AuditLogPage, BillPreview, LegalConsentStatus, OpaqueBillPreview, TransparentBillPreview, NotificationPreferences, SubscriptionContextsResult, TeamListResult } from "../types.js";
+import type { AccessRequest, AuditLogPage, BillPreview, LegalConsentStatus, OpaqueBillPreview, TransparentBillPreview, NotificationPreferences, SubscriptionContextsResult, TeamListResult } from "../types.js";
 import type { RawPortalPlan } from "../bootstrap.js";
 export declare const MOCK_BUSINESS_ID = "bus_acme_demo";
 export declare const MOCK_ENVIRONMENT_ID = "env_mock_local";
@@ -58,6 +58,8 @@ export type MockState = {
         credentialApprovals: [];
     }>;
     subscription: Record<string, unknown>;
+    /** The signed-in member's own access requests. */
+    accessRequests: AccessRequest[];
     notificationPreferences: NotificationPreferences;
     mePermissions: string[];
     meRoles: string[];
@@ -76,7 +78,6 @@ export type MockState = {
     teamProductRoles: Record<string, string[]>;
     rbacSettings: import("../types.js").RbacSettings;
     nextTeamId: number;
-    mandatoryChangeControl: boolean;
     /** Usage limits created in this preview (none to begin with). */
     usageLimits: import("../types.js").UsageLimit[];
     nextUsageLimitId: number;

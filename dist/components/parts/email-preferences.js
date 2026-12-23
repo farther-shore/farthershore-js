@@ -124,11 +124,12 @@ const Category = part("category", {
         const text = categoryText(prefs, category);
         return {
             state: { category: category.key, enabled: category.enabled },
-            children: props.children ?? (_jsxs(_Fragment, { children: [_jsxs("div", { className: "app-notif__meta", children: [_jsx("div", { className: "app-notif__label", children: text.label }), _jsx("div", { className: "app-notif__desc", children: text.description })] }), _jsx("div", { className: "app-notif__controls", children: _jsx("span", { className: "app-notif__cell", children: _jsx(Toggle, { category: category.key }) }) })] })),
+            children: props.children ?? (_jsxs(_Fragment, { children: [_jsxs("div", { className: "app-notif__meta", children: [_jsx("div", { className: "app-notif__label", children: text.label }), _jsx("div", { className: "app-notif__desc", children: text.description }), category.required ? (_jsxs("div", { className: "app-notif__desc", children: [prefs.copy.alwaysSent, " ", category.required] })) : null] }), _jsx("div", { className: "app-notif__controls", children: _jsx("span", { className: "app-notif__cell", children: _jsx(Toggle, { category: category.key }) }) })] })),
         };
     },
 });
-/** A switch (`role="switch"`). On means the email is sent. */
+/** A switch (`role="switch"`). On means the email is sent. It stays on and
+ *  disabled for a required category. */
 const Toggle = part("toggle", {
     tag: "button",
     displayName: "Toggle",
@@ -142,7 +143,9 @@ const Toggle = part("toggle", {
         if (key && !category)
             return null;
         const checked = category ? category.enabled : prefs.data.allEmail;
-        const disabled = category ? !prefs.can.setCategory : !prefs.can.setAllEmail;
+        const disabled = category
+            ? !prefs.can.setCategory || category.required !== undefined
+            : !prefs.can.setAllEmail;
         const label = category
             ? categoryText(prefs, category).label
             : prefs.copy.allToggle;

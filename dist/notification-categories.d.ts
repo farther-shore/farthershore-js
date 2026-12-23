@@ -8,6 +8,8 @@ export interface NotificationCategoryMeta {
     readonly category: NotificationCategory;
     readonly label: string;
     readonly description: string;
+    /** Why this email cannot be turned off; absent for optional email. */
+    readonly required?: string;
     readonly planes: readonly NotificationPlane[];
 }
 export declare const NOTIFICATION_CATEGORY_META: Readonly<Record<NotificationCategory, NotificationCategoryMeta>>;

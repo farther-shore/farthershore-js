@@ -63,8 +63,12 @@ export declare function resolveAccessRequestsInboxCopy(overrides?: Partial<Acces
 /** One pending request. */
 export interface PendingAccessRequest {
     readonly id: string;
-    /** Who asked, as the platform names them. */
+    /** Who asked: their user id. */
     readonly requestedBy: string;
+    /** Who asked, for people: their name, else their email, else a short id. */
+    readonly requesterLabel: string;
+    /** Their email, when known. */
+    readonly requesterEmail: string | null;
     readonly permission: string;
     readonly note: string | null;
 }

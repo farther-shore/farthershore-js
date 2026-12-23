@@ -1081,7 +1081,8 @@ function FsAuthzBridge({ children }) {
 export function RequestScopedFsAuth({ organizationId, children, }) {
     const base = useOptionalFsAuth();
     const me = useMe({ organizationId });
-    const value = useAuthz(base, me);
+    const authz = useAuthz(base, me);
+    const value = useMemo(() => (authz ? { ...authz, organizationId } : null), [authz, organizationId]);
     return _jsx(AuthCtx.Provider, { value: value, children: children });
 }
 function useAuthz(base, me) {

@@ -1255,8 +1255,11 @@ export interface RbacCatalogEntry {
  *  approval AUTO-GRANTS the permission onto the requester's direct grants. */
 export interface AccessRequest {
     id: string;
-    /** External identity id of the requesting member. */
+    /** User id of the member who asked. */
     requestedBy: string;
+    /** Their name and email, in the list that owners and admins review. */
+    requestedByName?: string;
+    requestedByEmail?: string;
     /** The requested permission (unified `<subject>:<verb>` grammar). */
     permission: string;
     note?: string | null;
@@ -1265,6 +1268,13 @@ export interface AccessRequest {
     resolvedBy?: string | null;
     resolvedAt?: string | null;
     createdAt: string;
+}
+/** What the signed-in member asked for, and what they may ask for. */
+export interface OwnAccessRequests {
+    /** The requests they filed: open ones first, then answered ones. */
+    requests: AccessRequest[];
+    /** Every permission an owner or admin could grant on request. */
+    permissions: string[];
 }
 export interface AuditLogEntry {
     id: string;

@@ -1,5 +1,5 @@
 import { handleMockTeamRequest } from "./team-roles.js";
-import { MOCK_BUSINESS_ID, mockAuditLogs, mockBillPreview, mockMe, mockResolve, mockState, mockSubscriptionContexts, mockUsage, } from "./fixtures.js";
+import { MOCK_BUSINESS_ID, MOCK_TEAM_VOCABULARY, mockAuditLogs, mockBillPreview, mockMe, mockResolve, mockState, mockSubscriptionContexts, mockUsage, mockUser, } from "./fixtures.js";
 function json(body, status = 200) {
     return new Response(JSON.stringify(body), {
         status,
@@ -79,6 +79,12 @@ function createServiceAccount(body) {
         grantedPermissions: requestedPermissions,
     };
 }
+/** What a member may ask for. Notification settings are never requestable. */
+const MOCK_REQUESTABLE_PERMISSIONS = [
+    ...MOCK_TEAM_VOCABULARY.filter((name) => !name.startsWith("notification:")),
+    "projects:read",
+    "projects:write",
+];
 function createKey(body = {}) {
     const id = `key_mock_${mockState.nextKey}`;
     const suffix = String(mockState.nextKey).padStart(4, "0");
@@ -554,17 +560,47 @@ async function handleMeEndpoint(method, suffix, init) {
     if (method === "PUT" && suffix === "/component-policies")
         return json(await readJson(init));
     if (method === "GET" && suffix === "/access-requests") {
-        return json({ requests: [] });
+        return json({
+            requests: mockState.accessRequests,
+            permissions: MOCK_REQUESTABLE_PERMISSIONS,
+        });
+    }
+    const resolveMatch = suffix.match(/^\/access-requests\/([^/]+)\/resolve$/);
+    if (method === "POST" && resolveMatch) {
+        const request = mockState.accessRequests.find((row) => row.id === resolveMatch[1] && row.status === "PENDING");
+        if (!request)
+            return json({ error: { code: "CONFLICT", message: "Already answered" } }, 409);
+        const { action } = await readJson(init);
+        request.status = action === "approve" ? "APPROVED" : "DENIED";
+        request.resolvedBy = mockUser.id;
+        request.resolvedAt = "2026-07-17T17:00:00.000Z";
+        return json(request);
     }
     if (method === "POST" && suffix === "/access-requests") {
-        return json({
-            id: "access_mock_1",
-            requestedBy: "user_acme_demo",
-            permission: "projects:write",
+        const input = await readJson(init);
+        if (!MOCK_REQUESTABLE_PERMISSIONS.includes(String(input.permission)))
+            return json({ error: { code: "VALIDATION_ERROR", message: "Unknown permission" } }, 400);
+        const note = typeof input.note === "string" ? input.note : null;
+        // Core answers a repeat with the request that is already open, with the
+        // new note if there is one.
+        const open = mockState.accessRequests.find((request) => request.permission === input.permission && request.status === "PENDING");
+        if (open) {
+            if (note)
+                open.note = note;
+            return json(open);
+        }
+        const created = {
+            id: `access_mock_${mockState.accessRequests.length + 1}`,
+            requestedBy: mockUser.id,
+            requestedByName: mockUser.fullName,
+            requestedByEmail: mockUser.email,
+            permission: String(input.permission),
+            note,
             status: "PENDING",
             createdAt: "2026-07-17T17:00:00.000Z",
-            ...(await readJson(init)),
-        });
+        };
+        mockState.accessRequests = [created, ...mockState.accessRequests];
+        return json(created);
     }
     if (method === "GET" && suffix === "/notification-preferences") {
         return json(mockState.notificationPreferences);

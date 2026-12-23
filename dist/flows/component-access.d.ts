@@ -58,7 +58,7 @@ export declare const componentAccessParts: import("./index.js").PartsDefinition<
     readonly "save-button": readonly ["disabled", "pending", "saved"];
 }>;
 /** Stable codes for this flow's failures. */
-export type ComponentAccessErrorCode = "load_failed" | "governed" | "save_failed";
+export type ComponentAccessErrorCode = "load_failed" | "save_failed";
 /** Every string the component access panel shows. Override any of them
  *  through `copy` on `<ComponentAccess.Root>` or
  *  `useComponentAccessFlow({ copy })`. */

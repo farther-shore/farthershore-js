@@ -27,14 +27,41 @@ export function WorkspaceHistory() {
 
 A `component` gate resolves eager builder registration, subscriber-org customization and managed/derived defaults. Unknown ids/invalid policies deny. Managed ids include `plan_picker`, `plans_table`, `usage_card`, `api_keys_panel`, `billing_summary`, `team_panel`, `audit_log`, `usage_limits`, `notification_preferences` and `subscriber_status`. Use the real policy id rather than a guessed snake-case component name.
 
-| Deny mode  | Behavior                                                           |
-| ---------- | ------------------------------------------------------------------ |
-| `hide`     | Nothing rendered, except an explicitly supplied fallback.          |
-| `denied`   | Fallback or AccessDenied naming the failed requirement.            |
-| `disable`  | Children inside an inert disabled fieldset.                        |
-| `readOnly` | Children receive read-only context; custom controls must honor it. |
+| Deny mode  | Behavior                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| `hide`     | Nothing rendered, except an explicitly supplied fallback.                                  |
+| `denied`   | Fallback, or AccessDenied: it names the missing permission and lets the member request it. |
+| `disable`  | Children inside an inert disabled fieldset, with a Request access button below.            |
+| `readOnly` | Children receive read-only context; custom controls must honor it.                         |
 
 Bare permission gates default to hide; component defaults vary. Sensitive key/team/audit surfaces normally hide. Auth and authorization loading renders a busy placeholder before protected content appears. Capability denial can force denied mode rather than revealing disabled content.
+
+## Let members ask for access
+
+`AccessDenied` and a `denied` or `disable` gate offer **Request access** by themselves. The request goes to the organization's owners and admins, who approve or deny it in the team screens. While it is open the member sees that it was sent, also after a reload, and an email tells them the answer. If it was denied, they see that and can ask again. Nothing is offered when the member already holds the permission, when it cannot be granted on request, or when your business does not use roles.
+
+Beside your own disabled control, use `RequestAccessButton`. To build the whole notice yourself, or to react to a refused action, use `usePermissionRequest`.
+
+```tsx check
+import {
+  RequestAccessButton,
+  usePermissionAction,
+} from "@farthershore/farthershore-js/components";
+
+export function ExportReports({ onExport }: { onExport: () => void }) {
+  const { disabled } = usePermissionAction("reports:export");
+  return (
+    <>
+      <button type="button" disabled={disabled} onClick={onExport}>
+        Export
+      </button>
+      <RequestAccessButton permission="reports:export" />
+    </>
+  );
+}
+```
+
+Pass `onRequestAccess={null}` to `AccessDenied` to show no button, or a function to send the member somewhere else.
 
 ## Keep server floors
 

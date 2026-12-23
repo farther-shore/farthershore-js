@@ -180,7 +180,7 @@ The Flow column lists the factory to import for a UI without React. For plans an
 | Organization switcher      | `OrgSwitcher`                                                            | `OrgSwitch`                | none                              | none                            |
 | Rate limit                 | `RateLimitDisplay`                                                       | `RateLimit`                | none                              | none                            |
 | Resource limits            | `ResourceLimitUsageCard`                                                 | `ResourceLimits`           | none                              | none                            |
-| Access denied              | `AccessDenied`                                                           | `AccessDenial`             | none                              | none                            |
+| Access denied              | `AccessDenied`, `RequestAccessButton`                                    | `AccessDenial`             | `usePermissionRequest`            | none                            |
 | Trial                      | `TrialBanner`                                                            | `Trial`                    | none                              | none                            |
 | Environment banner         | `FsEnvironmentBanner`                                                    | `EnvironmentBanner`        | none                              | none                            |
 

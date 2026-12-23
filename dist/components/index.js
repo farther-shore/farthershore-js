@@ -79,6 +79,7 @@ export { PermissionGate, usePermissionGate, useComponentGate, usePermissionActio
 // component lives, without importing the SDK root.
 export { registerComponent, unregisterComponent } from "../component-policy.js";
 export { AccessDenied } from "./access-denied.js";
+export { RequestAccessButton } from "./request-access-button.js";
 /* ── W10 data-rich data components (à la carte — all zero-prop capable) ── */
 export { TeamPanel } from "./team-panel.js";
 export { FsUsageLimits } from "./usage-limits.js";

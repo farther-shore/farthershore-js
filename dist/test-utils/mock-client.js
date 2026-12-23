@@ -218,6 +218,7 @@ function defaultAccount(teamOptions) {
         accessRequests: {
             create: (input) => notReady(`rbac.accessRequests.create(${JSON.stringify(input)})`),
             list: () => Promise.resolve([]),
+            mine: () => Promise.resolve({ requests: [], permissions: [] }),
             resolve: (requestId, action) => notReady(`rbac.accessRequests.resolve(${requestId}, ${action})`),
         },
     };

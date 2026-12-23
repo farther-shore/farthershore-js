@@ -13,6 +13,8 @@ Import these four hooks from `/components`. The underlying auth projection is su
 | [`usePermissionAction(componentIdOrPermission)`](https://docs.farthershore.com/sdks/farthershore-js/use-permission-action.md) | `{ allowed: boolean, disabled: boolean }`                          | Write policy or a specific action permission; respects read-only context.              |
 | [`usePermissionReadOnly()`](https://docs.farthershore.com/sdks/farthershore-js/use-permission-read-only.md)                   | `boolean`                                                          | Whether an ancestor readOnly gate requires non-editable presentation.                  |
 
+To let a member ask for a permission they lack, use [`usePermissionRequest(permission)`](https://docs.farthershore.com/sdks/farthershore-js/use-permission-request.md) from `/react`. It returns whether they can ask, whether a request is already open or was denied, and the function that sends one.
+
 A permission check alone does not resolve a component override. When replacing a managed usage surface, use `usage_card`; when replacing a managed key/team/usage-limit surface, resolve that component's real policy. Server capability projections, sensitive-data floors and data-fetch permission floors remain required even if an organization changes a render permission. Unknown ids and invalid policies deny.
 
 ```tsx check

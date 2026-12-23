@@ -1,10 +1,9 @@
 // The request access flow: a member asks for a permission, with no markup.
 //
-// Covers reading the business's permission list and the member's own
+// Covers reading the permissions a member may ask for and their own
 // requests, the request form (permission and an optional note), and sending
 // it. The feature does not apply when the business does not use roles. Only
-// the viewer's OWN requests are ever shown, and none while it is still
-// unknown who the viewer is.
+// the viewer's OWN requests are read and shown.
 import { toPublicMessage } from "../errors/index.js";
 import { ACCESS_REQUESTS_RESOURCE, createMutations, isRolesUnused, } from "./access-shared.js";
 import { createFlowRuntime, defineActions, defineParts, failed, FLOW_ERRORS, notifyResourceChanged, onResourceChanged, succeeded, clientScope, } from "./kit/index.js";
@@ -82,9 +81,7 @@ function publicError(code, error) {
 const initial = () => ({
     load: "loading",
     loadError: null,
-    catalog: [],
-    requests: [],
-    selfId: null,
+    own: { requests: [], permissions: [] },
     permission: "",
     note: "",
     pending: null,
@@ -108,19 +105,12 @@ function derive(state, view) {
             : state.pending?.action === "submit"
                 ? "submitting"
                 : "ready";
-    const selfId = state.selfId;
     return {
         status,
         data: {
-            permissions: ready
-                ? state.catalog.flatMap((entry) => [...entry.permissions])
-                : [],
-            // Only the caller's own requests — never someone else's while who the
-            // caller is remains unknown.
-            myRequests: ready && selfId
-                ? state.requests
-                    .filter((request) => request.requestedBy === selfId)
-                    .map((request) => ({
+            permissions: ready ? state.own.permissions : [],
+            myRequests: ready
+                ? state.own.requests.map((request) => ({
                     id: request.id,
                     permission: request.permission,
                     status: request.status,
@@ -156,15 +146,10 @@ export function createRequestAccessFlow(options) {
     const { fs } = options;
     async function read(signal) {
         try {
-            const [catalog, requests] = await Promise.all([
-                fs.rbac.catalog({ signal }),
-                // The list is manager-scoped; a member who may not read it still sees
-                // the form, with no requests listed.
-                fs.rbac.accessRequests
-                    .list({ signal })
-                    .catch(() => []),
-            ]);
-            return { kind: "ready", catalog, requests };
+            return {
+                kind: "ready",
+                own: await fs.rbac.accessRequests.mine({ signal }),
+            };
         }
         catch (error) {
             if (isRolesUnused(error))
@@ -177,8 +162,7 @@ export function createRequestAccessFlow(options) {
         : {
             load: "ready",
             loadError: null,
-            catalog: loaded.catalog,
-            requests: loaded.requests,
+            own: loaded.own,
         }, (error) => ({
         load: "error",
         loadError: publicError("load_failed", error),
@@ -190,7 +174,6 @@ export function createRequestAccessFlow(options) {
         scope: () => clientScope(fs),
         load(runtime) {
             void load(runtime);
-            void runtime.read("me", (signal) => fs.me({ signal }), (me) => ({ selfId: me?.member?.userExternalId ?? null }), () => ({ selfId: null }));
         },
     });
     const { refuse, run } = createMutations(rt);

@@ -4,6 +4,7 @@ export declare const accessDenialParts: import("../../flows/index.js").PartsDefi
     readonly title: readonly [];
     readonly body: readonly [];
     readonly permission: readonly [];
+    readonly denied: readonly [];
     readonly actions: readonly [];
     readonly requestButton: readonly ["pending"];
     readonly sent: readonly [];
@@ -20,6 +21,9 @@ export interface AccessDenialCopy {
     request: string;
     requesting: string;
     sent: string;
+    /** The last request was denied, and the button that asks again. */
+    denied: string;
+    askAgain: string;
     error: string;
 }
 export declare const accessDenialCopy: AccessDenialCopy;
@@ -43,6 +47,12 @@ export interface AccessDenialRootProps extends Omit<ComponentPropsWithoutRef<typ
     /** Offer a request-access button. Resolve to show the confirmation;
      *  reject to show a retryable error. */
     onRequestAccess?: () => Promise<void> | void;
+    /** A request for this permission is already open: show the confirmation
+     *  instead of the button. */
+    requested?: boolean;
+    /** The last request for this permission was denied: say so, and let the
+     *  button ask again. */
+    denied?: boolean;
     /** Replace any of the default strings, for every part below. */
     copy?: Partial<AccessDenialCopy>;
     /** Shown instead when a part throws while rendering. */
@@ -80,6 +90,10 @@ export declare const AccessDenial: {
         render?: import("./part.js").PartRender<{}> | undefined;
     } & import("react").RefAttributes<HTMLElement>>;
     Permission: import("react").ForwardRefExoticComponent<Omit<Omit<import("react").DetailedHTMLProps<import("react").HTMLAttributes<HTMLElement>, HTMLElement>, "ref">, "children"> & Record<never, never> & {
+        children?: ReactNode;
+        render?: import("./part.js").PartRender<{}> | undefined;
+    } & import("react").RefAttributes<HTMLElement>>;
+    Denied: import("react").ForwardRefExoticComponent<Omit<Omit<import("react").DetailedHTMLProps<import("react").HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>, "ref">, "children"> & Record<never, never> & {
         children?: ReactNode;
         render?: import("./part.js").PartRender<{}> | undefined;
     } & import("react").RefAttributes<HTMLElement>>;

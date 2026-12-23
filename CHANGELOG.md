@@ -5,6 +5,18 @@ This project adheres to Semantic Versioning (pre-1.0: minors may break).
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-23
+
+- Billing and security email is now always sent. The email preferences component and flow show those categories as on, with the reason, and offer no way to turn them off. Categories carry a `required` reason, and `copy.alwaysSent` sets the words before it.
+- Breaking: organizations can no longer require role and component-access changes to go through a change proposal. The team and component-access screens no longer show the "change proposal" message, the component access flow no longer has the `governed` error code (a refused save is `save_failed`), and the mock team state drops `mandatoryChangeControl`.
+- Members can ask for a permission wherever one is missing. `AccessDenied` and a denied `PermissionGate` now send the request themselves and show "Request sent" while it is open, also after a reload. If the last request was denied, they say so and offer to ask again. Pass `onRequestAccess={null}` to `AccessDenied` for no button, or a function to handle it yourself. A disabled `PermissionGate` shows the button beside the disabled content.
+- New `RequestAccessButton` component and `usePermissionRequest` hook: ask for one permission from anywhere, such as beside a disabled control or after a refused action.
+- `rbac.accessRequests.mine()` returns the signed-in member's own requests and the permissions they may ask for. Any member can call it; the full list still needs permission to manage roles.
+- `FsRequestAccess` works for members who cannot manage roles. It used to fail to load for them.
+- The access request inbox shows the name and email of the member who asked, instead of their id. Requests in the flow carry `requesterLabel` and `requesterEmail`.
+- Asking again for a permission that is already requested updates the note.
+- Mock mode remembers the access requests you create, approve and deny.
+
 ## [0.58.0] - 2026-12-22
 
 - Managed docs now render interactive flows, walkthroughs and bar charts from JSON code blocks. Agents can read the same data in published Markdown.

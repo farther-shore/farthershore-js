@@ -10,8 +10,9 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // `true` = opted OUT. The UI inverts that — a toggle reads ON when email is
 // NOT opted out. Two levels:
 //   - MASTER (Email notifications): opting OFF here suppresses email for
-//     EVERY category, so the per-category toggles are dimmed + disabled.
+//     every OPTIONAL category, so those toggles are dimmed + disabled.
 //   - PER-CATEGORY: mute a single category's email while the master stays on.
+// Billing and security are required: shown on, disabled, with the reason.
 //
 // Data + mutation ride `useEmailPreferencesFlow()` over
 // `useNotificationPreferences()`. Each toggle sends only
@@ -32,7 +33,8 @@ function FsNotificationPreferencesImpl() {
 /**
  * Lets a customer choose which emails they receive: one switch for all email
  * and one per notification category. Turning email off disables the category
- * switches. Changes save immediately and revert if saving fails.
+ * switches. Billing and security email is always sent: those rows stay on and
+ * say why. Changes save immediately and revert if saving fails.
  *
  * It needs no props. Link your notification emails to the page you mount it
  * on. The component checks the `notification_preferences` access setting

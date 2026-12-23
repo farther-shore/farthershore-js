@@ -339,12 +339,13 @@ export function createAccountSurface(ctx) {
                 },
             },
             accessRequests: {
-                async create(input) {
+                async create({ organizationId, ...body }) {
                     const businessId = requireBusinessId(ctx);
                     return writeAccount(ctx, "accessRequests", {
                         method: "POST",
                         path: mePath(businessId, "/access-requests"),
-                        body: input,
+                        body,
+                        organizationId,
                     });
                 },
                 async list(opts) {
@@ -355,6 +356,20 @@ export function createAccountSurface(ctx) {
                         recoverAuth: false,
                     }, opts);
                     return Array.isArray(raw?.requests) ? raw.requests : [];
+                },
+                async mine(opts) {
+                    const businessId = requireBusinessId(ctx);
+                    const raw = await readAccount(ctx, "accessRequests", {
+                        method: "GET",
+                        path: mePath(businessId, "/access-requests"),
+                        query: { requester: "me" },
+                        organizationId: opts?.organizationId,
+                        recoverAuth: false,
+                    }, opts);
+                    return {
+                        requests: Array.isArray(raw?.requests) ? raw.requests : [],
+                        permissions: Array.isArray(raw?.permissions) ? raw.permissions : [],
+                    };
                 },
                 async resolve(requestId, action) {
                     const businessId = requireBusinessId(ctx);

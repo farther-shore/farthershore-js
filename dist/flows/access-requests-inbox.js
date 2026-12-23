@@ -5,6 +5,7 @@
 // It also hides itself when the business does not use roles or the platform
 // refuses the list. Approving grants the permission to that member at once.
 import { toPublicMessage } from "../errors/index.js";
+import { memberLabel } from "../member-label.js";
 import { ACCESS_REQUESTS_RESOURCE, createMutations, isForbidden, isRolesUnused, sameOptions, } from "./access-shared.js";
 import { createFlowRuntime, defineActions, defineParts, failed, FLOW_ERRORS, notifyResourceChanged, onResourceChanged, succeeded, clientScope, } from "./kit/index.js";
 /* ── Actions ───────────────────────────────────────────────────── */
@@ -131,6 +132,12 @@ export function createAccessRequestsInboxFlow(input) {
                         .map((request) => ({
                         id: request.id,
                         requestedBy: request.requestedBy,
+                        requesterLabel: memberLabel({
+                            userExternalId: request.requestedBy,
+                            name: request.requestedByName,
+                            email: request.requestedByEmail,
+                        }),
+                        requesterEmail: request.requestedByEmail ?? null,
                         permission: request.permission,
                         note: request.note ?? null,
                     }))

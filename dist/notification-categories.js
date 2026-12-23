@@ -29,6 +29,7 @@ export const NOTIFICATION_CATEGORY_META = {
         category: "billing",
         label: "Billing",
         description: "Payments, invoices, refunds, and subscription changes.",
+        required: "These are your record of what you were charged.",
         planes: ["portal", "builder"],
     },
     usage: {
@@ -65,6 +66,7 @@ export const NOTIFICATION_CATEGORY_META = {
         category: "security",
         label: "Security",
         description: "API keys, tokens, and account-security events.",
+        required: "You need these to spot access you did not expect.",
         planes: ["builder", "portal"],
     },
 };

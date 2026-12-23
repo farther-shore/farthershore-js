@@ -172,7 +172,6 @@ export const TEAM_ROLE_ERROR_CODES = [
     "OWNER_ROLE_IMMUTABLE",
     "ROLE_VERSION_CONFLICT",
     "ACCOUNT_ROLE_PROTECTED",
-    "GOVERNED_BY_CHANGE_SET",
     "RESOURCE_LIMIT_EXCEEDED",
     "CONFLICT",
     "FORBIDDEN",
@@ -197,8 +196,6 @@ export function teamRoleErrorMessage(err, action) {
                 return action === "invite" || action === "product"
                     ? "Team roles cannot be assigned as product roles."
                     : "Admin and Member are built-in roles: they can't be renamed or deleted, only their permissions changed.";
-            case "GOVERNED_BY_CHANGE_SET":
-                return "Your organization requires role changes to go through a change proposal, so direct edits are turned off.";
             case "RESOURCE_LIMIT_EXCEEDED":
                 return `You've reached the limit of ${MAX_CUSTOM_TEAM_ROLES} custom roles; delete one to add another.`;
             case "CONFLICT":

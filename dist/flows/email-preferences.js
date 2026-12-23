@@ -2,9 +2,10 @@
 // markup. One switch for all email and one per notification category.
 //
 // The platform stores an OPT-OUT (`true` = no email); the flow presents the
-// inverse (`enabled`). Turning all email off disables every category. A change
-// applies at once and is reverted if saving fails; only the changed field is
-// sent.
+// inverse (`enabled`). Turning all email off disables every optional category.
+// Required email (billing, security) is always sent and has no working switch.
+// A change applies at once and is reverted if saving fails; only the changed
+// field is sent.
 //
 // Fed by its host (`setInput`): the preferences themselves come from the
 // notification-preferences read the React layer already makes.
@@ -26,7 +27,7 @@ export const emailPreferencesActions = defineActions({
             category: {
                 type: "string",
                 required: true,
-                description: "The notification category, such as `billing`.",
+                description: "The notification category, such as `usage`.",
             },
             enabled,
         },
@@ -47,9 +48,10 @@ export const emailPreferencesParts = defineParts("email-preferences", {
 export const emailPreferencesCopy = Object.freeze({
     allHeading: "All notifications",
     allLabel: "Email notifications",
-    allDescription: "Turn off to stop all email notifications.",
+    allDescription: "Turn off to stop all optional email. Billing and security email is always sent.",
     allToggle: "Email — all notifications",
     categoriesHeading: "By category",
+    alwaysSent: "Always sent.",
     categories: Object.freeze({
         marketing: Object.freeze({
             label: "News and offers",
@@ -95,12 +97,17 @@ function derive(state, input, disposed) {
         data: {
             allEmail,
             categories: shown
-                ? PORTAL_CATEGORIES.map((key) => ({
-                    key,
-                    label: NOTIFICATION_CATEGORY_META[key].label,
-                    description: NOTIFICATION_CATEGORY_META[key].description,
-                    enabled: allEmail && shown.categories[key] !== true,
-                }))
+                ? PORTAL_CATEGORIES.map((key) => {
+                    const { label, description, required } = NOTIFICATION_CATEGORY_META[key];
+                    return {
+                        key,
+                        label,
+                        description,
+                        enabled: required !== undefined ||
+                            (allEmail && shown.categories[key] !== true),
+                        ...(required ? { required } : {}),
+                    };
+                })
                 : [],
         },
         loading: !disposed && waiting,
@@ -233,6 +240,9 @@ export function createEmailPreferencesFlow(options) {
             const refused = refuse("setCategory");
             if (refused)
                 return refused;
+            const { categories } = core.getSnapshot().data;
+            if (categories.find(({ key }) => key === change.category)?.required)
+                return failed(FLOW_ERRORS.notApplicable);
             const shown = core.state().shown;
             const optOut = !change.enabled;
             return save("setCategory", change.category, {
