@@ -94,6 +94,7 @@ export interface PortalPlanWire {
     /** PUBLIC usage rates per pricing family, projected from the served
      *  commercial release. Omitted for opaque plans. A published PRICE LIST —
      *  never a subscriber's bill, which stays exclusive to the bill-preview API. */
+    offerFingerprint?: string;
     pricingDisplay?: PlanPricingDisplayWire;
     /** Included value and purchasable top-ups. Omitted when the plan has none. */
     funding?: PlanFundingDisplayWire;

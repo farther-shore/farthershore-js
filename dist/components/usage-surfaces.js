@@ -41,13 +41,6 @@ import { makeSafe } from "./safe.js";
 export function MeterUsageRows({ rows, periodless = false, }) {
     return _jsx(Usage.MeterRows, { rows: rows, periodless: periodless });
 }
-/** Renders the plan's funded allowances from the bill preview. Amounts are in
- *  the business's usage unit (US dollars, or credits for a credit-unit
- *  business) — pass `usageUnit` from `planUsageUnit(plan)`; without it they
- *  render as US dollars. */
-export function FundingAllowanceRows({ preview, usageUnit, }) {
-    return _jsx(Usage.FundingRows, { preview: preview, usageUnit: usageUnit });
-}
 /** @param props The plan, meters and usage to summarize, plus optional
  *  period, money allowances and header content. */
 function FsUsageSummaryImpl({ plan, meters, summary, billingBasis, headMeta, billPreview, periodStart, periodEnd, pending = false, }) {

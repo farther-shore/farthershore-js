@@ -159,6 +159,26 @@ export function packedProblems(pkg, files) {
   return problems;
 }
 
+/**
+ * An entry point people import only for the global types it declares, such as
+ * one that types a framework's request. It has no code and exports nothing, in
+ * its types as well as at run time. If the types export anything, the empty
+ * code is a broken build.
+ */
+export function declaresGlobalTypesOnly(code, types) {
+  const withoutComments = (text) =>
+    text
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "")
+      .trim();
+  const declared = withoutComments(types);
+  return (
+    /^(export\s*\{\s*\};?)?$/.test(withoutComments(code)) &&
+    /\bdeclare\s+global\b/.test(declared) &&
+    !/\bexport\b(?!\s*\{\s*\})/.test(declared)
+  );
+}
+
 function fail(problems) {
   for (const problem of problems) console.error(`::error::${problem}`);
   process.exit(1);
@@ -185,18 +205,27 @@ function checkConsumer(pkg, tarball, work) {
     ? Object.keys(pkg.exports).filter((key) => key.startsWith("."))
     : ["."];
   const specifiers = subpaths.map((key) => pkg.name + key.slice(1));
-  for (const specifier of specifiers) {
+  const installed = (file) =>
+    readFileSync(join(consumer, "node_modules", pkg.name, file), "utf8");
+  for (const [index, specifier] of specifiers.entries()) {
+    const entry = pkg.exports?.[subpaths[index]];
+    const typesOnly =
+      typeof entry?.import === "string" &&
+      typeof entry.types === "string" &&
+      declaresGlobalTypesOnly(installed(entry.import), installed(entry.types));
     run(
       process.execPath,
       [
         "--input-type=module",
         "-e",
         `const loaded = await import(${JSON.stringify(specifier)});
-         if (Object.keys(loaded).length === 0) throw new Error("no exports");`,
+         if (${!typesOnly} && Object.keys(loaded).length === 0) throw new Error("no exports");`,
       ],
       { cwd: consumer },
     );
-    console.log(`loaded ${specifier}`);
+    console.log(
+      `loaded ${specifier}${typesOnly ? " (global types only)" : ""}`,
+    );
   }
 
   // The type declarations must compile for someone who has only this package.

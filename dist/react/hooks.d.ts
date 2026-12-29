@@ -130,6 +130,7 @@ export interface BillingResult extends AsyncResult<Subscription | null> {
     /** Change plan inline or schedule it according to product policy. */
     changePlan(input: {
         compiledPlanId: string;
+        offerFingerprint: string;
     }): Promise<ChangePlanResult>;
 }
 export declare function useBilling(): BillingResult;

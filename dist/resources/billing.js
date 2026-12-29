@@ -421,7 +421,10 @@ export function createBillingResource(ctx) {
                 // Core's changePlanSchema is strict. Existing-subscription changes are
                 // applied or scheduled inline, so checkout redirect URLs belong only
                 // to plans.subscribe/startOnboarding and must not be sent here.
-                body: { compiledPlanId: input.compiledPlanId },
+                body: {
+                    compiledPlanId: input.compiledPlanId,
+                    offerFingerprint: input.offerFingerprint,
+                },
             });
             // Not when the answer is a page to leave for (checkout or the billing
             // portal): nothing changed yet, and the wake re-renders the page that

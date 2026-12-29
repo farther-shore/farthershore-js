@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { MeterUsageRow } from "../format/catalog-display.js";
 import type { UsageSummaryInput, UsageTimeRange } from "../flows/usage.js";
-import type { BillPreview, UsageEvent, UsageUnit } from "../types.js";
+import type { UsageEvent } from "../types.js";
 export type { UsageTimeRange } from "../flows/usage.js";
 /**
  * Renders usage rows: each meter's usage with "used / N included" and a
@@ -44,14 +44,6 @@ export declare function MeterUsageRows({ rows, periodless, }: {
     rows: MeterUsageRow[];
     /** True on a plan with no billing period: totals do not read "this period". */
     periodless?: boolean;
-}): import("react").JSX.Element;
-/** Renders the plan's funded allowances from the bill preview. Amounts are in
- *  the business's usage unit (US dollars, or credits for a credit-unit
- *  business) — pass `usageUnit` from `planUsageUnit(plan)`; without it they
- *  render as US dollars. */
-export declare function FundingAllowanceRows({ preview, usageUnit, }: {
-    preview: BillPreview | null | undefined;
-    usageUnit?: UsageUnit | null;
 }): import("react").JSX.Element;
 /** @param props The plan, meters and usage to summarize, plus optional
  *  period, money allowances and header content. */

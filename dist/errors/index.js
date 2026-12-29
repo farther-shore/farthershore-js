@@ -615,10 +615,10 @@ export class FartherShoreLifecycleBlockedError extends FartherShoreApiError {
  * import { FartherShoreSubscriptionConflictError } from "@farthershore/farthershore-js/errors";
  *
  * const fs = createFartherShoreClient();
- * declare const compiledPlanId: string;
+ * declare const compiledPlanId: string, offerFingerprint: string;
  *
  * try {
- *   await fs.plans.startOnboarding({ compiledPlanId });
+ *   await fs.plans.startOnboarding({ compiledPlanId, offerFingerprint });
  * } catch (err) {
  *   if (err instanceof FartherShoreSubscriptionConflictError) {
  *     await fs.billing.restoreSubscription();
@@ -638,11 +638,11 @@ export class FartherShoreSubscriptionConflictError extends FartherShoreApiError 
 /**
  * A {@link FartherShoreApiError} for a `409 PLAN_OFFER_CHANGED` — the caller
  * passed an `offerFingerprint` (from `fs.plans.getPlanOffers()`) to
- * `subscribe()` / `startOnboarding()`, and the target plan's ECONOMIC content
- * (fee, meters, grants, trial, interval — never presentation) changed between
- * render and purchase. No checkout session was created and no state changed.
- * Remedy: refetch `getPlanOffers()`, re-present the current price for consent,
- * and retry with the fresh fingerprint.
+ * `subscribe()` / `startOnboarding()`, and the offer changed before reservation.
+ * Even if the plan id and recurring fee stay the same, usage rates can change.
+ * No checkout session was created for this request.
+ * Fetch the offers again with `getPlanOffers()`, display the new terms,
+ * and ask the customer to choose again.
  *
  * @example
  * ```ts
@@ -1053,8 +1053,7 @@ export function makeApiError(status, code, message, body, headers) {
  * meaningful `FartherShoreApiError.code`, not a raw 403/502. Each maps a family
  * of gateway wire codes onto ONE stable SDK code:
  *   - `VARIABLE_NOT_ALLOWED_HOST` ← `host_not_allowed` (403) — the target host
- *     is not on the variable's allowlist (set at variable-create; the
- *     provider-catalog auto-detect ran server-side).
+ *     is not on the variable's allowlist (set at variable-create).
  *   - `MACHINE_KEY_FORBIDDEN` ← `api_key_cannot_use_secret_inject` (403) — a
  *     machine/API-key (`fsk_`) caller may not use server-only secret injection;
  *     it is a signed-in customer-session-only affordance.

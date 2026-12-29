@@ -2,40 +2,17 @@
 import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 import { PrivacyPolicyNotice } from "./legal-document.js";
 // Shared pieces of the Team page (internal — see ./team.tsx for the public
-// entry points): small formatting helpers, the action toast, the grouped
-// permission editor (toggle chips, changed-dots, Select all / Clear all), the
-// role card (coverage bar + per-resource chips), the edit and create panels,
-// and the two-step confirm.
-import { useCallback, useEffect, useId, useMemo, useRef, useState, } from "react";
-import { useAsync, useReadScope } from "../react/index.js";
+// entry points): small formatting helpers, the grouped permission editor
+// (toggle chips, changed-dots, Select all / Clear all), the role card
+// (coverage bar + per-resource chips), the edit and create panels, and the
+// two-step confirm.
+import { useCallback, useEffect, useId, useMemo, useState, } from "react";
 import { permissionSatisfies } from "../permissions.js";
 import { deriveRoleKey, KEY_PATTERN, plural, setDiff, UNGRANTABLE_HINT, } from "../flows/team-rules.js";
 /* ── team rules (framework-free; shared with the team flow) ────── */
 export { ADMIN_TEAM_ROLE, BUILT_IN_TEAM_ROLE_NAMES, callerAuthority, callerCan, canGrantAll, dateLabel, deriveRoleKey, EMAIL_PATTERN, initialsFor, isHiddenError, KEY_PATTERN, MEMBER_TEAM_ROLE, OWNER_TEAM_ROLE, plural, SEAT_LOCK_REASONS, seatActions, setDiff, TEAM_ROLE_ERROR_CODES, teamRoleErrorMessage, teamRoleOf, UNGRANTABLE_HINT, } from "../flows/team-rules.js";
-/** Shared live role read for the standalone roster/invitation components. */
-export function useCallerTeamRoles(refreshSignal) {
-    const { fs, businessId, organizationId } = useReadScope();
-    return useAsync((signal) => fs.team.roles.list({ signal }), [fs, businessId, organizationId, refreshSignal], ["teamRoles", businessId, organizationId]);
-}
 export function LockIcon() {
     return (_jsxs("svg", { className: "fs-team__lock", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.5, "aria-hidden": "true", focusable: "false", children: [_jsx("rect", { x: "3.5", y: "7", width: "9", height: "6.5", rx: "1.5" }), _jsx("path", { d: "M5.5 7V5a2.5 2.5 0 0 1 5 0v2" })] }));
-}
-/* ── toast ─────────────────────────────────────────────────────── */
-export function useToast() {
-    const [message, setMessage] = useState(null);
-    const timer = useRef(null);
-    useEffect(() => () => {
-        if (timer.current)
-            clearTimeout(timer.current);
-    }, []);
-    const show = useCallback((next) => {
-        if (timer.current)
-            clearTimeout(timer.current);
-        setMessage(next);
-        timer.current = setTimeout(() => setMessage(null), 3200);
-    }, []);
-    const node = (_jsx("div", { className: "fs-team__toastregion", role: "status", "aria-live": "polite", children: message && _jsx("div", { className: "fs-team__toast", children: message }) }));
-    return { node, show };
 }
 function verbOf(permission) {
     const i = permission.indexOf(":");
@@ -145,11 +122,7 @@ export function EditPanelBody({ groups, saved, savedFullAccess = false, allowFul
                                     permissionsChanged: setDiff(saved, draft) > 0,
                                 }), children: busy ? "Saving…" : "Save" })] })] })] }));
 }
-/** The role editor in its own element (see {@link EditPanelBody}). */
-export function EditPanel(props) {
-    return (_jsx("div", { className: "fs-team__editor", children: _jsx(EditPanelBody, { ...props }) }));
-}
-/** Product-role key rule for {@link CreatePanel}: a derived key that can't
+/** Product-role key rule for {@link CreatePanelBody}: a derived key that can't
  *  name a role reads as a name problem. */
 function productKeyProblem(key) {
     return KEY_PATTERN.test(key)
@@ -202,13 +175,4 @@ export function CreatePanelBody({ heading, createLabel, groups, startFrom, taken
     return (_jsxs(_Fragment, { children: [_jsx(PrivacyPolicyNotice, {}), _jsx("h3", { className: "fs-team__createtitle", children: heading }), _jsxs("div", { className: "fs-team__createfields", children: [_jsxs("div", { className: "fs-team__field", children: [_jsx("label", { className: "fs-team__label", htmlFor: `${uid}-new-name`, children: "Name" }), _jsx("input", { id: `${uid}-new-name`, className: "fs-team__input", placeholder: "e.g. Billing manager", value: name, disabled: busy, "aria-invalid": attempted && nameError ? true : undefined, "aria-describedby": attempted && nameError ? `${uid}-new-name-error` : undefined, onChange: (e) => setName(e.target.value) }), attempted && nameError && (_jsx("span", { id: `${uid}-new-name-error`, className: "fs-team__fielderror", role: "alert", children: nameError }))] }), _jsxs("div", { className: "fs-team__field", children: [_jsx("span", { className: "fs-team__label", id: `${uid}-new-key`, children: "Key" }), _jsx("code", { className: "fs-team__keyreadout", "aria-labelledby": `${uid}-new-key`, children: key || "—" })] }), _jsxs("div", { className: "fs-team__field", children: [_jsx("label", { className: "fs-team__label", htmlFor: `${uid}-new-base`, children: "Start from" }), _jsxs("select", { id: `${uid}-new-base`, className: "fs-team__select", value: base, disabled: busy, onChange: (e) => pickBase(e.target.value), children: [_jsx("option", { value: "", children: "Blank" }), startFrom.map((role) => (_jsx("option", { value: role.key, children: role.name }, role.key)))] })] })] }), allowFullAccess && (_jsxs("label", { className: "fs-team__fullaccess", children: [_jsx("input", { type: "checkbox", checked: fullAccess, disabled: busy, onChange: (e) => setFullAccess(e.target.checked) }), " ", "Full access (every route, including future ones)"] })), !fullAccess && (_jsx("div", { role: "group", "aria-label": "Permissions", "aria-describedby": attempted && permsError ? `${uid}-new-perms-error` : undefined, children: _jsx(PermissionGroups, { groups: groups, saved: saved, draft: draft, onChange: setDraft, disabled: busy, grantable: grantable }) })), _jsxs("div", { className: "fs-team__editorfoot", children: [_jsx("span", { className: "fs-team__unsaved", children: fullAccess
                             ? "Full access"
                             : plural(draft.size, "permission selected", "permissions selected") }), attempted && permsError && (_jsx("span", { id: `${uid}-new-perms-error`, className: "fs-team__fielderror", role: "alert", children: permsError })), _jsxs("span", { className: "fs-team__footactions", children: [_jsx("button", { type: "button", className: "fs-team__btn fs-team__btn--ghost", disabled: busy, onClick: onCancel, children: "Cancel" }), _jsx("button", { type: "submit", className: "fs-team__btn fs-team__btn--primary", disabled: busy, "aria-describedby": attempted && permsError ? `${uid}-new-perms-error` : undefined, children: busy ? "Creating…" : createLabel })] })] })] }));
-}
-/** The new-role form in its own element (see {@link CreatePanelBody}). */
-export function CreatePanel(props) {
-    const submitRef = useRef(null);
-    return (_jsx("form", { className: "fs-team__create", "aria-label": props.heading, noValidate: true, onSubmit: (event) => submitRef.current?.(event), children: _jsx(CreatePanelBody, { ...props, submitRef: submitRef }) }));
-}
-/* ── two-step confirm ──────────────────────────────────────────── */
-export function ConfirmPair({ confirmLabel, confirmAria, busy, onConfirm, onKeep, }) {
-    return (_jsxs("span", { className: "fs-team__confirm", children: [_jsx("button", { type: "button", className: "fs-team__btn fs-team__btn--danger", "aria-label": confirmAria, disabled: busy, onClick: onConfirm, children: busy ? "Working…" : confirmLabel }), _jsx("button", { type: "button", className: "fs-team__btn fs-team__btn--ghost", disabled: busy, onClick: onKeep, children: "Keep" })] }));
 }

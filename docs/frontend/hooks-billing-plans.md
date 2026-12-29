@@ -18,7 +18,9 @@ Import these hooks from `/react`; use the [component policy](./hooks-permissions
 
 ## Choose an offer
 
-Use `useMe().data.availablePlans` (from `/me`) for subscriber eligibility and `currentPlan`/pinned compiled identity for enrollment. `usePlans` is the catalog, not proof a customer can choose every plan. Send `compiledPlanId: plan.id`, never the display name or plan key. For explicit price consent, read `fs.plans.getPlanOffers()` and pass that offer's `offerFingerprint`. A stale price fails with `FartherShorePlanOfferChangedError`; refetch and re-present the new price rather than silently accepting it.
+Read `currentPlan` from `useMe().data` for the terms that apply today. If `renewalPlan` is present, show its terms separately for the next renewal. Use `availablePlans` for eligible choices.
+
+Display offers from `fs.plans.getPlanOffers()`. When the customer chooses one, pass the same offer's `compiledPlanId` and `offerFingerprint` to `subscribe()` or `startOnboarding()`. If you catch `FartherShorePlanOfferChangedError`, refresh the offers and ask the customer to review the new terms and choose again.
 
 `subscribe()` returns `{ url?, subscriber?, checkoutAttemptId?, autoApiKey?, autoApiKeyError? }`: paid checkout uses `url`. `startOnboarding()` uses `checkoutUrl`; omitting its plan asks for the declared zero-price plan. Free inline activation can succeed while initial key creation fails; preserve that partial-success error. Keep any returned secret transient.
 

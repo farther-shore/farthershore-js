@@ -55,7 +55,10 @@ export function createPlansResource(ctx, ensureBootstrap) {
             });
             return raw.map((offer) => ({
                 compiledPlanId: offer.compiledPlanId,
-                plan: mapPlan(offer.plan),
+                plan: mapPlan({
+                    ...offer.plan,
+                    offerFingerprint: offer.offerFingerprint,
+                }),
                 offerFingerprint: offer.offerFingerprint,
             }));
         },

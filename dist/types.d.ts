@@ -138,11 +138,11 @@ export interface PlanLimit {
     capacity: number;
     enforcement?: "enforce" | "track";
 }
-/** A purchasable/available plan in the product catalog. Mirrors core's
- *  `PortalPlan` (billing components + recurring fee) so a frontend can render
- *  the plan card, included value, top-ups and a subscribe button. Rated usage
- *  and projected bills live ONLY in the bill preview ({@link BillPreview}). */
+/** Catalog or subscription terms for the plan card. Rated usage and projected
+ *  bills are available in the bill preview ({@link BillPreview}). */
 export interface Plan {
+    /** Echo the displayed offer when choosing a plan. */
+    offerFingerprint?: string;
     /** Immutable `CompiledPlan.id` — the pointer passed to `subscribe()`. */
     id: string;
     key: string;
@@ -892,8 +892,8 @@ export interface GatewayContextToken {
  *  `PromoCodeKind` (`percent_off` | `amount_off` | `free_months`); kept as an
  *  open union so a producer-side addition doesn't break the typed read. */
 export type PromoCodeKind = "percent_off" | "amount_off" | "free_months" | (string & {});
-/** An active promotional code applied to a subscriber. Mirrors core's
- *  `PortalSubscriberContext.subscriber.activePromo`. */
+/** An active promotional code applied to a subscriber. Mirrors
+ *  `subscriber.activePromo` in core's portal `/me` response. */
 export interface SubscriberActivePromo {
     id: string;
     code: string;
@@ -907,8 +907,8 @@ export interface SubscriberActivePromo {
     /** ISO timestamp the promo was applied, or null. */
     appliedAt?: string | null;
 }
-/** A scheduled plan transition on a subscriber. Mirrors core's
- *  `PortalSubscriberContext.subscriber.scheduledTransition` — richer than
+/** A scheduled plan transition on a subscriber. Mirrors
+ *  `subscriber.scheduledTransition` in core's portal `/me` response — richer than
  *  {@link SubscriptionScheduledTransition} (carries the resolved plan name). */
 export interface SubscriberScheduledTransition {
     compiledPlanId: string | null;
@@ -995,13 +995,13 @@ export interface SubscriberContext {
     member: SubscriberSelf | null;
     availablePlans: Plan[];
     /**
-     * E1 — the subscriber's PINNED plan, resolved server-side from the
-     * subscription's pinned CompiledPlan version (NOT the catalog head — a
-     * pinned older version may not appear in `availablePlans` at all).
-     *
-     * `null` means the API resolved that there is no pinned plan.
+     * Terms currently served to the subscriber. The pinned plan can be absent
+     * from availablePlans or carry a different rate until renewal.
+     * Returns null when current terms cannot be established.
      */
     currentPlan: Plan | null;
+    /** Projected terms at the upcoming renewal when they differ from today. */
+    renewalPlan?: Plan;
     /** Managed-RBAC product-role keys assigned to the CALLER within the org.
      *  Server-resolved on `GET /me` — the same row-backed
      *  source the gateway-token mint uses; the SDK never decodes tokens. */

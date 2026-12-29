@@ -114,6 +114,11 @@ export function createAccountSurface(ctx) {
                     member: parseSelf(raw.member),
                     availablePlans,
                     currentPlan,
+                    ...(raw.renewalPlan
+                        ? {
+                            renewalPlan: mapPlan(raw.renewalPlan),
+                        }
+                        : {}),
                     // FAR-698/FAR-700 — the caller's server-resolved Managed-RBAC
                     // claims (mint parity). Personal orgs / RBAC-off products carry
                     // permissions ["*"].

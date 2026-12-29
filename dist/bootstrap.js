@@ -191,6 +191,7 @@ export function mapPlan(p) {
         limits: (p.limits ?? []).map(mapPlanLimit),
         planDetails: p.planDetails ?? [],
         resourceLimits: p.resource_limits ?? {},
+        ...(p.offerFingerprint ? { offerFingerprint: p.offerFingerprint } : {}),
         pricingDisplay: mapPricingDisplay(p.pricingDisplay),
         funding: mapFunding(p.funding),
     };

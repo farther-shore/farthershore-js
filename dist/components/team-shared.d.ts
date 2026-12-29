@@ -1,13 +1,7 @@
 import { type FormEvent, type ReactNode } from "react";
 export { ADMIN_TEAM_ROLE, BUILT_IN_TEAM_ROLE_NAMES, callerAuthority, callerCan, canGrantAll, dateLabel, deriveRoleKey, EMAIL_PATTERN, initialsFor, isHiddenError, KEY_PATTERN, MEMBER_TEAM_ROLE, OWNER_TEAM_ROLE, plural, SEAT_LOCK_REASONS, seatActions, setDiff, TEAM_ROLE_ERROR_CODES, teamRoleErrorMessage, teamRoleOf, UNGRANTABLE_HINT, } from "../flows/team-rules.js";
 export type { CallerAuthority, SeatActionContext, SeatActions, TeamRoleAction, } from "../flows/team-rules.js";
-/** Shared live role read for the standalone roster/invitation components. */
-export declare function useCallerTeamRoles(refreshSignal?: number): import("../react/use-async.js").AsyncResult<import("../types.js").TeamRoles>;
 export declare function LockIcon(): import("react").JSX.Element;
-export declare function useToast(): {
-    node: ReactNode;
-    show: (message: string) => void;
-};
 /** One group of grantable permissions as the editor renders it. */
 export interface PermissionGroupView {
     id: string;
@@ -70,8 +64,6 @@ export declare function EditPanelBody({ groups, saved, savedFullAccess, allowFul
     onCancel: () => void;
     onSave: (result: EditResult) => void;
 }): import("react").JSX.Element;
-/** The role editor in its own element (see {@link EditPanelBody}). */
-export declare function EditPanel(props: Parameters<typeof EditPanelBody>[0]): import("react").JSX.Element;
 export interface StartFrom {
     key: string;
     name: string;
@@ -110,13 +102,4 @@ export declare function CreatePanelBody({ heading, createLabel, groups, startFro
     grantable?: (permission: string) => boolean;
     onCancel: () => void;
     onCreate: (result: CreateResult) => void;
-}): import("react").JSX.Element;
-/** The new-role form in its own element (see {@link CreatePanelBody}). */
-export declare function CreatePanel(props: Omit<Parameters<typeof CreatePanelBody>[0], "submitRef">): import("react").JSX.Element;
-export declare function ConfirmPair({ confirmLabel, confirmAria, busy, onConfirm, onKeep, }: {
-    confirmLabel: string;
-    confirmAria: string;
-    busy: boolean;
-    onConfirm: () => void;
-    onKeep: () => void;
 }): import("react").JSX.Element;

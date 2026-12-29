@@ -5,6 +5,13 @@ This project adheres to Semantic Versioning (pre-1.0: minors may break).
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-12-29
+
+- Breaking: `offerFingerprint` is required when a customer chooses a plan: in `plans.subscribe()`, `billing.changePlan()` and `useBilling().changePlan`, and in `plans.startOnboarding()` when you name a plan. Pass the value shown with the offer, from `getPlanOffers()` or the plan's `offerFingerprint`. Requires the matching platform release, which refuses a plan choice without it.
+- `FartherShorePlanOfferChangedError` also covers a change in usage rates, not only in the recurring fee.
+- `SubscriberContext` carries `renewalPlan` when the terms at its next renewal differ from today's.
+- Docs code blocks highlight more languages, including Go templates, HEEx, jq, D2, ReScript and Slim, and accept `sv` for SystemVerilog.
+
 ## [0.59.0] - 2026-12-23
 
 - Billing and security email is now always sent. The email preferences component and flow show those categories as on, with the reason, and offer no way to turn them off. Categories carry a `required` reason, and `copy.alwaysSent` sets the words before it.

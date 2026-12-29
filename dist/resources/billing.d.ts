@@ -80,6 +80,7 @@ export interface BillingResource {
      *  schedules the transition according to the product's policy. */
     changePlan(input: {
         compiledPlanId: string;
+        offerFingerprint: string;
     }): Promise<ChangePlanResult>;
     /** The subscriber's current-window bill preview (`GET /me/bill-preview`) —
      *  computed by Core through the SAME rating engine + ledger state as

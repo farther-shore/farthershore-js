@@ -12,7 +12,8 @@ export declare function teamRoleOf(row: {
 }): string;
 /** What the viewer is shown for one roster row. */
 export interface SeatActionContext {
-    /** `selfUserExternalId(me)` — never a subscriber field. */
+    /** The signed-in user's id on the roster: `GET /me`
+     *  `member.userExternalId`, never a subscriber field. */
     selfId: string | null;
     /** The whole roster (who else holds Owner). */
     members: readonly TeamMember[];
@@ -79,9 +80,9 @@ export type CallerAuthority = ((permission: string) => boolean) | null;
  * primary owner on a member seat — gets the whole catalog; anyone else their
  * own team role). `null` until the roles list has answered.
  */
-export declare function callerAuthority(roles: TeamRoles | null): CallerAuthority;
+export declare function callerAuthority(roles: TeamRoles | null | undefined): CallerAuthority;
 /** Action authority is independent of the permissions the caller may grant. */
-export declare function callerCan(roles: TeamRoles | null, permission: string): boolean;
+export declare function callerCan(roles: TeamRoles | null | undefined, permission: string): boolean;
 /** Whether the caller may grant every permission of a role. Unknown
  *  authority grants nothing. */
 export declare function canGrantAll(authority: CallerAuthority, permissions: readonly string[]): boolean;

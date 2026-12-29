@@ -407,6 +407,7 @@ export function createPlansFlow(options) {
                 const home = origin ? `${origin}/` : undefined;
                 const result = await fs.plans.subscribe({
                     compiledPlanId: plan.id,
+                    offerFingerprint: plan.offerFingerprint,
                     successUrl: request.successUrl ?? home,
                     cancelUrl: request.cancelUrl ?? home,
                 });
@@ -472,6 +473,7 @@ export function createPlansFlow(options) {
                 const here = browser.href();
                 const result = await fs.plans.subscribe({
                     compiledPlanId: plan.id,
+                    offerFingerprint: plan.offerFingerprint,
                     successUrl: here,
                     cancelUrl: here,
                 });
@@ -491,6 +493,7 @@ export function createPlansFlow(options) {
                 else {
                     try {
                         const result = await fs.billing.changePlan({
+                            offerFingerprint: plan.offerFingerprint,
                             compiledPlanId: plan.id,
                         });
                         url = result.checkoutUrl ?? result.portalRedirect?.url ?? null;
@@ -548,11 +551,14 @@ export function createPlansFlow(options) {
             try {
                 const here = browser.href() ?? `${browser.origin()}/`;
                 const organizationId = request.organizationId ?? null;
+                const compiledPlanId = onboardingCompiledPlanIdForSelection(plan, catalog);
                 const result = await start({
                     // For the sole floor offer, activation is desired state: Core
                     // resolves the current floor itself rather than trusting a stale
                     // browser snapshot.
-                    compiledPlanId: onboardingCompiledPlanIdForSelection(plan, catalog),
+                    ...(compiledPlanId
+                        ? { compiledPlanId, offerFingerprint: plan.offerFingerprint }
+                        : { compiledPlanId: undefined }),
                     organizationId: organizationId ?? undefined,
                     // A router-agnostic return marker lets the managed root tell a
                     // genuine checkout return from an abandoned attempt.

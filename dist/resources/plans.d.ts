@@ -13,22 +13,15 @@ export interface SubscribeInput {
     successUrl?: string;
     /** Where the subscriber is sent if they abandon checkout. */
     cancelUrl?: string;
-    /** OPTIONAL price confirmation: the `offerFingerprint` from
-     *  `getPlanOffers()`. Checks that the price the customer saw is still the
-     *  price they will be charged before checkout starts. When provided and the
-     *  plan's pricing changed since the offer was rendered, the request fails with
-     *  409 PLAN_OFFER_CHANGED (typed as `FartherShorePlanOfferChangedError`) and
-     *  creates NO session — catch it, refetch offers, and re-present the price.
-     *  Omit for today's unguarded behavior. */
-    offerFingerprint?: string;
+    /** Echo the displayed offer. On PLAN_OFFER_CHANGED, refresh the offers
+     * and ask the customer to choose again. */
+    offerFingerprint: string;
 }
-/** Input to `startOnboarding()`. Unlike direct checkout, the plan is optional:
- * omitting it asks Core to select the business's single declared zero-price
- * plan. This is the safest zero-price onboarding path because a client cannot
- * accidentally name a billable plan. */
-export interface StartOnboardingInput extends Omit<SubscribeInput, "compiledPlanId"> {
-    compiledPlanId?: string;
-}
+/** Omitting the plan requests automatic free enrollment. */
+export type StartOnboardingInput = SubscribeInput | (Omit<SubscribeInput, "compiledPlanId" | "offerFingerprint"> & {
+    compiledPlanId?: undefined;
+    offerFingerprint?: undefined;
+});
 /** One entry from `getPlanOffers()` — a currently-purchasable plan version. */
 export interface PlanOffer {
     /** The immutable CompiledPlan version id (equals `plan.id`). */
