@@ -12,7 +12,10 @@
 //    clerk-js even loads — and land back signed in. One visible hop.
 //  - no hint, no session: keep Clerk out of satellite auto-sync mode for this
 //    document load. Public pages render instantly with zero redirects; an
-//    explicit "Sign in" click still round-trips through the primary.
+//    explicit "Sign in" click still round-trips through the primary. When
+//    nothing in the URL belongs to a sign-in either (`coldAnonymous`), the
+//    visitor is signed out by definition — clerk-js itself reads a missing
+//    `__client_uat` that way — so the auth layer does not load it at all.
 //  - guards: a positive `__client_uat` cookie (local session) → let Clerk run
 //    as a satellite. A repeated `#fs-sso` / `__clerk_db_jwt` / `__clerk_synced`
 //    return without that cookie is treated as a terminal signed-out local load
@@ -36,7 +39,7 @@ const FS_DB_JWT_ATTEMPT_KEY = "fs-clerk-db-jwt-attempt-href";
 const FS_DISABLE_SATELLITE_AUTO_SYNC_FLAG = "__FS_DISABLE_CLERK_SATELLITE_AUTO_SYNC__";
 /** Any `__client_uat` cookie (Clerk suffixes the name per publishable key)
  *  with a positive value means this origin already has a Clerk session. */
-function hasClerkSession(cookie) {
+export function hasClerkSession(cookie) {
     for (const part of cookie.split(";")) {
         const eq = part.indexOf("=");
         if (eq === -1)
@@ -49,6 +52,11 @@ function hasClerkSession(cookie) {
             return true;
     }
     return false;
+}
+/** Whether the URL carries anything for the sign-in client to act on
+ *  (`__clerk_ticket`, `__clerk_handshake`, …), in the query or the fragment. */
+function hasClerkUrlState(url) {
+    return url.search.includes("__clerk") || url.hash.includes("__clerk");
 }
 function instanceTypeOf(publishableKey) {
     return publishableKey.startsWith("pk_live_") ? "production" : "development";
@@ -186,6 +194,7 @@ export function planSatelliteBoot(input) {
         action: "suppress",
         url: url.toString(),
         disableSatelliteAutoSync: true,
+        ...(hasClerkUrlState(url) ? {} : { coldAnonymous: true }),
     };
 }
 let executed = null;
@@ -279,6 +288,8 @@ export function runSatelliteBoot(config) {
             if (plan.disableSatelliteAutoSync) {
                 executed.disableSatelliteAutoSync = true;
             }
+            if (plan.coldAnonymous)
+                executed.coldAnonymous = true;
         }
         else if (plan.action === "redirect") {
             // Strip the hint first so the URL the primary sends us back to (and

@@ -5,6 +5,11 @@ This project adheres to Semantic Versioning (pre-1.0: minors may break).
 
 ## [Unreleased]
 
+## [0.60.2] - 2026-12-29
+
+- Public pages appear sooner. A visitor with no session is signed out from the first render on a hosted portal, instead of after the sign-in client loads, and that client is no longer downloaded for them. Signed-in customers, and anyone returning from sign-in, are unaffected.
+- `FsUserButton` renders nothing for a signed-out visitor.
+
 ## [0.60.1] - 2026-12-29
 
 - README and styling guide: the default stylesheet is two files, and `components.css` needs `tokens.css`. No code change.

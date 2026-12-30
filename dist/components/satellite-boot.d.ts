@@ -32,6 +32,8 @@ export type SatelliteBootPlan = {
     clearSsoAttempt?: true;
     clearDbJwtAttempt?: true;
     disableSatelliteAutoSync?: true;
+    /** No session and no sign-in in progress: signed out, no client needed. */
+    coldAnonymous?: true;
 } | {
     /** Navigate to the primary sync URL now (before clerk-js loads). */
     action: "redirect";
@@ -40,8 +42,17 @@ export type SatelliteBootPlan = {
      *  should send the visitor back to (and what history should show). */
     cleanedHref: string;
 };
+/** Any `__client_uat` cookie (Clerk suffixes the name per publishable key)
+ *  with a positive value means this origin already has a Clerk session. */
+export declare function hasClerkSession(cookie: string): boolean;
 /** Pure decision: exported for tests (not part of the package surface). */
 export declare function planSatelliteBoot(input: SatelliteBootInput): SatelliteBootPlan;
+interface SatelliteBootResult {
+    pendingRedirect: boolean;
+    disableSatelliteAutoSync?: boolean;
+    /** This document has no session and no sign-in in progress. */
+    coldAnonymous?: boolean;
+}
 /** Whether the page's pre-paint handshake primer (the hosted template's
  *  inline script) already settled satellite sync for this document. */
 export declare function readDisableSatelliteAutoSyncFlag(): boolean;
@@ -52,7 +63,5 @@ export declare function runSatelliteBoot(config: {
     publishableKey: string;
     signInUrl?: string;
     satelliteDomain?: string;
-}): {
-    pendingRedirect: boolean;
-    disableSatelliteAutoSync?: boolean;
-};
+}): SatelliteBootResult;
+export {};

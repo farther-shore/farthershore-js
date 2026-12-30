@@ -39,7 +39,7 @@ import { permissionSatisfies } from "../permissions.js";
 import { useBootstrap, useFartherShore, useMe, useSession, } from "../react/index.js";
 import { SIGN_IN_CONTROL_STAMP, SIGN_IN_LAYER_STAMP, } from "../generated/sign-in-layer.js";
 import { useReactiveOrganizationId } from "../react/organization-context.js";
-import { FS_SSO_FRAGMENT, readDisableSatelliteAutoSyncFlag, runSatelliteBoot, } from "./satellite-boot.js";
+import { FS_SSO_FRAGMENT, hasClerkSession, readDisableSatelliteAutoSyncFlag, runSatelliteBoot, } from "./satellite-boot.js";
 import { refocusAfterRemoval } from "./parts/confirm-focus.js";
 /** `useLayoutEffect` in the browser, `useEffect` during server rendering
  *  (where layout effects never run and React warns about them). */
@@ -342,20 +342,34 @@ export function deriveSignUpUrl(signInUrl) {
  *  origin (Clerk suffixes the name per publishable key). Not HttpOnly, so it is
  *  readable from JS — the same signal satellite-boot.ts's hasClerkSession uses. */
 function hasClerkSessionCookie() {
-    if (typeof document === "undefined")
-        return false;
-    for (const part of document.cookie.split(";")) {
-        const eq = part.indexOf("=");
-        if (eq === -1)
-            continue;
-        const name = part.slice(0, eq).trim();
-        if (!name.startsWith("__client_uat"))
-            continue;
-        const value = Number(part.slice(eq + 1).trim());
-        if (Number.isFinite(value) && value > 0)
-            return true;
+    return typeof document !== "undefined" && hasClerkSession(document.cookie);
+}
+/** For a document rendering signed-out: reload, at most once, as soon as this
+ *  origin has a session — now, or whenever the cookie lands. Returns the
+ *  cleanup. The one-shot marker is written BEFORE navigating, so it cannot
+ *  loop; only an actually signed-in render clears it. */
+function reloadWhenSessionLands() {
+    const recoverOnce = () => {
+        if (sessionRead(SESSION_COOKIE_RECOVERED_KEY))
+            return;
+        sessionWrite(SESSION_COOKIE_RECOVERED_KEY, "1");
+        _navigate.reload();
+    };
+    // Already here, and this document rendered signed-out against it: reload now
+    // rather than leaving the visitor to press refresh.
+    if (hasClerkSessionCookie()) {
+        recoverOnce();
+        return undefined;
     }
-    return false;
+    // Otherwise keep watching: the cookie can land at any point during this
+    // document, which is exactly what the sign-up completion does.
+    const timer = window.setInterval(() => {
+        if (!hasClerkSessionCookie())
+            return;
+        window.clearInterval(timer);
+        recoverOnce();
+    }, SESSION_COOKIE_WATCH_INTERVAL_MS);
+    return () => window.clearInterval(timer);
 }
 /** Installs Clerk's getToken as the client's token source (synchronously on
  *  render, so data hooks mounted alongside resolve tokens on first fetch) and
@@ -447,7 +461,7 @@ function ClerkAuthBridge({ clerk, signInUrl, signUpUrl, children, }) {
     // for as long as the portal renders signed-out subsumes both flows and is
     // strictly less machinery than the armed latch it replaces.
     //
-    // Loop-proof by construction: the reload goes through `recoverOnce`, which
+    // Loop-proof by construction: the reload goes through `reloadWhenSessionLands`, which
     // latches in sessionStorage BEFORE navigating and only ever unlatches on an
     // actually-signed-in render. A genuinely signed-out tab never has a positive
     // cookie and is never reloaded.
@@ -460,27 +474,7 @@ function ClerkAuthBridge({ clerk, signInUrl, signUpUrl, children, }) {
             sessionDrop(SESSION_COOKIE_RECOVERED_KEY);
             return;
         }
-        const recoverOnce = () => {
-            if (sessionRead(SESSION_COOKIE_RECOVERED_KEY))
-                return;
-            sessionWrite(SESSION_COOKIE_RECOVERED_KEY, "1");
-            _navigate.reload();
-        };
-        // The session is ALREADY on this origin and clerk-js rendered signed-out
-        // against it — reload now rather than leaving the visitor to press refresh.
-        if (hasClerkSessionCookie()) {
-            recoverOnce();
-            return;
-        }
-        // Otherwise keep watching: the cookie can land at any point during this
-        // document, which is exactly what the sign-up completion does.
-        const timer = window.setInterval(() => {
-            if (!hasClerkSessionCookie())
-                return;
-            window.clearInterval(timer);
-            recoverOnce();
-        }, SESSION_COOKIE_WATCH_INTERVAL_MS);
-        return () => window.clearInterval(timer);
+        return reloadWhenSessionLands();
     }, [isLoaded, isSignedIn]);
     // Identity-change wake (PR #364 review). The client deliberately treats a
     // provider re-assert as SILENT — this bridge used to re-install on every
@@ -614,6 +608,22 @@ function ClerkLoadWatchdog({ clerk, onDead, }) {
     }, [isLoaded]);
     return null;
 }
+/** A cold anonymous visit on a served portal: signed out from the first render,
+ *  without loading the sign-in client. Sign-in and sign-up leave for the hosted
+ *  page; a session that lands on this origin later (another tab, a sign-up
+ *  finishing) reloads into the signed-in portal. */
+function SignedOutVisit({ signInUrl, signUpUrl, children, }) {
+    const fs = useFartherShore();
+    // Before any child's effects, as in ClerkAuthBridge: a workspace the previous
+    // person selected in this tab must not scope this visitor's reads.
+    useIsomorphicLayoutEffect(() => {
+        reconcileOrganizationIdentity(fs.context, null);
+    }, [fs]);
+    useEffect(() => reloadWhenSessionLands(), []);
+    const signIn = useCallback(() => _navigate.to(hostedSignInUrl(signInUrl, authReturnUrl())), [signInUrl]);
+    const signUp = useCallback(() => _navigate.to(hostedSignUpUrl(signUpUrl, authReturnUrl())), [signUpUrl]);
+    return (_jsx(SignedOutFallback, { strategy: "hosted", signIn: signIn, signUp: signUp, children: children }));
+}
 function ClerkAuth({ config, children, }) {
     // Decide the satellite handshake BEFORE clerk-js loads (synchronously on
     // first render): `#fs-sso` visits navigate to the primary now; everything
@@ -623,14 +633,18 @@ function ClerkAuth({ config, children, }) {
         signInUrl: config.signInUrl,
         satelliteDomain: config.satelliteDomain ?? defaultSatelliteDomain(),
     }));
+    // Decided once per document: switching to the client later would remount the
+    // whole app. A session that appears meanwhile reloads instead.
+    const signedOutVisit = boot.coldAnonymous === true;
     const [mod, setMod] = useState(null);
     const [failed, setFailed] = useState(false);
     // clerk-js loaded as a MODULE but its runtime `load()` died (watchdog) —
     // degrade to signed-out instead of splashing forever.
     const [loadDead, setLoadDead] = useState(false);
     useEffect(() => {
-        if (boot.pendingRedirect)
-            return; // navigating away — skip the work
+        // Navigating away, or signed out without it — skip the work.
+        if (boot.pendingRedirect || signedOutVisit)
+            return;
         let alive = true;
         void loadClerk().then((m) => {
             if (!alive)
@@ -643,12 +657,26 @@ function ClerkAuth({ config, children, }) {
         return () => {
             alive = false;
         };
-    }, [boot.pendingRedirect]);
+    }, [boot.pendingRedirect, signedOutVisit]);
     if (boot.pendingRedirect) {
         // The page is mid-navigation to the primary's sync URL — hold auth in
         // its loading state (with the pending flag) so hosts keep a splash up
         // instead of flashing the signed-out portal.
         return (_jsx(LoadingAuth, { strategy: "hosted", pendingSsoRedirect: true, children: children }));
+    }
+    // Finding L8 (a) — Clerk builds every hosted-auth destination from these
+    // provider-level URLs, so stamping the business identity here is what makes
+    // it survive the handshake (redirectToSignIn/Up, the "Sign up instead" link
+    // inside the card, and the degraded navigation below all inherit it).
+    const brandHost = typeof window === "undefined" ? "" : window.location.host;
+    const signInUrl = config.signInUrl
+        ? withBusinessBrandParam(config.signInUrl, brandHost)
+        : undefined;
+    const signUpUrl = config.signUpUrl
+        ? withBusinessBrandParam(config.signUpUrl, brandHost)
+        : undefined;
+    if (signedOutVisit && signInUrl) {
+        return (_jsx(SignedOutVisit, { signInUrl: signInUrl, signUpUrl: signUpUrl ?? signInUrl, children: children }));
     }
     if (failed || loadDead) {
         // The client chunk failed to load, or clerk-js runtime load died
@@ -674,17 +702,6 @@ function ClerkAuth({ config, children, }) {
         return _jsx(LoadingAuth, { strategy: "hosted", children: children });
     }
     const domain = config.satelliteDomain ?? defaultSatelliteDomain();
-    // Finding L8 (a) — Clerk builds every hosted-auth destination from these
-    // provider-level URLs, so stamping the business identity here is what makes
-    // it survive the handshake (redirectToSignIn/Up, the "Sign up instead" link
-    // inside the card, and the degraded navigation below all inherit it).
-    const brandHost = typeof window === "undefined" ? "" : window.location.host;
-    const signInUrl = config.signInUrl
-        ? withBusinessBrandParam(config.signInUrl, brandHost)
-        : undefined;
-    const signUpUrl = config.signUpUrl
-        ? withBusinessBrandParam(config.signUpUrl, brandHost)
-        : undefined;
     const satelliteProps = {
         ...(signInUrl && domain
             ? boot.disableSatelliteAutoSync
@@ -1285,11 +1302,14 @@ export function FsUserButton() {
     const auth = useFsAuth();
     const [mod, setMod] = useState(null);
     useEffect(() => {
-        if (auth.strategy === "hosted") {
+        if (auth.strategy === "hosted" && auth.signedIn) {
             void loadClerk().then((m) => setMod(m));
         }
-    }, [auth.strategy]);
+    }, [auth.strategy, auth.signedIn]);
     if (auth.strategy !== "hosted")
+        return null;
+    // No account to show — and signed out, the client may not be mounted at all.
+    if (auth.loaded && !auth.signedIn)
         return null;
     if (!auth.loaded || !mod) {
         return _jsx("div", { "aria-hidden": true, className: "fs-avatar-skeleton" });
