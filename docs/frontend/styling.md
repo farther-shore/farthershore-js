@@ -19,9 +19,9 @@ Your product's name, logo and icon are not repository files. Set them with `fart
 
 | File                                             | What it holds                                                                                                                                      |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `components.css`                                 | Styles for the managed components (the `.fs-*` classes) and the theme tokens.                                                                      |
+| `components.css`                                 | Styles for the managed components (the `.fs-*` classes). Reads its values from `tokens.css`.                                                       |
 | `docs.css`                                       | Styles for the docs and legal pages (the `.fs-docs-*` classes).                                                                                    |
-| `tokens.css`                                     | The standard app's look, loaded after `components.css` so its values win. Change tokens here to retheme.                                           |
+| `tokens.css`                                     | Every shared value: colors, type, spacing and corners. The other files need it, so always load it. Change tokens here to retheme.                  |
 | `public.css`, `authed.css`, `../shell/shell.css` | Page and layout styles for the standard app's own pages (`shell.css` lives in `frontend/src/shell/`). They are not part of the component contract. |
 
 The file split is a starting arrangement, not a requirement. What matters is load order: later-loaded rules win same-specificity ties.
@@ -30,15 +30,17 @@ The file split is a starting arrangement, not a requirement. What matters is loa
 
 One change to a token repaints every surface that uses it. The ones that change a look the most:
 
-| Token                                                    | Controls                                                 |
-| -------------------------------------------------------- | -------------------------------------------------------- |
-| `--color-brand`                                          | Brand marks, focus rings, and the default tab icon color |
-| `--color-bg`, `--color-surface`                          | Page background and card fill                            |
-| `--color-ink`, `--color-muted`, `--color-line`           | Primary text, secondary text and hairline borders        |
-| `--color-cta-bg`, `--color-cta-ink`, `--color-cta-hover` | The primary action button                                |
-| `--font-sans`, `--font-mono`                             | UI and code fonts                                        |
-| `--radius`, `--radius-sm`, `--radius-pill`               | Corner radii                                             |
-| `--text-*`, `--space-*`                                  | Type scale and spacing ramp                              |
+| Token                                                    | Controls                                          |
+| -------------------------------------------------------- | ------------------------------------------------- |
+| `--color-brand`                                          | Brand marks and the default tab icon color        |
+| `--color-focus`                                          | Keyboard focus rings                              |
+| `--color-bg`                                             | Page and card background                          |
+| `--color-surface`                                        | The subtle fill: table headers, code and notes    |
+| `--color-ink`, `--color-muted`, `--color-line`           | Primary text, secondary text and hairline borders |
+| `--color-cta-bg`, `--color-cta-ink`, `--color-cta-hover` | The primary action button                         |
+| `--font-sans`, `--font-mono`                             | UI and code fonts                                 |
+| `--radius`, `--radius-sm`, `--radius-pill`               | Corner radii                                      |
+| `--text-*`, `--space-*`                                  | Type scale and spacing ramp                       |
 
 There is no theme system in the SDK and no dark mode by default: the app uses one palette whatever the visitor's system setting. To add a variant, redeclare the tokens under a selector you own, such as a class you toggle on `<html>`, and render your own control.
 
@@ -56,7 +58,7 @@ Shared recipes worth keeping consistent: buttons come in three tiers (primary `.
 - Restyle anything: tokens, `.fs-*` rules, page styles, fonts, layout.
 - Rearrange a surface with its parts, or build your own markup on its flow hook; the flow keeps permissions, plan access and confirmations the same.
 - Do not change behavior through CSS. Hiding a control with `display: none` removes it from customers, and your business may require it, such as a way to cancel, the key list or the usage view (see [What your customer app must include](./parts-and-flows.md#what-your-customer-app-must-include)).
-- Every control needs real styles, not the browser's default button look: set its background, border and font. The standard app's tests fail on unstyled controls at phone and desktop widths; keep them when you restyle.
+- Every control needs real styles, not the browser's default button look: set its background, border and font. Check it at phone and desktop widths.
 
 ## Check it
 

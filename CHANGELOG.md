@@ -5,6 +5,10 @@ This project adheres to Semantic Versioning (pre-1.0: minors may break).
 
 ## [Unreleased]
 
+## [0.60.1] - 2026-12-29
+
+- README and styling guide: the default stylesheet is two files, and `components.css` needs `tokens.css`. No code change.
+
 ## [0.60.0] - 2026-12-29
 
 - Breaking: `offerFingerprint` is required when a customer chooses a plan: in `plans.subscribe()`, `billing.changePlan()` and `useBilling().changePlan`, and in `plans.startOnboarding()` when you name a plan. Pass the value shown with the offer, from `getPlanOffers()` or the plan's `offerFingerprint`. Requires the matching platform release, which refuses a plan choice without it.

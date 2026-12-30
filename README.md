@@ -3,7 +3,7 @@
 The **Farther Shore Frontend SDK** — the browser + React integration layer for
 your product's subscriber portal.
 
-> **Status: `0.60.0` (pre-1.0).** Pin the version you build against and read
+> **Status: `0.60.1` (pre-1.0).** Pin the version you build against and read
 > [`CHANGELOG.md`](./CHANGELOG.md) before upgrading.
 
 ```bash
@@ -110,7 +110,8 @@ import {
 } from "@farthershore/farthershore-js/components";
 // The SDK is HEADLESS — it ships zero CSS. Provide the component styles
 // yourself. A platform-provisioned repo already includes them as plain,
-// editable CSS:
+// editable CSS (tokens.css holds the values components.css reads):
+import "./styles/tokens.css";
 import "./styles/components.css";
 
 function Application() {
@@ -230,7 +231,8 @@ stable `.fs-*` class names and **ships no CSS at all**. You own 100% of the
 styling — write it against the `.fs-*` class hooks (and the `--fs-*` CSS
 variable tokens the components read for theming). A platform-provisioned repo
 comes with a full default stylesheet as plain, editable CSS
-(`src/styles/components.css`); import it, edit it, or replace it wholesale.
+(`src/styles/components.css`, with its colors, type and spacing in
+`src/styles/tokens.css`); import both, edit them, or replace them wholesale.
 
 The managed components work standalone under a **bare** `<FartherShoreProvider>`
 — you don't need `<FartherShoreRoot>` to use them:
@@ -255,6 +257,7 @@ import {
   Plans,
   Usage,
 } from "@farthershore/farthershore-js/components";
+import "./styles/tokens.css"; // the values components.css reads
 import "./styles/components.css"; // your own styles for the .fs-* class hooks
 
 <FartherShoreProvider client={fs}>
